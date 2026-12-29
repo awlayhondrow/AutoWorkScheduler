@@ -98,6 +98,8 @@
   <AWS_WhyTitleNone>{0}、{1}：割り当てなし</AWS_WhyTitleNone>
   <AWS_WhyIncapable>この入植者はこの仕事ができません。</AWS_WhyIncapable>
   <AWS_WhyNotManaged>この仕事は自動では変わりません。</AWS_WhyNotManaged>
+  <AWS_WhyRest>負傷や病気の入植者が仕事より先に休めるように、自動はここを1に保ちます。</AWS_WhyRest>
+  <AWS_WhyRestOff>割り当てなしです。自動はそのままにします。</AWS_WhyRestOff>
   <AWS_WhyPinned>自分で{0}に固定しています。中クリックで解除します。</AWS_WhyPinned>
   <AWS_WhyPinnedOff>自分で割り当てなしに固定しています。中クリックで解除します。</AWS_WhyPinnedOff>
   <AWS_WhyAutoOff>自動がオフなので、自分で変えたときだけ変わります。</AWS_WhyAutoOff>

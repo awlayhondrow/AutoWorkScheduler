@@ -98,6 +98,8 @@
   <AWS_WhyTitleNone>{0}, {1}: 할당되지 않음</AWS_WhyTitleNone>
   <AWS_WhyIncapable>이 정착민은 이 작업을 할 수 없습니다.</AWS_WhyIncapable>
   <AWS_WhyNotManaged>이 작업은 자동으로 바뀌지 않습니다.</AWS_WhyNotManaged>
+  <AWS_WhyRest>다치거나 아픈 정착민이 일보다 먼저 침대로 가도록 자동이 1로 유지합니다.</AWS_WhyRest>
+  <AWS_WhyRestOff>할당되지 않음. 자동은 그대로 둡니다.</AWS_WhyRestOff>
   <AWS_WhyPinned>직접 고정한 값: {0}. 가운데 클릭으로 해제합니다.</AWS_WhyPinned>
   <AWS_WhyPinnedOff>할당하지 않도록 직접 고정했습니다. 가운데 클릭으로 해제합니다.</AWS_WhyPinnedOff>
   <AWS_WhyAutoOff>자동이 꺼져 있어 직접 바꿀 때만 달라집니다.</AWS_WhyAutoOff>

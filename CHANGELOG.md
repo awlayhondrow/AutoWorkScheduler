@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.9.2
+
+- Hurt and sick colonists now go to bed before working. Auto keeps Patient and Bed rest at 1. Before, both stayed
+  at 3 while other jobs got 1, so a bleeding colonist could finish mining first. Your pins, colonists you set to
+  manual, and boxes that are not assigned stay as they are.
+- When everyone who usually does a job is asleep, hurt, drafted or in a mental break, someone who is up now gets it.
+- Pinning a job as not assigned for your best worker now makes someone else the main worker for it. Before, the
+  job could end up with nobody.
+- After you lower the highest number in the settings, no colonist keeps a number above it.
+
 ## 1.9.1
 
 - Hauling and cleaning keep their main worker until nothing is waiting. Before, a colony could lose and regain

@@ -32,11 +32,13 @@ internal static class Program
         Test("alerts list what is wrong, urgent ones first", AlertsAreSorted);
         Test("the meal alert follows fresh meals", MealAlertFollowsFreshMeals);
         Test("every priority gets a reason that fits", EveryPriorityIsExplained);
+        Test("Patient and Bed rest are explained", RestIsExplained);
         Test("a colonist's skill and rank are given as numbers", SkillIsGivenAsNumbers);
         Test("whatever raises a need is also named with its amount", EveryNeedIsExplained);
         Test("amounts match what a player sees on the map", AmountsAreReal);
         Test("job importance is only mentioned when it differs", ImportanceIsOnlyMentionedWhenItDiffers);
         Test("color-blind friendly numbers get steadily darker", SafeColorsGetDarker);
+        Test("a job gets someone who is up when the usual workers are out", SomebodyAwakeGetsTheJob);
         Test("jobs with nothing to do report no need", IdleJobsReportNoNeed);
         Test("loose animals raise Handling to a crunch", LooseAnimalsRaiseHandling);
         Test("babies call childcarers, not doctors", BabiesDoNotCallDoctors);
@@ -337,6 +339,17 @@ internal static class Program
     {
         AutoOn = true, JobIsManaged = true, Scored = true, Priority = priority, Role = role, Need = 0.6f, Worker = "cook", Learned = 1f
     };
+
+    private static void RestIsExplained()
+    {
+        string Text(int priority, bool auto = true, bool pinned = false, bool manual = false) =>
+            AboutColonist(new PriorityFacts { RestJob = true, AutoOn = auto, Pinned = pinned, ColonistIsManual = manual, Priority = priority });
+        Check(Text(1).Contains("goes to bed"), Text(1));
+        Check(Text(0).StartsWith("Not assigned"), Text(0));
+        Check(Text(3, pinned: true).Contains("pinned this at 3"), Text(3, pinned: true));
+        Check(Text(3, auto: false).Contains("Auto is off"), Text(3, auto: false));
+        Check(Text(3, manual: true).Contains("yourself"), Text(3, manual: true));
+    }
 
     private static void EveryPriorityIsExplained()
     {
@@ -699,6 +712,27 @@ internal static class Program
         c.Candidate("Doctor", 1, 2.0f, need: 0.5f, available: false).Candidate("Doctor", 2, 0.2f, need: 0.5f);
         c.Solve();
         Check(c.Owners("Doctor").Count == 2, "no backup while the doctor is asleep");
+    }
+
+    private static void SomebodyAwakeGetsTheJob()
+    {
+        bool Covered(Colony c, string job, params int[] up) { c.Solve(); return c.Owners(job).Intersect(up).Any(); }
+        // The two best are asleep, downed or in a mental break. The third is up.
+        foreach (string job in new[] { "Cooking", "Doctor", "Research", "Hauling" })
+        {
+            var c = new Colony(4);
+            c.Candidate(job, 1, 2.0f, available: false).Candidate(job, 2, 1.8f, available: false).Candidate(job, 3, 0.2f).Candidate(job, 4, 1.7f, available: false);
+            Check(Covered(c, job, 3), $"{job}: only colonists who are out have the job: {string.Join(", ", c.Owners(job))}");
+        }
+        // The same when the one who is out is pinned.
+        var pinned = new Colony(2).Candidate("Cooking", 1, 2.0f, available: false).Candidate("Cooking", 2, 0.2f);
+        pinned.Pins[new WorkCellKey(1, Work("Cooking"))] = 1;
+        Check(Covered(pinned, "Cooking", 2), "nobody stands in for a pinned colonist who is out");
+        // Everybody out: still a main worker for when they get up.
+        var night = new Colony(3);
+        for (int id = 1; id <= 3; id++) night.Candidate("Cooking", id, 1f, available: false);
+        night.Solve();
+        Check(night.Owners("Cooking").Count is 1 or 2, "no main worker while everybody sleeps");
     }
 
     private static void OwnersAreKept()

@@ -98,6 +98,8 @@
   <AWS_WhyTitleNone>{0}, {1}: не назначено</AWS_WhyTitleNone>
   <AWS_WhyIncapable>Этот поселенец не может выполнять эту работу.</AWS_WhyIncapable>
   <AWS_WhyNotManaged>Авто никогда не меняет эту работу.</AWS_WhyNotManaged>
+  <AWS_WhyRest>Авто держит здесь 1, чтобы раненый или больной поселенец сначала шёл в постель, а не работать.</AWS_WhyRest>
+  <AWS_WhyRestOff>Не назначено. Авто оставляет это как есть.</AWS_WhyRestOff>
   <AWS_WhyPinned>Вы закрепили здесь {0}. Средняя кнопка мыши, чтобы открепить.</AWS_WhyPinned>
   <AWS_WhyPinnedOff>Вы закрепили это как «не назначено». Средняя кнопка мыши, чтобы открепить.</AWS_WhyPinnedOff>
   <AWS_WhyAutoOff>Авто выключено, поэтому меняете это только вы.</AWS_WhyAutoOff>

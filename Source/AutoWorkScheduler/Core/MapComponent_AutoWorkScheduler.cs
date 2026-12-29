@@ -490,6 +490,7 @@ namespace AutoWorkScheduler
                 ColonistIsManual = IsPawnExcluded(pawn),
                 Pinned = Pins.IsPinned(pawn, work),
                 JobIsManaged = IsManaged(work),
+                RestJob = IsRest(work),
                 Priority = pawn.workSettings.GetPriority(work),
                 Role = GetRoleAssignmentTag(pawn, work),
                 Worker = WorkerName(work),
@@ -667,8 +668,10 @@ namespace AutoWorkScheduler
             // The game still counts a rebelling slave as one of ours.
             && !(pawn.IsSlave && SlaveRebellionUtility.IsRebelling(pawn));
 
+        private static bool IsRest(WorkTypeDef work) => work.defName == "Patient" || work.defName == "PatientBedRest";
+
         private static bool IsManaged(WorkTypeDef work) =>
-            work.defName != "Patient" && work.defName != "PatientBedRest" && !WorkSplits.IsSwitchedOff(work, WorkProfileRegistry.GetProfile(work));
+            !IsRest(work) && !WorkSplits.IsSwitchedOff(work, WorkProfileRegistry.GetProfile(work));
 
         /// <summary>Such as "cooking".</summary>
         internal static string JobName(WorkTypeDef work) => FirstText(work.gerundLabel, work.labelShort, work.defName);
@@ -820,7 +823,9 @@ namespace AutoWorkScheduler
                         }
                     }
 
-                    if (!excluded && !(isChild && isChildApprentice))
+                    // Pinned as not assigned: they never get the job, so someone else has to be its main worker.
+                    bool pinnedOff = Pins.IsPinned(pawn, work) && pawn.workSettings.GetPriority(work) == 0;
+                    if (!excluded && !pinnedOff && !(isChild && isChildApprentice))
                     {
                         if (!_workCandidates.TryGetValue(work, out List<WorkCandidate> cand))
                         {
@@ -858,6 +863,7 @@ namespace AutoWorkScheduler
 
                 List<ScoredWorkItem> scored = _pawnScoreLists[p];
                 scored.Sort(CompareScoredDesc);
+                if (apply && !pawn.Drafted) PutRestFirst(pawn);
 
                 List<PawnWorkScoreEntry> diagList = snapshot != null ? new List<PawnWorkScoreEntry>(scored.Count) : null;
                 if (snapshot != null) snapshot.PawnEntries[pawn] = diagList;
@@ -917,6 +923,7 @@ namespace AutoWorkScheduler
                         else
                         {
                             allowChange = ignoreHysteresis
+                                          || currentPrio > maxPrio
                                           || emergencyForce
                                           || isForcedP1
                                           || isCrunchDemoted
@@ -969,6 +976,23 @@ namespace AutoWorkScheduler
             foreach (WorkCellKey k in _currCrunchDemoted)
                 _prevCrunchDemoted.Add(k);
         }
+
+        /// <summary>A hurt or sick colonist goes to bed before working. Without this, jobs at 1 come before a Patient column left at 3.</summary>
+        private void PutRestFirst(Pawn pawn)
+        {
+            RestFirst(pawn, _patientDef ??= DefDatabase<WorkTypeDef>.GetNamedSilentFail("Patient"));
+            RestFirst(pawn, _bedRestDef ??= DefDatabase<WorkTypeDef>.GetNamedSilentFail("PatientBedRest"));
+        }
+
+        private void RestFirst(Pawn pawn, WorkTypeDef rest)
+        {
+            if (rest == null || pawn.WorkTypeIsDisabled(rest) || Pins.IsPinned(pawn, rest)) return;
+            // 0 is the player's choice and stays.
+            if (pawn.workSettings.GetPriority(rest) > 1) pawn.workSettings.SetPriority(rest, 1);
+        }
+
+        private static WorkTypeDef _patientDef;
+        private static WorkTypeDef _bedRestDef;
 
         private void PruneStalePawnEntries()
         {

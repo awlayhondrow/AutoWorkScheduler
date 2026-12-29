@@ -97,6 +97,8 @@
   <AWS_WhyTitleNone>{0}, {1}: not assigned</AWS_WhyTitleNone>
   <AWS_WhyIncapable>This colonist cannot do this job.</AWS_WhyIncapable>
   <AWS_WhyNotManaged>Auto never changes this job.</AWS_WhyNotManaged>
+  <AWS_WhyRest>Auto keeps this at 1, so a hurt or sick colonist goes to bed before working.</AWS_WhyRest>
+  <AWS_WhyRestOff>Not assigned. Auto leaves this as it is.</AWS_WhyRestOff>
   <AWS_WhyPinned>You pinned this at {0}. Middle-click to unpin.</AWS_WhyPinned>
   <AWS_WhyPinnedOff>You pinned this as not assigned. Middle-click to unpin.</AWS_WhyPinnedOff>
   <AWS_WhyAutoOff>Auto is off, so only you change this.</AWS_WhyAutoOff>

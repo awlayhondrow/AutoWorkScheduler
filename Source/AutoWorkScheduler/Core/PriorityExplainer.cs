@@ -35,8 +35,10 @@ namespace AutoWorkScheduler
         public bool AutoOn;
         public bool ColonistIsManual;
         public bool Pinned;
-        /// <summary>False for Patient and Bed rest, which the scheduler never changes.</summary>
+        /// <summary>False for jobs the scheduler does not hand out. Patient and Bed rest are only put first, see RestJob.</summary>
         public bool JobIsManaged;
+        /// <summary>Patient or Bed rest. Auto keeps them at 1 and leaves 0 alone.</summary>
+        public bool RestJob;
         /// <summary>The last pass scored this colonist for this job.</summary>
         public bool Scored;
         public int Priority;
@@ -83,7 +85,7 @@ namespace AutoWorkScheduler
         public static void ExplainColonist(in PriorityFacts f, List<Reason> reasons)
         {
             reasons.Clear();
-            if (!f.JobIsManaged)
+            if (!f.JobIsManaged && !f.RestJob)
             {
                 reasons.Add(new Reason("AWS_WhyNotManaged"));
                 return;
@@ -92,6 +94,7 @@ namespace AutoWorkScheduler
             if (f.Pinned) reasons.Add(f.Priority > 0 ? new Reason("AWS_WhyPinned", Number(f.Priority)) : new Reason("AWS_WhyPinnedOff"));
             else if (!f.AutoOn) reasons.Add(new Reason("AWS_WhyAutoOff"));
             else if (f.ColonistIsManual) reasons.Add(new Reason("AWS_WhyManual"));
+            else if (f.RestJob) reasons.Add(new Reason(f.Priority > 0 ? "AWS_WhyRest" : "AWS_WhyRestOff"));
             else if (!f.Scored) reasons.Add(new Reason("AWS_WhyNotYet"));
             else AddRole(f, reasons);
 

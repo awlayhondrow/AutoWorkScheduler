@@ -320,15 +320,20 @@ namespace AutoWorkScheduler
                 profileCache.TryGetValue(work, out WorkScheduleProfileDef profile);
                 bool isReactive = profile != null && profile.isReactiveJob;
                 bool isSimple = profile != null && profile.isUnskilledCarrierRole && !isReactive;
-                int targetCoverage = Math.Max(1, profile?.minCoverage ?? 1);
+                int minCoverage = Math.Max(1, profile?.minCoverage ?? 1);
+                int targetCoverage = minCoverage;
                 _workCrunchTier.TryGetValue(work, out int workTier);
                 bool mechsKeepUp = metrics != null && MechCoverage.Covers(metrics, work, profile?.sensor ?? NeedSensorKind.Generic);
 
                 _assignedCountByWork.TryGetValue(work, out int assigned);
                 List<WorkCandidate> candidates = workCandidates[work];
 
-                while (assigned < targetCoverage)
+                while (true)
                 {
+                    // When everyone chosen so far is asleep, hurt or away, the next one must be someone who is up.
+                    bool standIn = assigned >= minCoverage && NeedsStandIn(work, candidates);
+                    if (assigned >= targetCoverage && !standIn) break;
+
                     int best = -1;
                     float bestEffective = -1f;
 
@@ -337,6 +342,7 @@ namespace AutoWorkScheduler
                         WorkCandidate cand = candidates[c];
                         var key = new WorkCellKey(cand.PawnId, work);
                         if (_roleAssignments.ContainsKey(key)) continue;
+                        if (standIn && !cand.Available) continue;
 
                         _primaryLoadByPawn.TryGetValue(cand.PawnId, out int load);
                         float loadPenalty = isReactive ? 1f : (1f + (load * CoverageLoadPenalty));
@@ -460,6 +466,18 @@ namespace AutoWorkScheduler
                     _assignedCountByWork[work] = assigned;
                 }
             }
+        }
+
+        private bool NeedsStandIn(WorkTypeDef work, List<WorkCandidate> candidates)
+        {
+            bool someoneIsUp = false;
+            for (int i = 0; i < candidates.Count; i++)
+            {
+                if (!candidates[i].Available) continue;
+                if (_roleAssignments.ContainsKey(new WorkCellKey(candidates[i].PawnId, work))) return false;
+                someoneIsUp = true;
+            }
+            return someoneIsUp;
         }
 
         public void SolveLegacyMinCoverage(

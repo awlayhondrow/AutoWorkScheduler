@@ -98,6 +98,8 @@
   <AWS_WhyTitleNone>{0}，{1}：未分配</AWS_WhyTitleNone>
   <AWS_WhyIncapable>此殖民者无法做这项工作。</AWS_WhyIncapable>
   <AWS_WhyNotManaged>自动从不更改这项工作。</AWS_WhyNotManaged>
+  <AWS_WhyRest>自动会将其保持为 1，让受伤或生病的殖民者先卧床休息再工作。</AWS_WhyRest>
+  <AWS_WhyRestOff>未分配。自动会保持原样。</AWS_WhyRestOff>
   <AWS_WhyPinned>你已将其固定为 {0}。中键点击取消固定。</AWS_WhyPinned>
   <AWS_WhyPinnedOff>你已将其固定为未分配。中键点击取消固定。</AWS_WhyPinnedOff>
   <AWS_WhyAutoOff>自动已关闭，因此只有你会更改它。</AWS_WhyAutoOff>

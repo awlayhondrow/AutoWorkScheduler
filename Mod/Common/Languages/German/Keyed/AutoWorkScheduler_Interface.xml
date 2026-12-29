@@ -98,6 +98,8 @@
   <AWS_WhyTitleNone>{0}, {1}: nicht zugeteilt</AWS_WhyTitleNone>
   <AWS_WhyIncapable>Dieser Kolonist kann diese Arbeit nicht machen.</AWS_WhyIncapable>
   <AWS_WhyNotManaged>Auto ändert diese Arbeit nie.</AWS_WhyNotManaged>
+  <AWS_WhyRest>Auto hält das auf 1, damit verletzte oder kranke Kolonisten vor der Arbeit ins Bett gehen.</AWS_WhyRest>
+  <AWS_WhyRestOff>Nicht zugeteilt. Auto lässt das so.</AWS_WhyRestOff>
   <AWS_WhyPinned>Du hast das auf {0} fixiert. Mittelklick zum Lösen.</AWS_WhyPinned>
   <AWS_WhyPinnedOff>Du hast das als nicht zugeteilt fixiert. Mittelklick zum Lösen.</AWS_WhyPinnedOff>
   <AWS_WhyAutoOff>Auto ist aus, also änderst nur du das.</AWS_WhyAutoOff>

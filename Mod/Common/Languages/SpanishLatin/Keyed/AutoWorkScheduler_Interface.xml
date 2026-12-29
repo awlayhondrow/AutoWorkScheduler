@@ -98,6 +98,8 @@
   <AWS_WhyTitleNone>{0}, {1}: sin asignar</AWS_WhyTitleNone>
   <AWS_WhyIncapable>Este colono no puede hacer este trabajo.</AWS_WhyIncapable>
   <AWS_WhyNotManaged>Auto nunca cambia este trabajo.</AWS_WhyNotManaged>
+  <AWS_WhyRest>Auto lo mantiene en 1 para que un colono herido o enfermo vaya a la cama antes de trabajar.</AWS_WhyRest>
+  <AWS_WhyRestOff>Sin asignar. Auto lo deja así.</AWS_WhyRestOff>
   <AWS_WhyPinned>Lo fijaste en {0}. Clic central para soltarlo.</AWS_WhyPinned>
   <AWS_WhyPinnedOff>Lo fijaste sin asignar. Clic central para soltarlo.</AWS_WhyPinnedOff>
   <AWS_WhyAutoOff>Auto está desactivado, así que solo tú cambias esto.</AWS_WhyAutoOff>
