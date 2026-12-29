@@ -33,7 +33,7 @@ dotnet run --project Tests/AutoWorkScheduler.Tests -c Release
 
 ## AI disclosure
 
-AI tools were used to assist with code development, optimization, documentation and artwork. All features, balance tuning and in-game testing were directed and verified by the author.
+Google's Gemini built the earlier versions of this mod, and Anthropic's Claude did later work on it. AI tools assisted with code development, optimization, documentation and artwork. All features, balance tuning and in-game testing were directed and verified by the author.
 
 ## License
 
