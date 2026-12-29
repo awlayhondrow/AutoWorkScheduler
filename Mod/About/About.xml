@@ -3,7 +3,7 @@
   <name>Automated Work Scheduler</name>
   <author>alex</author>
   <packageId>alex.AutoWorkScheduler</packageId>
-  <modVersion>1.7.0</modVersion>
+  <modVersion>1.8.0</modVersion>
   <supportedVersions>
     <li>1.7</li>
   </supportedVersions>

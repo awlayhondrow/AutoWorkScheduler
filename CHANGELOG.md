@@ -1,6 +1,6 @@
 # Changelog
 
-## Not released yet
+## 1.8.0
 
 - Now supports Job Splitter. Each of its jobs follows its own work: tamers follow tame orders, butchers also slaughter,
   one colonist can both refuel and rearm, and jobs you switched off in its settings are left out.
