@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Verse;
 
 namespace AutoWorkScheduler
@@ -6,7 +7,21 @@ namespace AutoWorkScheduler
     /// <summary>Turns scan results into a need per job: 0 is no work, 1.05 and up is a crunch.</summary>
     public static class ColonyNeedFormulas
     {
+        // Enough for one main worker, not for helpers.
+        private const float ModTaskNeed = 0.45f;
+
         public static float EvaluateNeed(ColonyMapMetrics m, WorkTypeDef workType, NeedSensorKind sensor, int colonistCount)
+        {
+            float need = NeedFromScan(m, workType, sensor, colonistCount);
+            return need < ModTaskNeed && m.ModTasksByWork.ContainsKey(workType) ? ModTaskNeed : need;
+        }
+
+        /// <summary>The need without tasks that only another mod knows about.</summary>
+        internal static float NeedFromScan(ColonyMapMetrics m, WorkTypeDef workType, NeedSensorKind sensor, int colonistCount) =>
+            Math.Max(NeedFromCounts(m, workType, sensor, colonistCount),
+                Math.Max(WaitingNeed(m.VehicleTasksByWork, workType), WaitingNeed(m.TrapsByWork, workType)));
+
+        private static float NeedFromCounts(ColonyMapMetrics m, WorkTypeDef workType, NeedSensorKind sensor, int colonistCount)
         {
             WorkSplits splits = m.Splits;
             int safePop = Math.Max(1, colonistCount);
@@ -277,7 +292,7 @@ namespace AutoWorkScheduler
                     return m.EdibleNutrition <= safePop * 1.5f ? 1.0f : 0.50f;
 
                 case NeedSensorKind.AnimalTraining:
-                    if (m.TameCount > 0) return TameNeed(m);
+                    if (m.TameOrdersForTrainers > 0) return TameNeed(m);
                     return m.ColonyAnimalCount > 0 ? 0.55f : 0.0f;
 
                 case NeedSensorKind.TrainingOnly:
@@ -301,6 +316,32 @@ namespace AutoWorkScheduler
                     int bodies = m.CorpseCount + mortuaryBenches;
                     return bodies > 0 ? Math.Min(0.90f, 0.45f + (bodies * 0.08f)) : 0.0f;
 
+                case NeedSensorKind.Rescuing:
+                    return m.RescueCount > 0 ? Math.Min(1.40f, 1.15f + (m.RescueCount * 0.10f)) : 0.35f;
+
+                case NeedSensorKind.Smoothing:
+                    return m.SmoothCount > 0 ? Math.Min(1.0f, 0.45f + Clamp01(m.SmoothCount / Math.Max(20f, safePop * 3f)) * 0.55f) : 0.0f;
+
+                case NeedSensorKind.CountedTasks:
+                    return m.ExtraTasksByWork.TryGetValue(workType, out int counted) ? 0.45f + Clamp01(counted / 4f) * 0.55f : 0.0f;
+
+                // Large stores always have some, so one worker is enough.
+                case NeedSensorKind.Merging:
+                    return m.ExtraTasksByWork.ContainsKey(workType) ? 0.45f : 0.0f;
+
+                case NeedSensorKind.AreaClearing:
+                    return m.CellsByWork.TryGetValue(workType, out int cells) && cells > 0
+                        ? 0.45f + Clamp01(cells / (float)ColonyMapMetrics.MaxAreaCells) * 0.30f
+                        : 0.0f;
+
+                // Counted for every job, not only here.
+                case NeedSensorKind.VehiclesOnly:
+                    return 0.0f;
+
+                // Nobody else could do them, so a main worker would be no help.
+                case NeedSensorKind.OwnTasks:
+                    return 0.0f;
+
                 default:
                     return workType.naturalPriority >= 1000 ? 0.65f : 0.4f;
             }
@@ -309,8 +350,10 @@ namespace AutoWorkScheduler
         private static float TameNeed(ColonyMapMetrics m) => Math.Min(0.95f, 0.60f + Clamp01(m.TameCount / 5f) * 0.35f);
 
         // Fermenting barrels, for example. They can wait a little, but not until there is something else to haul.
-        private static float ExtraTaskNeed(ColonyMapMetrics m, WorkTypeDef workType) =>
-            m.ExtraTasksByWork.TryGetValue(workType, out int tasks) ? 0.45f + Clamp01(tasks / 4f) * 0.40f : 0.0f;
+        private static float ExtraTaskNeed(ColonyMapMetrics m, WorkTypeDef workType) => WaitingNeed(m.ExtraTasksByWork, workType);
+
+        private static float WaitingNeed(Dictionary<WorkTypeDef, int> waiting, WorkTypeDef workType) =>
+            waiting.TryGetValue(workType, out int tasks) ? 0.45f + Clamp01(tasks / 4f) * 0.40f : 0.0f;
 
         private static float HarvestNeed(ColonyMapMetrics m, int safePop)
         {

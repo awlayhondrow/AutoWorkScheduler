@@ -57,6 +57,10 @@ namespace AutoWorkScheduler
                 case NeedSensorKind.Cooking: return benches;
                 case NeedSensorKind.WorkTableBills: return benches + m.UnspecifiedWorkBills;
                 case NeedSensorKind.Mortuary: return benches > 0 ? benches : PerWorker(m.CorpseCount, 6);
+                case NeedSensorKind.Smoothing: return PerWorker(m.SmoothCount, 6);
+                case NeedSensorKind.CountedTasks:
+                case NeedSensorKind.Merging: return m.ExtraTasksByWork.TryGetValue(work, out int counted) ? PerWorker(counted, 3) : 0;
+                case NeedSensorKind.AreaClearing: return m.CellsByWork.TryGetValue(work, out int cells) ? PerWorker(cells, 20) : 0;
                 case NeedSensorKind.Research: return m.HasResearchProject ? int.MaxValue : 0;
                 default: return 0;
             }
@@ -77,6 +81,9 @@ namespace AutoWorkScheduler
             return mechs > 0
                 // Such as fermenting barrels, which mechs cannot empty.
                 && !m.ExtraTasksByWork.ContainsKey(work)
+                && !m.VehicleTasksByWork.ContainsKey(work)
+                && !m.TrapsByWork.ContainsKey(work)
+                && !(m.ModTasksByWork.TryGetValue(work, out WaitingModTask modTask) && !modTask.MechsCanDoIt)
                 && WorkersLeft(m, sensor, enoughFor, 0) <= 0;
         }
 

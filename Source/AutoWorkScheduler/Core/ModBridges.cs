@@ -15,6 +15,7 @@ namespace AutoWorkScheduler
         private const string SnapOutWorkGiverDefName = "SnapOut_CalmPawnDownWorkgiver";
         /// <summary>Lets butchers slaughter animals. Players can switch it off.</summary>
         internal const string JobSplitterSlaughterGiver = "JS_ButcherSlaughter";
+        internal const string ComplexJobsMergeGiver = "FSFHaulMerge";
         private static bool _resolvedSnapOut;
         private static bool _snapOutActive;
         private static JobDef _snapGoToSafetyJob;
@@ -25,6 +26,8 @@ namespace AutoWorkScheduler
         private static AccessTools.FieldRef<object, bool> _entertainGuest;
         private static AccessTools.FieldRef<object, bool> _befriendGuest;
         private static AccessTools.FieldRef<object, bool> _guestArrived;
+        private static Type _fishingZoneType;
+        private static Func<object, bool> _fishingAllowed;
 
         public static DesignationDef HaulUrgently { get; private set; }
         public static readonly HashSet<DesignationDef> SearchAndRescueOrders = new HashSet<DesignationDef>();
@@ -87,6 +90,26 @@ namespace AutoWorkScheduler
             }
             return count;
         }
+
+        /// <summary>For Vanilla Fishing Expanded without Odyssey. With Odyssey it uses the game's own zones.</summary>
+        public static void ResolveFishing()
+        {
+            _fishingZoneType = AccessTools.TypeByName("VCE_Fishing.Zone_Fishing");
+            if (_fishingZoneType == null) return;
+
+            try
+            {
+                _fishingAllowed = VehicleBridge.Reader<bool>(_fishingZoneType, "AllowFishing");
+            }
+            catch (Exception e)
+            {
+                Log.Warning($"[AutoWorkScheduler] Vanilla Fishing Expanded has changed, so every fishing zone counts, even one that is off: {e.Message}");
+            }
+        }
+
+        public static bool IsOpenFishingZone(Zone zone) =>
+            _fishingZoneType != null && zone.GetType() == _fishingZoneType && zone.cells.Count > 0
+            && (_fishingAllowed == null || _fishingAllowed(zone));
 
         private static bool WantsCompany(Pawn guest)
         {

@@ -406,6 +406,112 @@
     <sensor>Scanning</sensor>
     <baseWeight>1.0</baseWeight>
   </AutoWorkScheduler.WorkScheduleProfileDef>
+  <!-- Complex Jobs that players switch on in its settings -->
+
+  <AutoWorkScheduler.WorkScheduleProfileDef>
+    <defName>AWS_FSFTaming</defName>
+    <workTypeDefName>FSFTaming</workTypeDefName>
+    <sensor>Taming</sensor>
+    <baseWeight>1.2</baseWeight>
+  </AutoWorkScheduler.WorkScheduleProfileDef>
+
+  <AutoWorkScheduler.WorkScheduleProfileDef>
+    <defName>AWS_FSFSlaughter</defName>
+    <workTypeDefName>FSFSlaughter</workTypeDefName>
+    <sensor>CountedTasks</sensor>
+    <baseWeight>1.2</baseWeight>
+  </AutoWorkScheduler.WorkScheduleProfileDef>
+
+  <AutoWorkScheduler.WorkScheduleProfileDef>
+    <defName>AWS_FSFConvert</defName>
+    <workTypeDefName>FSFConvert</workTypeDefName>
+    <sensor>CountedTasks</sensor>
+    <baseWeight>1.4</baseWeight>
+  </AutoWorkScheduler.WorkScheduleProfileDef>
+
+  <AutoWorkScheduler.WorkScheduleProfileDef>
+    <defName>AWS_FSFHack</defName>
+    <workTypeDefName>FSFHack</workTypeDefName>
+    <sensor>CountedTasks</sensor>
+    <baseWeight>1.2</baseWeight>
+  </AutoWorkScheduler.WorkScheduleProfileDef>
+
+  <AutoWorkScheduler.WorkScheduleProfileDef>
+    <defName>AWS_FSFTeach</defName>
+    <workTypeDefName>FSFTeach</workTypeDefName>
+    <sensor>Teaching</sensor>
+    <baseWeight>1.5</baseWeight>
+  </AutoWorkScheduler.WorkScheduleProfileDef>
+
+  <AutoWorkScheduler.WorkScheduleProfileDef>
+    <defName>AWS_FSFSelfTend</defName>
+    <workTypeDefName>FSFSelfTend</workTypeDefName>
+    <sensor>OwnTasks</sensor>
+    <baseWeight>1.0</baseWeight>
+    <isReactiveJob>true</isReactiveJob>
+  </AutoWorkScheduler.WorkScheduleProfileDef>
+
+  <AutoWorkScheduler.WorkScheduleProfileDef>
+    <defName>AWS_FSFRescue</defName>
+    <workTypeDefName>FSFRescue</workTypeDefName>
+    <sensor>Rescuing</sensor>
+    <baseWeight>3.0</baseWeight>
+    <minCoverage>1</minCoverage>
+    <isUnskilledCarrierRole>true</isUnskilledCarrierRole>
+    <isReactiveJob>true</isReactiveJob>
+  </AutoWorkScheduler.WorkScheduleProfileDef>
+
+  <AutoWorkScheduler.WorkScheduleProfileDef>
+    <defName>AWS_FSFPollution</defName>
+    <workTypeDefName>FSFPollution</workTypeDefName>
+    <sensor>AreaClearing</sensor>
+    <baseWeight>1.1</baseWeight>
+    <isUnskilledCarrierRole>true</isUnskilledCarrierRole>
+  </AutoWorkScheduler.WorkScheduleProfileDef>
+
+  <AutoWorkScheduler.WorkScheduleProfileDef>
+    <defName>AWS_FSFSnow</defName>
+    <workTypeDefName>FSFSnow</workTypeDefName>
+    <sensor>AreaClearing</sensor>
+    <baseWeight>1.0</baseWeight>
+    <isUnskilledCarrierRole>true</isUnskilledCarrierRole>
+  </AutoWorkScheduler.WorkScheduleProfileDef>
+
+  <AutoWorkScheduler.WorkScheduleProfileDef>
+    <defName>AWS_FSFMerge</defName>
+    <workTypeDefName>FSFMerge</workTypeDefName>
+    <sensor>Merging</sensor>
+    <baseWeight>0.8</baseWeight>
+    <isUnskilledCarrierRole>true</isUnskilledCarrierRole>
+  </AutoWorkScheduler.WorkScheduleProfileDef>
+
+  <AutoWorkScheduler.WorkScheduleProfileDef>
+    <defName>AWS_FSFPaint</defName>
+    <workTypeDefName>FSFPaint</workTypeDefName>
+    <sensor>CountedTasks</sensor>
+    <baseWeight>1.0</baseWeight>
+  </AutoWorkScheduler.WorkScheduleProfileDef>
+
+  <AutoWorkScheduler.WorkScheduleProfileDef>
+    <defName>AWS_FSFMechanoids</defName>
+    <workTypeDefName>FSFMechanoids</workTypeDefName>
+    <sensor>WorkTableBills</sensor>
+    <baseWeight>1.3</baseWeight>
+  </AutoWorkScheduler.WorkScheduleProfileDef>
+
+  <AutoWorkScheduler.WorkScheduleProfileDef>
+    <defName>AWS_FSFPruning</defName>
+    <workTypeDefName>FSFPruning</workTypeDefName>
+    <sensor>OwnTasks</sensor>
+    <baseWeight>1.3</baseWeight>
+  </AutoWorkScheduler.WorkScheduleProfileDef>
+
+  <AutoWorkScheduler.WorkScheduleProfileDef>
+    <defName>AWS_FSFSmoothing</defName>
+    <workTypeDefName>FSFSmoothing</workTypeDefName>
+    <sensor>Smoothing</sensor>
+    <baseWeight>1.1</baseWeight>
+  </AutoWorkScheduler.WorkScheduleProfileDef>
   <!-- Job Splitter, with the same values as the matching Complex Jobs work. Refining, Smelting and Stonecutting
        are matched by name above. -->
   <AutoWorkScheduler.WorkScheduleProfileDef>
@@ -551,6 +657,29 @@
     <defName>AWS_JS_Scanning</defName>
     <workTypeDefName>Scanning</workTypeDefName>
     <sensor>Scanning</sensor>
+    <baseWeight>1.0</baseWeight>
+  </AutoWorkScheduler.WorkScheduleProfileDef>
+
+  <!-- Vehicles at Work -->
+  <AutoWorkScheduler.WorkScheduleProfileDef>
+    <defName>AWS_WOR_Driving</defName>
+    <workTypeDefName>WOR_Driving</workTypeDefName>
+    <sensor>VehiclesOnly</sensor>
+    <baseWeight>1.0</baseWeight>
+  </AutoWorkScheduler.WorkScheduleProfileDef>
+
+  <!-- Vanilla Fishing Expanded without Odyssey, and Vanilla Books Expanded -->
+  <AutoWorkScheduler.WorkScheduleProfileDef>
+    <defName>AWS_VCEF_Fishing</defName>
+    <workTypeDefName>VCEF_Fishing</workTypeDefName>
+    <sensor>Fishing</sensor>
+    <baseWeight>1.2</baseWeight>
+  </AutoWorkScheduler.WorkScheduleProfileDef>
+
+  <AutoWorkScheduler.WorkScheduleProfileDef>
+    <defName>AWS_VBE_Writing</defName>
+    <workTypeDefName>VBE_Writing</workTypeDefName>
+    <sensor>WorkTableBills</sensor>
     <baseWeight>1.0</baseWeight>
   </AutoWorkScheduler.WorkScheduleProfileDef>
 

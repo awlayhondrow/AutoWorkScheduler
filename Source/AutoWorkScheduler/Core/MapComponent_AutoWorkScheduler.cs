@@ -76,6 +76,7 @@ namespace AutoWorkScheduler
         private readonly List<WorkCellKey> _pruneScratch = new List<WorkCellKey>(32);
 
         private readonly ColonyMapMetrics _metrics = new ColonyMapMetrics();
+        private readonly ModTaskWatch _modTasks = new ModTaskWatch();
         private readonly Stopwatch _timer = new Stopwatch();
         private readonly List<ColonyAlert> _alerts = new List<ColonyAlert>(16);
 
@@ -130,7 +131,7 @@ namespace AutoWorkScheduler
         /// <summary>Looks at the map for the alerts only. Priorities are not touched.</summary>
         public void RefreshAlerts()
         {
-            ColonyMapScanner.ScanMap(map, _metrics);
+            ColonyMapScanner.ScanMap(map, _metrics, _modTasks);
             ColonyAlerts.Fill(_metrics, map.mapPawns.FreeColonistsSpawned.Count, _alerts);
             DataVersion++;
         }
@@ -296,7 +297,7 @@ namespace AutoWorkScheduler
             else
                 _activeHighPinsByWork.Clear();
 
-            ColonyMapScanner.ScanMap(map, _metrics);
+            ColonyMapScanner.ScanMap(map, _metrics, _modTasks);
             ColonyAlerts.Fill(_metrics, _colonists.Count, _alerts);
 
             bool inspectorOpen = Prefs.DevMode && Find.WindowStack != null && Find.WindowStack.IsOpen<Dialog_WorkScoreInspector>();
@@ -453,7 +454,7 @@ namespace AutoWorkScheduler
         private static bool CanWork(Pawn pawn) =>
             pawn.workSettings != null && pawn.workSettings.EverWork && !pawn.DevelopmentalStage.Baby();
 
-        private static bool CanEverDo(Pawn pawn, WorkTypeDef work) =>
+        internal static bool CanEverDo(Pawn pawn, WorkTypeDef work) =>
             CanWork(pawn) && !pawn.WorkTypeIsDisabled(work);
 
         // --- Explaining a priority ---
@@ -499,6 +500,7 @@ namespace AutoWorkScheduler
                 NormalImportance = profile?.baseWeight ?? 1f
             };
 
+            _metrics.OwnTasks.TryGetValue(new WorkCellKey(pawn.thingIDNumber, work), out facts.OwnTask);
             AddSkillFacts(pawn, work, profile, ref facts);
             if (schedulerEnabled) facts.OtherMainWorkers = OtherMainWorkers(pawn, work);
             AddListFacts(pawn, work, ref facts);
@@ -825,7 +827,7 @@ namespace AutoWorkScheduler
 
                     // Pinned as not assigned: they never get the job, so someone else has to be its main worker.
                     bool pinnedOff = Pins.IsPinned(pawn, work) && pawn.workSettings.GetPriority(work) == 0;
-                    if (!excluded && !pinnedOff && !(isChild && isChildApprentice))
+                    if (!excluded && !pinnedOff && !(isChild && isChildApprentice) && ColonyMapScanner.CanDoWaitingWork(pawn, work, _metrics))
                     {
                         if (!_workCandidates.TryGetValue(work, out List<WorkCandidate> cand))
                         {
@@ -901,6 +903,16 @@ namespace AutoWorkScheduler
                         if (item.Need <= 0.001f || nonReactiveActiveCols >= MaxNonReactiveActiveCols)
                             targetPrio = 0;
                     }
+                    if (!isPinned && _metrics.OwnTasks.ContainsKey(key))
+                    {
+                        // Treating a wound comes before other work.
+                        int ownPrio = isReactive ? 1 : 3;
+                        if (targetPrio == 0 || targetPrio > ownPrio) targetPrio = ownPrio;
+                    }
+                    if (!isPinned && targetPrio == 0 && _modTasks.Found(pawn, item.Work, _metrics))
+                        targetPrio = Math.Min(4, maxPrio);
+                    // Also not as a side job.
+                    if (!isPinned && !ColonyMapScanner.CanDoWaitingWork(pawn, item.Work, _metrics)) targetPrio = 0;
                     if (!isReactive && (isPinned ? currentPrio > 0 : targetPrio > 0))
                         nonReactiveActiveCols++;
 

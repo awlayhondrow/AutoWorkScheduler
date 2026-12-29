@@ -7,7 +7,7 @@ namespace AutoWorkScheduler
     /// <summary>Decides who does what. Works on plain values only, so it can be tested without the game.</summary>
     internal sealed class WorkRoleSolver
     {
-        private const float CoverageNeedThreshold = 0.15f;
+        internal const float CoverageNeedThreshold = 0.15f;
         private const float CoverageLoadPenalty = 0.35f;
         private const float CoverageIncumbencyBonus = 1.08f;
         // For jobs without a skill, where a swap gains next to nothing. Outweighs having one more job than someone else.
@@ -539,6 +539,7 @@ namespace AutoWorkScheduler
                     case NeedSensorKind.Fishing:
                     case NeedSensorKind.Scanning:
                     case NeedSensorKind.Mortuary:
+                    case NeedSensorKind.VehiclesOnly:
                         cap = Math.Max(1, Math.Min(2, eligiblePop / 3));
                         break;
                     case NeedSensorKind.Warden:
@@ -556,6 +557,8 @@ namespace AutoWorkScheduler
                         break;
                     case NeedSensorKind.Construction:
                     case NeedSensorKind.Deconstruct:
+                    case NeedSensorKind.Smoothing:
+                    case NeedSensorKind.CountedTasks:
                     case NeedSensorKind.Mining:
                     case NeedSensorKind.PlantCutting:
                     case NeedSensorKind.WorkTableBills:
@@ -587,6 +590,22 @@ namespace AutoWorkScheduler
                 {
                     scaled = Math.Max(1, (metrics.DeconstructCount + 5) / 6);
                 }
+                else if (sensor == NeedSensorKind.Smoothing && metrics.SmoothCount > 0)
+                {
+                    scaled = (metrics.SmoothCount + 5) / 6;
+                }
+                else if (sensor == NeedSensorKind.CountedTasks && work != null && metrics.ExtraTasksByWork.TryGetValue(work, out int counted))
+                {
+                    scaled = (counted + 2) / 3;
+                }
+                else if (sensor == NeedSensorKind.Merging)
+                {
+                    scaled = 1;
+                }
+                else if (sensor == NeedSensorKind.AreaClearing && work != null && metrics.CellsByWork.TryGetValue(work, out int cells))
+                {
+                    scaled = (cells + 19) / 20;
+                }
                 else if (sensor == NeedSensorKind.Mining)
                 {
                     int mineWorkers = (metrics.MineCount > 0 ? (metrics.MineCount + 7) / 8 : 0) + metrics.DrillsForMiners;
@@ -603,6 +622,10 @@ namespace AutoWorkScheduler
                     if (metrics.ExtraTasksByWork.ContainsKey(work)) targetBenches++;
                     if (targetBenches > 0) scaled = targetBenches;
                 }
+
+                // One each, because only one colonist at a time works on a vehicle.
+                if (work != null && metrics.VehicleTasksByWork.TryGetValue(work, out int vehicles)) scaled = Math.Max(scaled, vehicles);
+                if (work != null && metrics.TrapsByWork.TryGetValue(work, out int traps)) scaled = Math.Max(scaled, (traps + 2) / 3);
             }
 
             int mechs = metrics?.MechsOn(work) ?? 0;
@@ -640,6 +663,9 @@ namespace AutoWorkScheduler
 
             switch (sensor)
             {
+                case NeedSensorKind.Rescuing:
+                    return metrics.RescueCount;
+
                 case NeedSensorKind.Childcare:
                     return metrics.HungryBabyCount > 0 ? Math.Max(1, metrics.HungryBabyCount) : 0;
 

@@ -6,7 +6,7 @@
   <AWS_AutoOn>Auto ist an</AWS_AutoOn>
   <AWS_AutoOff>Auto ist aus</AWS_AutoOff>
   <AWS_AutoTip>Automatische Prioritäten für diesen Spielstand ein- oder ausschalten.\n\nWenn an, bekommen Kolonisten die Arbeiten, die die Kolonie am dringendsten braucht und die am besten zu ihnen passen.</AWS_AutoTip>
-  <AWS_UpdateNow>Jetzt aktualisieren</AWS_UpdateNow>
+  <AWS_UpdateNow>Aktualisieren</AWS_UpdateNow>
   <AWS_UpdateNowTip>Alle Prioritäten jetzt aktualisieren. Fixierte Arbeiten ändern sich nicht.</AWS_UpdateNowTip>
   <AWS_Pins>Fixiert: {0}</AWS_Pins>
   <AWS_PinsTip>Alle fixierten Arbeiten ansehen und einzeln lösen.</AWS_PinsTip>
@@ -40,11 +40,11 @@
   <AWS_AlertMealsLow>Wenig frische Mahlzeiten: noch {0}</AWS_AlertMealsLow>
   <AWS_AlertHuntingFoodLow>Wenig Nahrung, Tiere zu jagen: {0}</AWS_AlertHuntingFoodLow>
   <AWS_AlertSpoiling>Verdirbt bald: {0}</AWS_AlertSpoiling>
-  <AWS_AlertRipeCropsAtRisk>Reife Pflanzen in Gefahr: {0}</AWS_AlertRipeCropsAtRisk>
+  <AWS_AlertRipeCropsAtRisk>Reife Nutzpflanzen in Gefahr: {0}</AWS_AlertRipeCropsAtRisk>
   <AWS_AlertLooseAnimals>Entlaufene Tiere: {0}</AWS_AlertLooseAnimals>
   <AWS_AlertLowFuel>Wenig Brennstoff oder Munition: {0}</AWS_AlertLowFuel>
   <AWS_AlertRepairs>Dringende Reparaturen: {0}</AWS_AlertRepairs>
-  <AWS_AlertRipeCrops>Reife Pflanzen: {0}</AWS_AlertRipeCrops>
+  <AWS_AlertRipeCrops>Reife Nutzpflanzen: {0}</AWS_AlertRipeCrops>
   <AWS_AlertExposedItems>Verfällt draußen: {0}</AWS_AlertExposedItems>
   <AWS_AlertSwitches>Schalter umzulegen: {0}</AWS_AlertSwitches>
   <AWS_AlertHauling>Zu transportieren: {0}</AWS_AlertHauling>
@@ -108,6 +108,8 @@
   <!-- {0} is someone who does the job, such as "cook" -->
   <AWS_WhyMain>Hauptkraft ({0}).</AWS_WhyMain>
   <AWS_WhyHelper>Zusätzliche Hilfskraft ({0}).</AWS_WhyHelper>
+  <AWS_WhyOwnTend>Selbstbehandlung ist an, also Behandlung eigener Wunden möglich.</AWS_WhyOwnTend>
+  <AWS_WhyOwnTree>Mit einem Gauranlenbaum verbunden, den sonst niemand beschneiden kann.</AWS_WhyOwnTree>
   <!-- {0} such as "cook", {1} names -->
   <AWS_WhyMainIs>Hauptkraft ({0}): {1}.</AWS_WhyMainIs>
   <AWS_WhyAlsoMain>Zusammen mit {1}.</AWS_WhyAlsoMain>
@@ -119,8 +121,8 @@
   <!-- {0} colonist, {1} skill level, {2} such as "doctor" -->
   <AWS_WhyBest>Am besten ist {0} ({1}).</AWS_WhyBest>
   <AWS_WhyBestManual>Am besten ist {0} ({1}), aber diese Prioritäten legst du fest.</AWS_WhyBestManual>
-  <AWS_WhyBestAway>Am besten ist {0} ({1}), aber gerade schlafend, eingezogen oder am Boden.</AWS_WhyBestAway>
-  <AWS_WhyBestElsewhere>Am besten ist {0} ({1}), aber schon Hauptkraft ({2}).</AWS_WhyBestElsewhere>
+  <AWS_WhyBestAway>Am besten ist {0} ({1}) – gerade schlafend, eingezogen oder am Boden.</AWS_WhyBestAway>
+  <AWS_WhyBestElsewhere>Am besten ist {0} ({1}), ist aber schon Hauptkraft ({2}).</AWS_WhyBestElsewhere>
   <!-- {0} jobs, {1} how many more -->
   <AWS_WhyAfter>Macht zuerst: {0}.</AWS_WhyAfter>
   <AWS_WhyAfterMore>Macht zuerst: {0} und {1} weitere.</AWS_WhyAfterMore>
@@ -152,6 +154,13 @@
   <AWS_WorkBenches>Arbeitstische mit offenen Aufträgen: {0}.</AWS_WorkBenches>
   <AWS_WorkBenchesShared>Andere Arbeitstische mit Aufträgen für alle: {0}.</AWS_WorkBenchesShared>
   <AWS_WorkOther>Andere wartende Aufgaben: {0}.</AWS_WorkOther>
+  <AWS_WorkModTask>Eine Aufgabe aus einer anderen Mod wartet: {0}.</AWS_WorkModTask>
+  <AWS_WorkSmooth>Böden und Wände zu glätten: {0}.</AWS_WorkSmooth>
+  <AWS_WorkTasks>Wartende Aufgaben: {0}.</AWS_WorkTasks>
+  <AWS_WorkCells>Felder zu räumen: {0}.</AWS_WorkCells>
+  <AWS_WorkVehicles>Wartende Fahrzeuge: {0}.</AWS_WorkVehicles>
+  <AWS_WorkTraps>Fallen zum Scharfmachen: {0}.</AWS_WorkTraps>
+  <AWS_WorkOwn>Das können nur bestimmte Kolonisten, daher gibt es keine Hauptkraft.</AWS_WorkOwn>
   <AWS_WorkFuel>Wenig Brennstoff: {0}.</AWS_WorkFuel>
   <AWS_WorkFuelCritical>Fast kein Brennstoff mehr: {0}.</AWS_WorkFuelCritical>
   <AWS_WorkAmmo>Geschütze mit wenig Munition: {0}.</AWS_WorkAmmo>
@@ -165,10 +174,10 @@
   <AWS_WorkDrills>Zu bedienende Bohrer: {0}.</AWS_WorkDrills>
   <AWS_WorkBlight>Kranke Pflanzen: {0}.</AWS_WorkBlight>
   <AWS_WorkCut>Zu schneidende Pflanzen: {0}.</AWS_WorkCut>
-  <AWS_WorkRipe>Reife Pflanzen: {0}.</AWS_WorkRipe>
-  <AWS_WorkRipeAtRisk>Reife Pflanzen in Gefahr: {0}.</AWS_WorkRipeAtRisk>
+  <AWS_WorkRipe>Reife Nutzpflanzen: {0}.</AWS_WorkRipe>
+  <AWS_WorkRipeAtRisk>Reife Nutzpflanzen in Gefahr: {0}.</AWS_WorkRipeAtRisk>
   <AWS_WorkSow>Zu säende Felder: {0}.</AWS_WorkSow>
-  <AWS_WorkBreaks>Zu beruhigende Zusammenbrüche: {0}.</AWS_WorkBreaks>
+  <AWS_WorkBreaks>Kolonisten mit Zusammenbruch: {0}.</AWS_WorkBreaks>
   <AWS_WorkPrisonersHungry>Hungrige Gefangene: {0}.</AWS_WorkPrisonersHungry>
   <AWS_WorkPrisoners>Gefangene: {0}.</AWS_WorkPrisoners>
   <AWS_WorkSlaves>Sklaven: {0}.</AWS_WorkSlaves>
@@ -252,7 +261,7 @@
   <AWS_ResetSettingsConfirm>Alle Einstellungen zurücksetzen, auch jede von dir geänderte Wichtigkeit?\n\nDas gilt für alle deine Spielstände und lässt sich nicht rückgängig machen. Deine Fixierungen und was die Mod daraus gelernt hat, bleiben erhalten.</AWS_ResetSettingsConfirm>
 
   <!-- Mod settings: job importance -->
-  <AWS_JobsIntro>Ziehe nach rechts, damit eine Arbeit für die ganze Kolonie wichtiger wird, oder nach links, damit sie weniger wichtig wird. Arbeiten mit dem Knopf „Rückgängig“ haben nicht ihren normalen Wert.</AWS_JobsIntro>
+  <AWS_JobsIntro>Ziehe nach rechts, damit eine Arbeit für die ganze Kolonie wichtiger wird, oder nach links, damit sie weniger wichtig wird. Arbeiten mit dem Button „Rückgängig“ haben nicht ihren normalen Wert.</AWS_JobsIntro>
   <AWS_Search>Suchen</AWS_Search>
   <AWS_JobsReset>Alle Arbeiten zurücksetzen</AWS_JobsReset>
   <AWS_JobsResetConfirm>Alle geänderten Arbeiten ({0}) auf ihre normale Wichtigkeit zurücksetzen?\n\nDas gilt für alle deine Spielstände und lässt sich nicht rückgängig machen.</AWS_JobsResetConfirm>

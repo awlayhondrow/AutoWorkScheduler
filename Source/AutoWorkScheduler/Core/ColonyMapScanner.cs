@@ -9,6 +9,8 @@ namespace AutoWorkScheduler
     public static class ColonyMapScanner
     {
         private const int SpoilingTicksThreshold = 90000; // 1.5 in-game days
+        private const int CellCountIntervalTicks = 1250; // half an hour
+        private const float ClearableDepth = 0.2f; // as in the game
 
         private static DesignationDef _cutPlantDef;
         private static DesignationDef _harvestPlantDef;
@@ -22,7 +24,19 @@ namespace AutoWorkScheduler
         private static WorkTypeDef _mechRepairWork;
         private static WorkTypeDef _paintWork;
         private static WorkTypeDef _fermentWork;
-        private static WorkTypeDef _butcherSlaughterWork;
+        private static WorkTypeDef _slaughterWork;
+        private static WorkTypeDef _convertWork;
+        private static WorkTypeDef _hackWork;
+        private static WorkTypeDef _mergeWork;
+        private static WorkTypeDef _snowWork;
+        private static WorkTypeDef _pollutionWork;
+        private static WorkTypeDef _selfTendWork;
+        private static WorkTypeDef _pruneWork;
+        private static WorkTypeDef _rearmTrapWork;
+        private static DesignationDef _rearmTrapOrder;
+        private static ThingRequest _hackables;
+        private static readonly HashSet<Ideo> _wantedIdeos = new HashSet<Ideo>();
+        private static readonly Dictionary<(ISlotGroup, ThingDef), Thing> _partialStacks = new Dictionary<(ISlotGroup, ThingDef), Thing>();
 
         private static readonly Dictionary<ThingDef, List<WorkTypeDef>> _billGiverWorkTypes = new Dictionary<ThingDef, List<WorkTypeDef>>(64);
         private static readonly HashSet<WorkTypeDef> _benchSeenWorks = new HashSet<WorkTypeDef>();
@@ -44,6 +58,13 @@ namespace AutoWorkScheduler
         private static WorkTypeDef WorkOfGiver(string workGiverDefName) =>
             DefDatabase<WorkGiverDef>.GetNamedSilentFail(workGiverDefName)?.workType;
 
+        /// <summary>The job of a task, when a mod gave it one of its own and the scan has to count it.</summary>
+        private static WorkTypeDef OwnJobOfGiver(string workGiverDefName, NeedSensorKind sensor)
+        {
+            WorkTypeDef work = WorkOfGiver(workGiverDefName);
+            return WorkProfileRegistry.GetProfile(work)?.sensor == sensor ? work : null;
+        }
+
         private static void EnsureExternalDefs()
         {
             if (_resolvedExternalDefs) return;
@@ -62,10 +83,24 @@ namespace AutoWorkScheduler
             _mechRepairWork = WorkOfGiver("RepairMech");
             _paintWork = WorkOfGiver("PaintBuilding");
             _fermentWork = WorkOfGiver("TakeBeerOutOfFermentingBarrel");
-            _butcherSlaughterWork = WorkOfGiver(ModBridges.JobSplitterSlaughterGiver);
+            _slaughterWork = WorkOfGiver(ModBridges.JobSplitterSlaughterGiver) ?? OwnJobOfGiver("Slaughter", NeedSensorKind.CountedTasks);
+            _convertWork = OwnJobOfGiver("ConvertPrisoner", NeedSensorKind.CountedTasks);
+            _hackWork = OwnJobOfGiver("Hack", NeedSensorKind.CountedTasks);
+            if (_hackWork != null && DefDatabase<WorkGiverDef>.GetNamed("Hack").Worker is WorkGiver_Scanner hacking) _hackables = hacking.PotentialWorkThingRequest;
+            _mergeWork = OwnJobOfGiver(ModBridges.ComplexJobsMergeGiver, NeedSensorKind.Merging);
+            _snowWork = OwnJobOfGiver("CleanClearSnow", NeedSensorKind.AreaClearing);
+            _pollutionWork = OwnJobOfGiver("CleanClearPollution", NeedSensorKind.AreaClearing);
+            _selfTendWork = OwnJobOfGiver("DoctorTendToSelf", NeedSensorKind.OwnTasks);
+            _pruneWork = WorkOfGiver("PruneGauranlenTree");
 
             ModBridges.ResolveOrders();
+            // Builders and haulers can both do it. Counted once, for the builders.
+            _rearmTrapOrder = DefDatabase<DesignationDef>.GetNamedSilentFail("VFES_RearmTrap");
+            _rearmTrapWork = WorkOfGiver("VFES_ConstructRearmTrap") ?? WorkOfGiver("VFES_RearmTrap");
+
             ModBridges.ResolveHospitality();
+            ModBridges.ResolveFishing();
+            VehicleBridge.Resolve();
 
             _billGiverWorkTypes.Clear();
             List<WorkGiverDef> allGivers = DefDatabase<WorkGiverDef>.AllDefsListForReading;
@@ -232,7 +267,7 @@ namespace AutoWorkScheduler
             return false;
         }
 
-        public static void ScanMap(Map map, ColonyMapMetrics m)
+        public static void ScanMap(Map map, ColonyMapMetrics m, ModTaskWatch modTasks)
         {
             EnsureExternalDefs();
             m.Reset();
@@ -251,6 +286,7 @@ namespace AutoWorkScheduler
             ScanCookedMeals(map, m);
             ScanStudiables(map, m);
             ScanCorpses(map, m);
+            ScanSplitTasks(map, m);
 
             m.ConstructionTaskCount = map.listerThings.ThingsInGroup(ThingRequestGroup.Blueprint).Count
                                     + map.listerThings.ThingsInGroup(ThingRequestGroup.BuildingFrame).Count
@@ -260,6 +296,8 @@ namespace AutoWorkScheduler
             m.GuestsToTalkToCount = ModBridges.CountGuestsToTalkTo(map);
             m.EdibleNutrition = map.resourceCounter.TotalHumanEdibleNutrition;
             m.HasResearchProject = Find.ResearchManager.GetProject() != null;
+            VehicleBridge.Scan(map, m);
+            modTasks.Look(map, m);
             AssignMechs(map, m);
         }
 
@@ -343,16 +381,28 @@ namespace AutoWorkScheduler
                 else if (def == DesignationDefOf.Tame) m.TameCount++;
                 else if (def == DesignationDefOf.Slaughter)
                 {
-                    if (_butcherSlaughterWork != null) m.AddExtraTask(_butcherSlaughterWork);
+                    if (_slaughterWork != null) m.AddExtraTask(_slaughterWork);
                     else m.SlaughterCount++;
                 }
                 else if (def == DesignationDefOf.Strip) m.CorpseCount++;
+                else if (def == _rearmTrapOrder) m.AddTrap(_rearmTrapWork);
                 else if (def == DesignationDefOf.PaintBuilding || def == DesignationDefOf.PaintFloor
                     || def == DesignationDefOf.RemovePaintBuilding || def == DesignationDefOf.RemovePaintFloor) m.AddExtraTask(_paintWork);
                 else if (def == _cutPlantDef || def == _harvestPlantDef || def == _extractTreeDef) m.PlantCutCount++;
-                else if (IsFloorOrder(def)) m.SmoothAndRemoveFloorCount++;
+                else if (IsFloorOrder(def))
+                {
+                    m.SmoothAndRemoveFloorCount++;
+                    if (def != _removeFloorDef) m.SmoothCount++;
+                }
                 else if (hasSarDefs && ModBridges.SearchAndRescueOrders.Contains(def)) m.SarDesignationCount++;
                 else if (hasWeatheringDefs && ModBridges.WeatheringOrders.Contains(def)) m.WeatheringRestoreCount++;
+            }
+
+            // The auto-slaughter limits in the Animals tab place no order.
+            if (_slaughterWork != null)
+            {
+                foreach (Pawn animal in map.autoSlaughterManager.AnimalsToSlaughter)
+                    if (map.designationManager.DesignationOn(animal, DesignationDefOf.Slaughter) == null) m.AddExtraTask(_slaughterWork);
             }
         }
 
@@ -608,13 +658,116 @@ namespace AutoWorkScheduler
         private static void ScanCriticalRepairs(Map map, ColonyMapMetrics m)
         {
             List<Thing> repairables = map.listerBuildingsRepairable.RepairableBuildings(Faction.OfPlayer);
-            m.RepairableBuildingCount = repairables.Count;
-
-            for (int i = 0; i < repairables.Count && m.CriticalRepairCount < ColonyMapMetrics.MaxCriticalRepairs; i++)
+            for (int i = 0; i < repairables.Count; i++)
             {
-                if (IsBadlyDamaged(repairables[i])) m.CriticalRepairCount++;
+                if (!CanBeRepaired(repairables[i])) continue;
+                m.RepairableBuildingCount++;
+                if (m.CriticalRepairCount < ColonyMapMetrics.MaxCriticalRepairs && IsBadlyDamaged(repairables[i])) m.CriticalRepairCount++;
             }
         }
+
+        // The game also lists spots without hit points, such as ritual spots, as damaged. Nobody can repair those.
+        internal static bool CanBeRepaired(Thing t) => t?.def != null && t.def.useHitPoints;
+
+        /// <summary>Tasks that count only when a mod gives them a job of their own, and the ones a single colonist has to do.</summary>
+        private static void ScanSplitTasks(Map map, ColonyMapMetrics m)
+        {
+            _wantedIdeos.Clear();
+            if (_convertWork != null && ModsConfig.IdeologyActive)
+            {
+                List<Pawn> prisoners = map.mapPawns.PrisonersOfColonySpawned;
+                for (int i = 0; i < prisoners.Count; i++)
+                {
+                    Pawn_GuestTracker guest = prisoners[i].guest;
+                    if (guest?.ideoForConversion == null || prisoners[i].Ideo == guest.ideoForConversion
+                        || !guest.IsInteractionEnabled(PrisonerInteractionModeDefOf.Convert)) continue;
+                    m.AddExtraTask(_convertWork);
+                    _wantedIdeos.Add(guest.ideoForConversion);
+                }
+            }
+
+            if (_hackWork != null)
+            {
+                List<Thing> hackables = map.listerThings.ThingsMatching(_hackables);
+                for (int i = 0; i < hackables.Count; i++)
+                {
+                    CompHackable hackable = hackables[i].TryGetComp<CompHackable>();
+                    if (hackable != null && hackable.Autohack && !hackable.IsHacked && !hackables[i].IsForbidden(Faction.OfPlayer)) m.AddExtraTask(_hackWork);
+                }
+            }
+
+            if (_mergeWork != null) CountMerges(map, m);
+            if (_snowWork != null || _pollutionWork != null) CountCells(map, m);
+
+            if (_selfTendWork != null)
+            {
+                List<Pawn> colonists = map.mapPawns.FreeColonistsSpawned;
+                for (int i = 0; i < colonists.Count; i++)
+                    if (colonists[i].playerSettings?.selfTend == true) m.OwnTasks[new WorkCellKey(colonists[i].thingIDNumber, _selfTendWork)] = "AWS_WhyOwnTend";
+            }
+
+            if (_pruneWork != null && ModsConfig.IdeologyActive)
+            {
+                List<Thing> trees = map.listerThings.ThingsInGroup(ThingRequestGroup.DryadSpawner);
+                for (int i = 0; i < trees.Count; i++)
+                {
+                    CompTreeConnection tree = trees[i].TryGetComp<CompTreeConnection>();
+                    if (tree?.ConnectedPawn != null && tree.DesiredConnectionStrength > 0f)
+                        m.OwnTasks[new WorkCellKey(tree.ConnectedPawn.thingIDNumber, _pruneWork)] = "AWS_WhyOwnTree";
+                }
+            }
+        }
+
+        // One for every partial stack that fits onto another one in the same storage.
+        private static void CountMerges(Map map, ColonyMapMetrics m)
+        {
+            _partialStacks.Clear();
+            int merges = 0;
+            foreach (Thing t in map.listerMergeables.ThingsPotentiallyNeedingMerging())
+            {
+                SlotGroup slots = t.GetSlotGroup();
+                if (slots == null) continue;
+                (ISlotGroup, ThingDef) key = ((ISlotGroup)slots.StorageGroup ?? slots, t.def);
+                if (!_partialStacks.TryGetValue(key, out Thing other)) _partialStacks[key] = t;
+                else if (t.CanStackWith(other))
+                {
+                    m.AddExtraTask(_mergeWork);
+                    if (++merges >= ColonyMapMetrics.MaxMerges) break;
+                }
+            }
+            _partialStacks.Clear();
+        }
+
+        // Walks over whole areas, so not on every scan.
+        private static void CountCells(Map map, ColonyMapMetrics m)
+        {
+            int now = Find.TickManager.TicksGame;
+            if (now < m.NextCellCountTick) return;
+            m.NextCellCountTick = now + CellCountIntervalTicks;
+
+            if (_snowWork != null)
+                m.CellsByWork[_snowWork] = CountCells(map.areaManager.SnowOrSandClear, map, (c, on) =>
+                    on.snowGrid.GetDepth(c) >= ClearableDepth || c.GetSandDepth(on) >= ClearableDepth);
+            if (_pollutionWork != null && ModsConfig.BiotechActive)
+                m.CellsByWork[_pollutionWork] = CountCells(map.areaManager.PollutionClear, map, (c, on) => on.pollutionGrid.IsPolluted(c));
+        }
+
+        private static int CountCells(Area area, Map map, Func<IntVec3, Map, bool> counts)
+        {
+            if (area == null || area.TrueCount == 0) return 0;
+            int found = 0;
+            foreach (IntVec3 cell in area.ActiveCells)
+                if (counts(cell, map) && ++found >= ColonyMapMetrics.MaxAreaCells) break;
+            return found;
+        }
+
+        /// <summary>
+        /// Colonists convert prisoners only to their own ideoligion, and park only vehicles they may drive.
+        /// For every other job, this is always true.
+        /// </summary>
+        internal static bool CanDoWaitingWork(Pawn pawn, WorkTypeDef work, ColonyMapMetrics m) =>
+            (work != _convertWork || _wantedIdeos.Contains(pawn.Ideo))
+            && (work != m.LimitedWork || m.AbleToPark.Contains(pawn.thingIDNumber));
 
         private static void ScanHaulables(Map map, ColonyMapMetrics m)
         {
@@ -717,7 +870,7 @@ namespace AutoWorkScheduler
             List<Zone> zones = map.zoneManager.AllZones;
             for (int i = 0; i < zones.Count; i++)
             {
-                if (zones[i] is Zone_Fishing fishing && fishing.ShouldFishNow) m.ActiveFishingZoneCount++;
+                if (zones[i] is Zone_Fishing fishing ? fishing.ShouldFishNow : ModBridges.IsOpenFishingZone(zones[i])) m.ActiveFishingZoneCount++;
                 if (!(zones[i] is Zone_Growing grow)) continue;
                 m.HasGrowingZone = true;
 

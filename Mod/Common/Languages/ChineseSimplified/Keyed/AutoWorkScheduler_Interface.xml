@@ -108,6 +108,8 @@
   <!-- {0} is someone who does the job, such as "cook" -->
   <AWS_WhyMain>主要负责人（{0}）。</AWS_WhyMain>
   <AWS_WhyHelper>额外帮手（{0}）。</AWS_WhyHelper>
+  <AWS_WhyOwnTend>已开启自我治疗，因此可以给自己治疗。</AWS_WhyOwnTend>
+  <AWS_WhyOwnTree>与一棵高兰树相连，只有该殖民者能修剪它。</AWS_WhyOwnTree>
   <!-- {0} such as "cook", {1} names -->
   <AWS_WhyMainIs>主要负责人（{0}）：{1}。</AWS_WhyMainIs>
   <AWS_WhyAlsoMain>与 {1} 一起。</AWS_WhyAlsoMain>
@@ -150,8 +152,15 @@
   <AWS_WorkMealsLow>只剩 {0} 份新鲜餐食，供 {1} 名殖民者食用。</AWS_WorkMealsLow>
   <AWS_WorkFoodDays>所有食物可维持 {0} 天。</AWS_WorkFoodDays>
   <AWS_WorkBenches>有待办清单的工作台：{0}。</AWS_WorkBenches>
-  <AWS_WorkBenchesShared>其他任何人都能做的工作台清单：{0}。</AWS_WorkBenchesShared>
+  <AWS_WorkBenchesShared>其他有通用清单的工作台：{0}。</AWS_WorkBenchesShared>
   <AWS_WorkOther>其他等待中的任务：{0}。</AWS_WorkOther>
+  <AWS_WorkModTask>其他模组的任务正在等待：{0}。</AWS_WorkModTask>
+  <AWS_WorkSmooth>待打磨的地面和墙壁：{0}。</AWS_WorkSmooth>
+  <AWS_WorkTasks>等待中的任务：{0}。</AWS_WorkTasks>
+  <AWS_WorkCells>待清理的格子：{0}。</AWS_WorkCells>
+  <AWS_WorkVehicles>等待处理的载具：{0}。</AWS_WorkVehicles>
+  <AWS_WorkTraps>待重新布置的陷阱：{0}。</AWS_WorkTraps>
+  <AWS_WorkOwn>只有特定的殖民者能做这项工作，因此没有主要负责人。</AWS_WorkOwn>
   <AWS_WorkFuel>燃料不足：{0}。</AWS_WorkFuel>
   <AWS_WorkFuelCritical>燃料即将耗尽：{0}。</AWS_WorkFuelCritical>
   <AWS_WorkAmmo>弹药不足的炮塔：{0}。</AWS_WorkAmmo>
@@ -168,7 +177,7 @@
   <AWS_WorkRipe>成熟作物：{0}。</AWS_WorkRipe>
   <AWS_WorkRipeAtRisk>有风险的成熟作物：{0}。</AWS_WorkRipeAtRisk>
   <AWS_WorkSow>待播种格子：{0}。</AWS_WorkSow>
-  <AWS_WorkBreaks>待安抚的精神崩溃：{0}。</AWS_WorkBreaks>
+  <AWS_WorkBreaks>待安抚的崩溃殖民者：{0}。</AWS_WorkBreaks>
   <AWS_WorkPrisonersHungry>饥饿的囚犯：{0}。</AWS_WorkPrisonersHungry>
   <AWS_WorkPrisoners>囚犯：{0}。</AWS_WorkPrisoners>
   <AWS_WorkSlaves>奴隶：{0}。</AWS_WorkSlaves>
@@ -252,21 +261,21 @@
   <AWS_ResetSettingsConfirm>重置所有设置，包括你更改过的所有工作重要性？\n\n这适用于你的所有存档，且无法撤销。你的固定和从中学到的内容会保留。</AWS_ResetSettingsConfirm>
 
   <!-- Mod settings: job importance -->
-  <AWS_JobsIntro>向右拖动可使某项工作对整个殖民地更重要，向左则更不重要。带有“撤销”按钮的工作不是正常值。</AWS_JobsIntro>
+  <AWS_JobsIntro>向右拖动可使某项工作对整个殖民地更重要，向左则更不重要。带有“撤销”按钮的工作不是默认值。</AWS_JobsIntro>
   <AWS_Search>搜索</AWS_Search>
   <AWS_JobsReset>重置所有工作</AWS_JobsReset>
-  <AWS_JobsResetConfirm>将全部 {0} 项已更改的工作恢复为正常重要性？\n\n这适用于你的所有存档，且无法撤销。</AWS_JobsResetConfirm>
+  <AWS_JobsResetConfirm>将全部 {0} 项已更改的工作恢复为默认重要性？\n\n这适用于你的所有存档，且无法撤销。</AWS_JobsResetConfirm>
   <AWS_JobsNoMatch>没有符合搜索的工作。</AWS_JobsNoMatch>
-  <AWS_JobNormal>正常：{0}</AWS_JobNormal>
+  <AWS_JobNormal>默认：{0}</AWS_JobNormal>
   <AWS_JobUndo>撤销</AWS_JobUndo>
-  <AWS_JobUndoTip>恢复为正常值 {0}。</AWS_JobUndoTip>
+  <AWS_JobUndoTip>恢复为默认值 {0}。</AWS_JobUndoTip>
   <AWS_SuggestionsReady>根据你的固定，建议更改 {0} 项工作。</AWS_SuggestionsReady>
   <AWS_SuggestionsUseAll>全部采用</AWS_SuggestionsUseAll>
   <AWS_SuggestionsNotNow>暂时不要</AWS_SuggestionsNotNow>
   <AWS_SuggestionsNever>不再建议</AWS_SuggestionsNever>
   <AWS_SuggestionsDisabled>建议已关闭。你可以在模组设置的“学习”中重新开启。</AWS_SuggestionsDisabled>
   <AWS_SuggestionsApplied>已更改 {0} 项工作的重要性。</AWS_SuggestionsApplied>
-  <AWS_SuggestionUse>使用 {0}</AWS_SuggestionUse>
+  <AWS_SuggestionUse>采用 {0}</AWS_SuggestionUse>
   <AWS_SuggestionUseTip>根据你固定的内容，将这项工作从 {0} 改为 {1}。</AWS_SuggestionUseTip>
 
   <!-- Mod settings: learning -->

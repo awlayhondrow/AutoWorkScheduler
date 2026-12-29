@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.10.0
+
+- Now supports Vehicle Framework and Vanilla Vehicles Expanded. Damaged vehicles get repaired, empty ones refueled,
+  and someone loads, paints, upgrades or restores them when you ask for it.
+- Now supports Vehicles at Work. When a vehicle is left outside its parking lot, someone who may drive it parks it.
+- Now supports all 14 extra jobs you can switch on in Complex Jobs, such as taming, painting or clearing snow.
+  Each one follows its own work. Self-tending goes only to colonists who have it switched on, and pruning a Gauranlen
+  tree only to the colonist connected to it.
+- Now supports Vanilla Fishing Expanded without Odyssey, and Vanilla Books Expanded. Someone fishes while there is an open
+  fishing zone, and writes while there is a book to write. Before, someone was always kept on both.
+- Now supports the traps in Vanilla Furniture Expanded - Security. When you order traps to be rearmed, someone does it.
+- Many tasks that other mods add to a job are now noticed. Before, a job with nothing else to do could go to nobody,
+  and the task was left waiting.
+- Ritual spots no longer count as damaged buildings. Before, they could keep a colonist on repairs with nothing to repair.
+- Better wording in all translations. Corrections are still welcome.
+- Known issue: Search and Rescue together with Smart Medicine can make the game stutter while a doctor walks to a patient.
+  It comes from how those two mods work together. The mod description says what you can do.
+
 ## 1.9.2
 
 - Hurt and sick colonists now go to bed before working. Auto keeps Patient and Bed rest at 1. Before, both stayed

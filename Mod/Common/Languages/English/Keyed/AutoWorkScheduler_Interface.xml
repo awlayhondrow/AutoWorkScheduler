@@ -107,6 +107,8 @@
   <!-- {0} is someone who does the job, such as "cook" -->
   <AWS_WhyMain>Main {0}.</AWS_WhyMain>
   <AWS_WhyHelper>Extra {0}.</AWS_WhyHelper>
+  <AWS_WhyOwnTend>Self-tend is on, so they may treat themselves.</AWS_WhyOwnTend>
+  <AWS_WhyOwnTree>They are connected to a Gauranlen tree that only they can prune.</AWS_WhyOwnTree>
   <!-- {0} such as "cook", {1} names -->
   <AWS_WhyMainIs>Main {0}: {1}.</AWS_WhyMainIs>
   <AWS_WhyAlsoMain>Together with {1}.</AWS_WhyAlsoMain>
@@ -151,6 +153,13 @@
   <AWS_WorkBenches>Work tables with bills to do: {0}.</AWS_WorkBenches>
   <AWS_WorkBenchesShared>Other work tables with bills anyone can do: {0}.</AWS_WorkBenchesShared>
   <AWS_WorkOther>Other tasks waiting: {0}.</AWS_WorkOther>
+  <AWS_WorkModTask>A task from another mod is waiting: {0}.</AWS_WorkModTask>
+  <AWS_WorkSmooth>Floors and walls to smooth: {0}.</AWS_WorkSmooth>
+  <AWS_WorkTasks>Tasks waiting: {0}.</AWS_WorkTasks>
+  <AWS_WorkCells>Cells to clear: {0}.</AWS_WorkCells>
+  <AWS_WorkVehicles>Vehicles waiting: {0}.</AWS_WorkVehicles>
+  <AWS_WorkTraps>Traps to rearm: {0}.</AWS_WorkTraps>
+  <AWS_WorkOwn>Only certain colonists can do this, so it has no main worker.</AWS_WorkOwn>
   <AWS_WorkFuel>Low on fuel: {0}.</AWS_WorkFuel>
   <AWS_WorkFuelCritical>Almost out of fuel: {0}.</AWS_WorkFuelCritical>
   <AWS_WorkAmmo>Turrets low on ammo: {0}.</AWS_WorkAmmo>

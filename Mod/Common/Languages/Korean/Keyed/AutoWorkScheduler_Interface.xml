@@ -40,7 +40,7 @@
   <AWS_AlertMealsLow>신선한 식사 부족: {0}개 남음</AWS_AlertMealsLow>
   <AWS_AlertHuntingFoodLow>식량 부족, 사냥할 동물: {0}</AWS_AlertHuntingFoodLow>
   <AWS_AlertSpoiling>곧 상함: {0}</AWS_AlertSpoiling>
-  <AWS_AlertRipeCropsAtRisk>위험한 다 자란 작물: {0}</AWS_AlertRipeCropsAtRisk>
+  <AWS_AlertRipeCropsAtRisk>위험에 처한 다 자란 작물: {0}</AWS_AlertRipeCropsAtRisk>
   <AWS_AlertLooseAnimals>풀려난 동물: {0}</AWS_AlertLooseAnimals>
   <AWS_AlertLowFuel>연료 또는 탄약 부족: {0}</AWS_AlertLowFuel>
   <AWS_AlertRepairs>급한 수리: {0}</AWS_AlertRepairs>
@@ -98,8 +98,8 @@
   <AWS_WhyTitleNone>{0}, {1}: 할당되지 않음</AWS_WhyTitleNone>
   <AWS_WhyIncapable>이 정착민은 이 작업을 할 수 없습니다.</AWS_WhyIncapable>
   <AWS_WhyNotManaged>이 작업은 자동으로 바뀌지 않습니다.</AWS_WhyNotManaged>
-  <AWS_WhyRest>다치거나 아픈 정착민이 일보다 먼저 침대로 가도록 자동이 1로 유지합니다.</AWS_WhyRest>
-  <AWS_WhyRestOff>할당되지 않음. 자동은 그대로 둡니다.</AWS_WhyRestOff>
+  <AWS_WhyRest>다치거나 아픈 정착민이 일보다 먼저 침대로 가도록 자동으로 1을 유지합니다.</AWS_WhyRest>
+  <AWS_WhyRestOff>할당되지 않음. 자동으로 바꾸지 않습니다.</AWS_WhyRestOff>
   <AWS_WhyPinned>직접 고정한 값: {0}. 가운데 클릭으로 해제합니다.</AWS_WhyPinned>
   <AWS_WhyPinnedOff>할당하지 않도록 직접 고정했습니다. 가운데 클릭으로 해제합니다.</AWS_WhyPinnedOff>
   <AWS_WhyAutoOff>자동이 꺼져 있어 직접 바꿀 때만 달라집니다.</AWS_WhyAutoOff>
@@ -108,6 +108,8 @@
   <!-- {0} is someone who does the job, such as "cook" -->
   <AWS_WhyMain>{0} 주 담당입니다.</AWS_WhyMain>
   <AWS_WhyHelper>{0} 보조입니다.</AWS_WhyHelper>
+  <AWS_WhyOwnTend>자가 치료가 켜져 있어 스스로 치료할 수 있습니다.</AWS_WhyOwnTend>
+  <AWS_WhyOwnTree>가우란렌 나무와 연결되어 있어 본인만 가지치기를 할 수 있습니다.</AWS_WhyOwnTree>
   <!-- {0} such as "cook", {1} names -->
   <AWS_WhyMainIs>{0} 주 담당: {1}.</AWS_WhyMainIs>
   <AWS_WhyAlsoMain>함께 맡는 사람: {1}.</AWS_WhyAlsoMain>
@@ -118,9 +120,9 @@
   <AWS_WhySkillRank>{0} {1}, 정착민 {3}명 중 {2}위.</AWS_WhySkillRank>
   <!-- {0} colonist, {1} skill level, {2} such as "doctor" -->
   <AWS_WhyBest>최고는 {0} ({1}).</AWS_WhyBest>
-  <AWS_WhyBestManual>최고는 {0} ({1}), 하지만 중요도를 직접 정하는 정착민입니다.</AWS_WhyBestManual>
-  <AWS_WhyBestAway>최고는 {0} ({1}), 하지만 자고 있거나 소집되었거나 쓰러져 있습니다.</AWS_WhyBestAway>
-  <AWS_WhyBestElsewhere>최고는 {0} ({1}), 하지만 {2} 주 담당입니다.</AWS_WhyBestElsewhere>
+  <AWS_WhyBestManual>최고는 {0} ({1})이지만 중요도를 직접 정하는 정착민입니다.</AWS_WhyBestManual>
+  <AWS_WhyBestAway>최고는 {0} ({1})이지만 자고 있거나 소집되었거나 쓰러져 있습니다.</AWS_WhyBestAway>
+  <AWS_WhyBestElsewhere>최고는 {0} ({1})이지만 {2} 주 담당입니다.</AWS_WhyBestElsewhere>
   <!-- {0} jobs, {1} how many more -->
   <AWS_WhyAfter>먼저 하는 작업: {0}.</AWS_WhyAfter>
   <AWS_WhyAfterMore>먼저 하는 작업: {0} 외 {1}개.</AWS_WhyAfterMore>
@@ -152,6 +154,13 @@
   <AWS_WorkBenches>할 계획서가 있는 작업대: {0}.</AWS_WorkBenches>
   <AWS_WorkBenchesShared>누구나 할 수 있는 계획서가 있는 다른 작업대: {0}.</AWS_WorkBenchesShared>
   <AWS_WorkOther>밀린 다른 일: {0}.</AWS_WorkOther>
+  <AWS_WorkModTask>다른 모드의 일이 밀려 있음: {0}.</AWS_WorkModTask>
+  <AWS_WorkSmooth>매끄럽게 다듬을 바닥과 벽: {0}.</AWS_WorkSmooth>
+  <AWS_WorkTasks>밀린 일: {0}.</AWS_WorkTasks>
+  <AWS_WorkCells>치울 칸: {0}.</AWS_WorkCells>
+  <AWS_WorkVehicles>작업이 필요한 차량: {0}.</AWS_WorkVehicles>
+  <AWS_WorkTraps>재장전이 필요한 함정: {0}.</AWS_WorkTraps>
+  <AWS_WorkOwn>특정 정착민만 할 수 있는 일이라 주 담당이 없습니다.</AWS_WorkOwn>
   <AWS_WorkFuel>연료 부족: {0}.</AWS_WorkFuel>
   <AWS_WorkFuelCritical>연료 거의 없음: {0}.</AWS_WorkFuelCritical>
   <AWS_WorkAmmo>탄약이 부족한 포탑: {0}.</AWS_WorkAmmo>
@@ -166,7 +175,7 @@
   <AWS_WorkBlight>병충해 입은 식물: {0}.</AWS_WorkBlight>
   <AWS_WorkCut>벨 식물: {0}.</AWS_WorkCut>
   <AWS_WorkRipe>다 자란 작물: {0}.</AWS_WorkRipe>
-  <AWS_WorkRipeAtRisk>위험한 다 자란 작물: {0}.</AWS_WorkRipeAtRisk>
+  <AWS_WorkRipeAtRisk>위험에 처한 다 자란 작물: {0}.</AWS_WorkRipeAtRisk>
   <AWS_WorkSow>파종할 칸: {0}.</AWS_WorkSow>
   <AWS_WorkBreaks>진정시킬 정신이상: {0}.</AWS_WorkBreaks>
   <AWS_WorkPrisonersHungry>배고픈 수감자: {0}.</AWS_WorkPrisonersHungry>

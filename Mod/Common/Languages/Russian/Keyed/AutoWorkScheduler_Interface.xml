@@ -46,7 +46,7 @@
   <AWS_AlertRepairs>Срочный ремонт: {0}</AWS_AlertRepairs>
   <AWS_AlertRipeCrops>Созревший урожай: {0}</AWS_AlertRipeCrops>
   <AWS_AlertExposedItems>Предметы портятся снаружи: {0}</AWS_AlertExposedItems>
-  <AWS_AlertSwitches>Переключить: {0}</AWS_AlertSwitches>
+  <AWS_AlertSwitches>Выключатели: {0}</AWS_AlertSwitches>
   <AWS_AlertHauling>Предметы для переноски: {0}</AWS_AlertHauling>
   <AWS_AlertConstruction>Строительные задачи: {0}</AWS_AlertConstruction>
   <AWS_AlertMining>Клетки для добычи: {0}</AWS_AlertMining>
@@ -108,6 +108,8 @@
   <!-- {0} is someone who does the job, such as "cook" -->
   <AWS_WhyMain>Основной работник ({0}).</AWS_WhyMain>
   <AWS_WhyHelper>Дополнительный работник ({0}).</AWS_WhyHelper>
+  <AWS_WhyOwnTend>Самолечение включено, поэтому можно лечить себя.</AWS_WhyOwnTend>
+  <AWS_WhyOwnTree>Есть связь с деревом гауранлен, и больше никто не может его подрезать.</AWS_WhyOwnTree>
   <!-- {0} such as "cook", {1} names -->
   <AWS_WhyMainIs>Основной работник ({0}): {1}.</AWS_WhyMainIs>
   <AWS_WhyAlsoMain>Вместе с: {1}.</AWS_WhyAlsoMain>
@@ -119,8 +121,8 @@
   <!-- {0} colonist, {1} skill level, {2} such as "doctor" -->
   <AWS_WhyBest>Лучший результат: {0} ({1}).</AWS_WhyBest>
   <AWS_WhyBestManual>Лучший результат: {0} ({1}), но эти приоритеты задаёте вы.</AWS_WhyBestManual>
-  <AWS_WhyBestAway>Лучший результат: {0} ({1}), но сейчас спит, призван или без сознания.</AWS_WhyBestAway>
-  <AWS_WhyBestElsewhere>Лучший результат: {0} ({1}), но уже занят как основной работник ({2}).</AWS_WhyBestElsewhere>
+  <AWS_WhyBestAway>Лучший поселенец: {0} ({1}), но сейчас спит, призван или без сознания.</AWS_WhyBestAway>
+  <AWS_WhyBestElsewhere>Лучший поселенец: {0} ({1}), но уже занят как основной работник ({2}).</AWS_WhyBestElsewhere>
   <!-- {0} jobs, {1} how many more -->
   <AWS_WhyAfter>Сначала делает: {0}.</AWS_WhyAfter>
   <AWS_WhyAfterMore>Сначала делает: {0} и ещё {1}.</AWS_WhyAfterMore>
@@ -152,6 +154,13 @@
   <AWS_WorkBenches>Верстаки с заданиями: {0}.</AWS_WorkBenches>
   <AWS_WorkBenchesShared>Другие верстаки с заданиями для всех: {0}.</AWS_WorkBenchesShared>
   <AWS_WorkOther>Другие ожидающие задачи: {0}.</AWS_WorkOther>
+  <AWS_WorkModTask>Ждёт задача из другого мода: {0}.</AWS_WorkModTask>
+  <AWS_WorkSmooth>Полы и стены для выравнивания: {0}.</AWS_WorkSmooth>
+  <AWS_WorkTasks>Ожидающие задачи: {0}.</AWS_WorkTasks>
+  <AWS_WorkCells>Клеток для расчистки: {0}.</AWS_WorkCells>
+  <AWS_WorkVehicles>Транспорт ждёт работы: {0}.</AWS_WorkVehicles>
+  <AWS_WorkTraps>Ловушки для перезарядки: {0}.</AWS_WorkTraps>
+  <AWS_WorkOwn>Это могут делать только определённые поселенцы, поэтому основного работника нет.</AWS_WorkOwn>
   <AWS_WorkFuel>Мало топлива: {0}.</AWS_WorkFuel>
   <AWS_WorkFuelCritical>Топливо почти закончилось: {0}.</AWS_WorkFuelCritical>
   <AWS_WorkAmmo>Турели, где мало боеприпасов: {0}.</AWS_WorkAmmo>
@@ -168,7 +177,7 @@
   <AWS_WorkRipe>Созревший урожай: {0}.</AWS_WorkRipe>
   <AWS_WorkRipeAtRisk>Урожай под угрозой: {0}.</AWS_WorkRipeAtRisk>
   <AWS_WorkSow>Клетки для посева: {0}.</AWS_WorkSow>
-  <AWS_WorkBreaks>Нервные срывы, которые нужно успокоить: {0}.</AWS_WorkBreaks>
+  <AWS_WorkBreaks>Поселенцы с нервным срывом: {0}.</AWS_WorkBreaks>
   <AWS_WorkPrisonersHungry>Голодные пленники: {0}.</AWS_WorkPrisonersHungry>
   <AWS_WorkPrisoners>Пленники: {0}.</AWS_WorkPrisoners>
   <AWS_WorkSlaves>Рабы: {0}.</AWS_WorkSlaves>
@@ -188,7 +197,7 @@
   <AWS_WorkResearch>Идёт исследование.</AWS_WorkResearch>
   <AWS_WorkStudy>Объекты для изучения: {0}.</AWS_WorkStudy>
   <AWS_WorkScanners>Сканеры без оператора: {0}.</AWS_WorkScanners>
-  <AWS_WorkSwitches>Переключить: {0}.</AWS_WorkSwitches>
+  <AWS_WorkSwitches>Выключатели: {0}.</AWS_WorkSwitches>
   <AWS_WorkBodies>Тела, требующие внимания: {0}.</AWS_WorkBodies>
 
   <!-- Work tab: pin list -->
@@ -227,11 +236,11 @@
 
   <!-- Mod settings: general -->
   <AWS_Speed>Скорость обновления</AWS_Speed>
-  <AWS_SpeedDesc>Как часто могут меняться приоритеты. Для большого поселения или если игра тормозит, выберите «Большое».</AWS_SpeedDesc>
+  <AWS_SpeedDesc>Как часто могут меняться приоритеты. Если игра тормозит, выберите «Большая база».</AWS_SpeedDesc>
   <AWS_SpeedCustom>Вы задали своё время в разделе «Дополнительно». Выберите скорость, чтобы заменить его.</AWS_SpeedCustom>
   <AWS_SpeedFast>Быстро</AWS_SpeedFast>
   <AWS_SpeedBalanced>Обычно</AWS_SpeedBalanced>
-  <AWS_SpeedLargeColony>Большое</AWS_SpeedLargeColony>
+  <AWS_SpeedLargeColony>Большая база</AWS_SpeedLargeColony>
   <AWS_Numbers>Числа приоритетов</AWS_Numbers>
   <AWS_NumbersDesc>1 выполняется первым. В обычной игре используются 1-4.</AWS_NumbersDesc>
   <AWS_Experts>Оставлять мастеров на лучшей работе</AWS_Experts>

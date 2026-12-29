@@ -92,7 +92,7 @@
   <AWS_MarkManual>Elegido por ti</AWS_MarkManual>
 
   <!-- Work tab: why this priority. Several are shown in a row, so each is a full sentence. -->
-  <AWS_WhyHint>Pasa el ratón por una casilla de prioridad para ver por qué tiene ese número.</AWS_WhyHint>
+  <AWS_WhyHint>Pasa el cursor por una casilla de prioridad para ver por qué tiene ese número.</AWS_WhyHint>
   <!-- {0} colonist, {1} job such as "cooking", {2} priority -->
   <AWS_WhyTitle>{0}, {1}: prioridad {2}</AWS_WhyTitle>
   <AWS_WhyTitleNone>{0}, {1}: sin asignar</AWS_WhyTitleNone>
@@ -108,6 +108,8 @@
   <!-- {0} is someone who does the job, such as "cook" -->
   <AWS_WhyMain>Puesto principal: {0}.</AWS_WhyMain>
   <AWS_WhyHelper>Puesto de ayuda: {0}.</AWS_WhyHelper>
+  <AWS_WhyOwnTend>La autocuración está activada, así que puede tratarse por su cuenta.</AWS_WhyOwnTend>
+  <AWS_WhyOwnTree>Tiene conexión con un árbol gauranlen que nadie más puede podar.</AWS_WhyOwnTree>
   <!-- {0} such as "cook", {1} names -->
   <AWS_WhyMainIs>Principal como {0}: {1}.</AWS_WhyMainIs>
   <AWS_WhyAlsoMain>Junto con {1}.</AWS_WhyAlsoMain>
@@ -119,7 +121,7 @@
   <!-- {0} colonist, {1} skill level, {2} such as "doctor" -->
   <AWS_WhyBest>Quien mejor lo hace es {0} ({1}).</AWS_WhyBest>
   <AWS_WhyBestManual>Quien mejor lo hace es {0} ({1}), pero tú decides sus prioridades.</AWS_WhyBestManual>
-  <AWS_WhyBestAway>Quien mejor lo hace es {0} ({1}), que duerme, está en combate o no puede levantarse.</AWS_WhyBestAway>
+  <AWS_WhyBestAway>Quien mejor lo hace es {0} ({1}), que duerme, está reclutado o no puede levantarse.</AWS_WhyBestAway>
   <AWS_WhyBestElsewhere>Quien mejor lo hace es {0} ({1}), pero su puesto principal es otro: {2}.</AWS_WhyBestElsewhere>
   <!-- {0} jobs, {1} how many more -->
   <AWS_WhyAfter>Antes hace esto: {0}.</AWS_WhyAfter>
@@ -152,6 +154,13 @@
   <AWS_WorkBenches>Mesas de trabajo con proyectos por hacer: {0}.</AWS_WorkBenches>
   <AWS_WorkBenchesShared>Otras mesas con proyectos que puede hacer cualquiera: {0}.</AWS_WorkBenchesShared>
   <AWS_WorkOther>Otras tareas pendientes: {0}.</AWS_WorkOther>
+  <AWS_WorkModTask>Hay una tarea de otro mod pendiente: {0}.</AWS_WorkModTask>
+  <AWS_WorkSmooth>Suelos y paredes por alisar: {0}.</AWS_WorkSmooth>
+  <AWS_WorkTasks>Tareas pendientes: {0}.</AWS_WorkTasks>
+  <AWS_WorkCells>Casillas por limpiar: {0}.</AWS_WorkCells>
+  <AWS_WorkVehicles>Vehículos en espera: {0}.</AWS_WorkVehicles>
+  <AWS_WorkTraps>Trampas por rearmar: {0}.</AWS_WorkTraps>
+  <AWS_WorkOwn>Solo ciertos colonos pueden hacerlo, así que no hay colono principal.</AWS_WorkOwn>
   <AWS_WorkFuel>Con poco combustible: {0}.</AWS_WorkFuel>
   <AWS_WorkFuelCritical>Casi sin combustible: {0}.</AWS_WorkFuelCritical>
   <AWS_WorkAmmo>Torretas con poca munición: {0}.</AWS_WorkAmmo>
@@ -189,7 +198,7 @@
   <AWS_WorkStudy>Cosas por estudiar: {0}.</AWS_WorkStudy>
   <AWS_WorkScanners>Escáneres por manejar: {0}.</AWS_WorkScanners>
   <AWS_WorkSwitches>Interruptores por accionar: {0}.</AWS_WorkSwitches>
-  <AWS_WorkBodies>Cadáveres por atender: {0}.</AWS_WorkBodies>
+  <AWS_WorkBodies>Cadáveres por gestionar: {0}.</AWS_WorkBodies>
 
   <!-- Work tab: pin list -->
   <AWS_PinsTitle>Trabajos fijados</AWS_PinsTitle>
@@ -210,12 +219,12 @@
   <AWS_LegendActive>El trabajo que este colono está haciendo ahora mismo.</AWS_LegendActive>
   <AWS_LegendIncluded>Auto decide las prioridades de este colono. Haz clic para decidirlas tú.</AWS_LegendIncluded>
   <AWS_LegendExcluded>Tú decides las prioridades de este colono. Haz clic para que lo haga Auto.</AWS_LegendExcluded>
-  <AWS_LegendWhy>Pasa el ratón por cualquier casilla de prioridad y el panel bajo la tabla dirá por qué tiene ese número. Un signo más tras una cantidad, como 40+, significa que puede haber más.</AWS_LegendWhy>
+  <AWS_LegendWhy>Pasa el cursor por cualquier casilla de prioridad y el panel bajo la tabla dirá por qué tiene ese número. Un signo más tras una cantidad, como 40+, significa que puede haber más.</AWS_LegendWhy>
 
   <!-- Mod settings: sections -->
   <AWS_SectionGeneral>General</AWS_SectionGeneral>
   <AWS_SectionJobs>Importancia</AWS_SectionJobs>
-  <AWS_SectionJobsCount>Importancia ({0} nuevas)</AWS_SectionJobsCount>
+  <AWS_SectionJobsCount>Importancia (nuevas: {0})</AWS_SectionJobsCount>
   <AWS_SectionLearning>Aprendizaje</AWS_SectionLearning>
   <AWS_SectionAccessibility>Accesibilidad</AWS_SectionAccessibility>
   <AWS_SectionAdvanced>Avanzado</AWS_SectionAdvanced>
@@ -227,11 +236,11 @@
 
   <!-- Mod settings: general -->
   <AWS_Speed>Velocidad de actualización</AWS_Speed>
-  <AWS_SpeedDesc>Cada cuánto pueden cambiar las prioridades. Elige Grande si la colonia es grande o el juego va lento.</AWS_SpeedDesc>
+  <AWS_SpeedDesc>Cada cuánto pueden cambiar las prioridades. Elige Colonia grande si el juego va lento.</AWS_SpeedDesc>
   <AWS_SpeedCustom>Pusiste tus propios tiempos en Avanzado. Elige una velocidad para reemplazarlos.</AWS_SpeedCustom>
   <AWS_SpeedFast>Rápida</AWS_SpeedFast>
   <AWS_SpeedBalanced>Equilibrada</AWS_SpeedBalanced>
-  <AWS_SpeedLargeColony>Grande</AWS_SpeedLargeColony>
+  <AWS_SpeedLargeColony>Colonia grande</AWS_SpeedLargeColony>
   <AWS_Numbers>Números de prioridad</AWS_Numbers>
   <AWS_NumbersDesc>El 1 se hace primero. El juego normal usa del 1 al 4.</AWS_NumbersDesc>
   <AWS_Experts>Mantener a los expertos en su mejor trabajo</AWS_Experts>
@@ -302,7 +311,7 @@
   <AWS_EmergencyDesc>Incendios, plagas, hemorragias, colonos que necesitan rescate y cosas así.</AWS_EmergencyDesc>
   <AWS_UpdateTime>Tiempo por actualización</AWS_UpdateTime>
   <!-- {0} and {1} milliseconds -->
-  <AWS_UpdateTimeDesc>La última actualización tardó {0} ms. La media es de {1} ms. Se hacen con el temporizador de arriba, no en cada fotograma.</AWS_UpdateTimeDesc>
+  <AWS_UpdateTimeDesc>La última actualización tardó {0} ms. El promedio es de {1} ms. Se hacen con el temporizador de arriba, no en cada fotograma.</AWS_UpdateTimeDesc>
   <AWS_UpdateTimeNone>Aún no ha habido ninguna actualización desde que cargaste la partida.</AWS_UpdateTimeNone>
   <AWS_Steady>Ignorar cambios pequeños</AWS_Steady>
   <AWS_SteadyDesc>Los valores altos mantienen a los colonos más tiempo en los mismos trabajos.</AWS_SteadyDesc>

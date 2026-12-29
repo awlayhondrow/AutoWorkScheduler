@@ -46,7 +46,19 @@ namespace AutoWorkScheduler
         Taming,
         Recruiting,
         Teaching,
-        Guests
+        Guests,
+        Rescuing,
+        Smoothing,
+        /// <summary>Orders that the scan counts for whichever job has the task.</summary>
+        CountedTasks,
+        /// <summary>Putting partial stacks together. Never urgent.</summary>
+        Merging,
+        /// <summary>Cells of an area, such as snow to clear.</summary>
+        AreaClearing,
+        /// <summary>A job that is only about vehicles.</summary>
+        VehiclesOnly,
+        /// <summary>Tasks that only one certain colonist can do. They get the job, and it has no main worker.</summary>
+        OwnTasks
     }
 
     public class WorkScheduleProfileDef : Def

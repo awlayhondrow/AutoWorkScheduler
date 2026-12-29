@@ -48,6 +48,8 @@ namespace AutoWorkScheduler
         /// <summary>Someone who does this job, such as "cook".</summary>
         public string Worker;
         public string OtherMainWorkers;
+        /// <summary>The text for a task that only this colonist can do.</summary>
+        public string OwnTask;
 
         public string SkillName;
         public float Skill;
@@ -136,6 +138,8 @@ namespace AutoWorkScheduler
                 reasons.Add(new Reason("AWS_WhyMain", f.Worker));
             else if (f.Priority > 0 && f.Role == RoleAssignmentTag.DemandFill)
                 reasons.Add(new Reason("AWS_WhyHelper", f.Worker));
+            if (f.Priority > 0 && f.OwnTask != null)
+                reasons.Add(new Reason(f.OwnTask));
 
             if (f.Priority <= 0 && f.FullListOf > 0)
                 reasons.Add(new Reason("AWS_WhyListFull", Number(f.FullListOf)));

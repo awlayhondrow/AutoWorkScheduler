@@ -16,6 +16,8 @@ namespace AutoWorkScheduler
         internal const int MaxCriticalRepairs = 5;
         internal const int MaxDrills = 6;
         internal const int MaxScanners = 3;
+        internal const int MaxAreaCells = 40;
+        internal const int MaxMerges = 10;
 
         /// <summary>A count for the player. "40+" when counting stopped at a limit, so it is never a wrong exact number.</summary>
         public static string Shown(int count, int limit = int.MaxValue) => count >= limit ? limit + "+" : count.ToString();
@@ -28,8 +30,11 @@ namespace AutoWorkScheduler
         /// <summary>Animals that handlers must tame: none when a mod gives taming to another job.</summary>
         public int TameOrdersForHandlers => Splits.Training || Splits.Taming ? 0 : TameCount;
 
-        /// <summary>Everything the Construction job must do, including demolition unless a mod split it off.</summary>
-        public int BuilderTaskCount => ConstructionTaskCount + (Splits.Deconstruct ? 0 : DeconstructCount);
+        /// <summary>Animals that trainers must tame: none when taming is a job of its own.</summary>
+        public int TameOrdersForTrainers => Splits.Taming ? 0 : TameCount;
+
+        /// <summary>Everything the Construction job must do, including demolition and smoothing unless a mod split them off.</summary>
+        public int BuilderTaskCount => ConstructionTaskCount + (Splits.Deconstruct ? 0 : DeconstructCount) - (Splits.Smoothing ? SmoothCount : 0);
 
         public int FireCount;
         public int BlightCount;
@@ -43,6 +48,8 @@ namespace AutoWorkScheduler
         public int TameCount;
         public int SlaughterCount;
         public int SmoothAndRemoveFloorCount;
+        /// <summary>The part of SmoothAndRemoveFloorCount that is smoothing.</summary>
+        public int SmoothCount;
         public int BleedingDownedCount;
         /// <summary>Downed and not in a bed. Healthy babies are left out: they always count as downed.</summary>
         public int RescueCount;
@@ -100,6 +107,32 @@ namespace AutoWorkScheduler
         // Tasks that belong to a bench job but have no bill: mech repair, painting, fermenting barrels.
         public readonly Dictionary<WorkTypeDef, int> ExtraTasksByWork = new Dictionary<WorkTypeDef, int>();
 
+        /// <summary>Vehicles that need something, each for the job it belongs to.</summary>
+        public readonly Dictionary<WorkTypeDef, int> VehicleTasksByWork = new Dictionary<WorkTypeDef, int>();
+
+        /// <summary>Sprung traps that the player ordered to rearm, for Vanilla Furniture Expanded - Security.</summary>
+        public readonly Dictionary<WorkTypeDef, int> TrapsByWork = new Dictionary<WorkTypeDef, int>();
+
+        /// <summary>From the last time parking was looked at. Reset leaves these three alone.</summary>
+        public int VehiclesToPark;
+        public readonly HashSet<int> AbleToPark = new HashSet<int>();
+        public int NextParkingCountTick;
+
+        /// <summary>Only the colonists in AbleToPark can do this job.</summary>
+        public WorkTypeDef LimitedWork;
+
+        /// <summary>
+        /// Jobs without work of their own for which a task from another mod is waiting, with one such task each.
+        /// </summary>
+        public readonly Dictionary<WorkTypeDef, WaitingModTask> ModTasksByWork = new Dictionary<WorkTypeDef, WaitingModTask>();
+
+        /// <summary>Tasks that only this colonist can do, each with the reason to show.</summary>
+        public readonly Dictionary<WorkCellKey, string> OwnTasks = new Dictionary<WorkCellKey, string>();
+
+        /// <summary>Cells to clear, from the last time they were counted. Reset leaves these two alone.</summary>
+        public readonly Dictionary<WorkTypeDef, int> CellsByWork = new Dictionary<WorkTypeDef, int>();
+        public int NextCellCountTick;
+
         /// <summary>Mechs at work, each under the one job it is busy with. Emergency jobs are left out.</summary>
         public readonly Dictionary<WorkTypeDef, int> MechsByWork = new Dictionary<WorkTypeDef, int>();
 
@@ -113,6 +146,27 @@ namespace AutoWorkScheduler
             if (work == null) return;
             ExtraTasksByWork.TryGetValue(work, out int count);
             ExtraTasksByWork[work] = count + 1;
+        }
+
+        public void AddVehicleTask(WorkTypeDef work)
+        {
+            if (work == null) return;
+            VehicleTasksByWork.TryGetValue(work, out int count);
+            VehicleTasksByWork[work] = count + 1;
+        }
+
+        public void AddTrap(WorkTypeDef work)
+        {
+            if (work == null) return;
+            TrapsByWork.TryGetValue(work, out int count);
+            TrapsByWork[work] = count + 1;
+        }
+
+        public void AddModTask(WorkTypeDef work, string name, bool mechsCanDoIt)
+        {
+            // One that needs a colonist matters more, because mechs do not take it over.
+            if (!ModTasksByWork.TryGetValue(work, out WaitingModTask known) || (known.MechsCanDoIt && !mechsCanDoIt))
+                ModTasksByWork[work] = new WaitingModTask(name, mechsCanDoIt);
         }
 
         public void Reset()
@@ -129,6 +183,7 @@ namespace AutoWorkScheduler
             TameCount = 0;
             SlaughterCount = 0;
             SmoothAndRemoveFloorCount = 0;
+            SmoothCount = 0;
             BleedingDownedCount = 0;
             RescueCount = 0;
             HungryPatientCount = 0;
@@ -180,7 +235,23 @@ namespace AutoWorkScheduler
             ActiveBillsByWork.Clear();
             ActiveBenchesByWork.Clear();
             ExtraTasksByWork.Clear();
+            VehicleTasksByWork.Clear();
+            TrapsByWork.Clear();
+            ModTasksByWork.Clear();
+            OwnTasks.Clear();
             MechsByWork.Clear();
+        }
+    }
+
+    public readonly struct WaitingModTask
+    {
+        public readonly string Name;
+        public readonly bool MechsCanDoIt;
+
+        public WaitingModTask(string name, bool mechsCanDoIt)
+        {
+            Name = name;
+            MechsCanDoIt = mechsCanDoIt;
         }
     }
 
@@ -202,6 +273,7 @@ namespace AutoWorkScheduler
         public bool Drilling;
         public bool GeneralHauling;
         public bool Scanning;
+        public bool Smoothing;
 
         /// <summary>
         /// Job Splitter keeps the jobs a player switches off, but hides them and gives their tasks back to the
@@ -237,6 +309,7 @@ namespace AutoWorkScheduler
                     case NeedSensorKind.Drilling: splits.Drilling = true; break;
                     case NeedSensorKind.GeneralHauling: splits.GeneralHauling = true; break;
                     case NeedSensorKind.Scanning: splits.Scanning = true; break;
+                    case NeedSensorKind.Smoothing: splits.Smoothing = true; break;
                 }
             }
             return splits;

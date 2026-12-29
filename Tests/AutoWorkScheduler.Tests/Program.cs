@@ -46,9 +46,15 @@ internal static class Program
         Test("bench jobs follow their own bills", BenchJobsFollowTheirBills);
         Test("tasks a mod split off are counted once", SplitTasksAreCountedOnce);
         Test("Job Splitter's jobs take over their tasks", JobSplitterTasksAreCountedOnce);
+        Test("the jobs you can switch on in Complex Jobs take over their tasks", OptionalComplexJobsTakeOver);
+        Test("tasks for one certain colonist have no main worker", OwnTasksHaveNoMainWorker);
         Test("one job can refuel and rearm", RefuelAndRearmShareAJob);
         Test("a switched-off job takes nothing over", SwitchedOffJobsAreIgnored);
         Test("tasks without a bill count for the job that does them", ExtraTasksCount);
+        Test("a task from another mod keeps its job staffed", ModTasksKeepAJob);
+        Test("vehicles that need work count for their job", VehiclesCallWorkers);
+        Test("fishing and writing from other mods call workers", OtherFishingAndWritingCallWorkers);
+        Test("traps to rearm count for their job", TrapsCallWorkers);
         Test("only guests to talk to need a host", GuestsNeedAHost);
         Test("an idle job gets no owner", IdleJobGetsNoOwner);
         Test("every active job gets one Priority 1 owner", EveryActiveJobGetsAnOwner);
@@ -87,9 +93,11 @@ internal static class Program
             "FSFTraining", "FSFHarvesting", "FSFDrilling", "FSFDrugs", "FSFMachining", "FSFFabrication",
             "FSFProduction", "FSFTransport", "FSFCremating", "FSFDeliver", "FSFHauling", "FSFScan",
             "FSFDeconstruct", "FSFRefining", "FSFSmelt", "FSFStoneCut", "FSFNurse", "FSFSurgeon", "FSFRepair", "FSFRearming",
+            "FSFTaming", "FSFSlaughter", "FSFConvert", "FSFHack", "FSFTeach", "FSFSelfTend", "FSFRescue", "FSFPollution",
+            "FSFSnow", "FSFMerge", "FSFPaint", "FSFMechanoids", "FSFPruning", "FSFSmoothing",
             "Surgeon", "Nursing", "Teaching", "Rearming", "Recruiting", "Training", "Taming", "Butchering", "Brewing",
             "Repairing", "Demolishing", "Harvesting", "Drilling", "Fabricating", "Drugs", "Refining", "Stonecutting", "Smelting",
-            "Loading", "Mortifying", "Delivering", "Scanning", "Diplomat"
+            "Loading", "Mortifying", "Delivering", "Scanning", "Diplomat", "WOR_Driving", "VCEF_Fishing", "VBE_Writing"
         };
         string missing = string.Join(", ", names.Where(name => Profile(name) == null));
         Check(missing.Length == 0, "no profile for " + missing);
@@ -502,9 +510,11 @@ internal static class Program
         foreach (string name in new[]
         {
             "Handling", "Smithing", "Tailoring", "Art", "Crafting", "Fishing", "DarkStudy", "Mining", "Hunting", "Warden",
+            "FSFTaming", "FSFSlaughter", "FSFConvert", "FSFHack", "FSFTeach", "FSFSelfTend", "FSFPollution",
+            "FSFSnow", "FSFMerge", "FSFPaint", "FSFMechanoids", "FSFPruning", "FSFSmoothing",
             "FSFHarvesting", "FSFDrilling", "FSFDrugs", "FSFMachining", "FSFFabrication", "FSFCremating", "FSFDeliver", "FSFHauling", "FSFScan",
             "Surgeon", "Teaching", "Rearming", "Recruiting", "Training", "Taming", "Butchering", "Brewing", "Demolishing", "Harvesting",
-            "Drilling", "Fabricating", "Drugs", "Refining", "Stonecutting", "Smelting", "Mortifying", "Delivering", "Scanning", "Diplomat"
+            "Drilling", "Fabricating", "Drugs", "Refining", "Stonecutting", "Smelting", "Mortifying", "Delivering", "Scanning", "Diplomat", "WOR_Driving", "VCEF_Fishing", "VBE_Writing"
         })
         {
             Check(Need(empty, name) < CoverageThreshold, $"{name} reports {Need(empty, name)}");
@@ -597,6 +607,53 @@ internal static class Program
         Check(Need(m, "Recruiting") >= CoverageThreshold && Need(m, "Warden") >= CoverageThreshold, "prisoners need a recruiter and a warden");
     }
 
+    private static void OptionalComplexJobsTakeOver()
+    {
+        var m = new ColonyMapMetrics { ColonyAnimalCount = 5, TameCount = 5, ConstructionTaskCount = 30, SmoothAndRemoveFloorCount = 30, SmoothCount = 24 };
+        float training = Need(new ColonyMapMetrics { ColonyAnimalCount = 5 }, "FSFTraining");
+        Check(Need(m, "FSFTraining") > training, "trainers must tame when taming is not split off");
+        Check(m.BuilderTaskCount == 30, "builders must smooth when nothing is split off");
+
+        m.Splits = SplitsFor("FSFTraining", "FSFTaming", "FSFSmoothing");
+        Check(Need(m, "FSFTraining") == training && Need(m, "FSFTaming") > training, "tame orders belong to FSFTaming");
+        Check(m.BuilderTaskCount == 6 && Need(m, "FSFSmoothing") >= CoverageThreshold, "smoothing belongs to FSFSmoothing");
+
+        foreach (string job in new[] { "FSFSlaughter", "FSFConvert", "FSFHack", "FSFMerge", "FSFPaint", "FSFMechanoids" })
+        {
+            m.AddExtraTask(Work(job));
+            Check(Need(m, job) >= CoverageThreshold && Need(m, job) < Crunch, $"{job} reports {Need(m, job)}");
+        }
+        foreach (string job in new[] { "FSFSnow", "FSFPollution" })
+        {
+            m.CellsByWork[Work(job)] = 1;
+            Check(Need(m, job) >= CoverageThreshold && Need(m, job) < Crunch, $"{job} reports {Need(m, job)}");
+            Check(AboutJob(Chosen(3), m, job) == "Cells to clear: 1.", AboutJob(Chosen(3), m, job));
+        }
+        for (int i = 0; i < 9; i++) m.AddExtraTask(Work("FSFMerge"));
+        Check(Need(m, "FSFMerge") < 0.6f, "a full store calls helpers to merge stacks");
+        Check(AboutJob(Chosen(3), m, "FSFMerge") == "Tasks waiting: 10+.", AboutJob(Chosen(3), m, "FSFMerge"));
+        Check(AboutJob(Chosen(3), m, "FSFSlaughter") == "Tasks waiting: 1.", AboutJob(Chosen(3), m, "FSFSlaughter"));
+
+        Check(Need(new ColonyMapMetrics(), "FSFRescue") >= CoverageThreshold, "nobody stands by to rescue");
+        Check(Need(new ColonyMapMetrics { RescueCount = 1 }, "FSFRescue") >= Crunch, "a downed colonist is ignored");
+    }
+
+    private static void OwnTasksHaveNoMainWorker()
+    {
+        var m = new ColonyMapMetrics();
+        foreach (string job in new[] { "FSFSelfTend", "FSFPruning" })
+        {
+            m.OwnTasks[new WorkCellKey(1, Work(job))] = "AWS_WhyOwnTend";
+            Check(Need(m, job) == 0f, job + " asks for a main worker");
+            Check(AboutJob(Chosen(3), m, job).StartsWith("Only certain colonists"), AboutJob(Chosen(3), m, job));
+        }
+        var reasons = new List<Reason>();
+        PriorityFacts f = Chosen(1);
+        f.OwnTask = "AWS_WhyOwnTend";
+        PriorityExplainer.ExplainColonist(f, reasons);
+        Check(reasons.Any(r => r.Key == "AWS_WhyOwnTend"), "the colonist is not told why");
+    }
+
     private static void RefuelAndRearmShareAJob()
     {
         var fuel = new ColonyMapMetrics { CriticalRefuelCount = 1, RefuelNeededCount = 1, Splits = SplitsFor("Rearming") };
@@ -650,6 +707,108 @@ internal static class Program
             PriorityFacts f = Chosen(1);
             f.Need = Need(m, job);
             Check(AboutJob(f, m, job) == "Other tasks waiting: 2.", job + ": " + AboutJob(f, m, job));
+        }
+    }
+
+    private static void ModTasksKeepAJob()
+    {
+        foreach (string job in new[] { "Construction", "Art", "PlantCutting", "Hunting", "Hauling" })
+        {
+            var m = new ColonyMapMetrics();
+            m.AddModTask(Work(job), "repair vehicles", true);
+            float need = Need(m, job);
+            Check(need >= CoverageThreshold && need < 0.6f, $"{job} has a need of {need} for one task from a mod");
+            Check(Need(m, "Mining") == 0f, "the task counts for another job too");
+            PriorityFacts f = Chosen(1);
+            f.Need = need;
+            string text = AboutJob(f, m, job);
+            Check(text.StartsWith("A task from another mod is waiting: repair vehicles."), job + ": " + text);
+        }
+
+        var busy = new ColonyMapMetrics { ConstructionTaskCount = 60 };
+        float before = Need(busy, "Construction");
+        busy.AddModTask(Work("Construction"), "repair vehicles", true);
+        Check(Need(busy, "Construction") == before, "a task from a mod changes a job that is busy anyway");
+
+        var mixed = new ColonyMapMetrics();
+        mixed.AddModTask(Work("Hauling"), "for mechs too", true);
+        mixed.AddModTask(Work("Hauling"), "for colonists", false);
+        mixed.AddModTask(Work("Hauling"), "for mechs as well", true);
+        mixed.MechsByWork[Work("Hauling")] = 3;
+        Check(!MechCoverage.Covers(mixed, Work("Hauling"), NeedSensorKind.Hauling), "mechs cover a task they cannot do");
+        mixed.Reset();
+        Check(mixed.ModTasksByWork.Count == 0 && Need(mixed, "Construction") == 0f, "tasks from mods stay after they are done");
+    }
+
+    private static void VehiclesCallWorkers()
+    {
+        foreach (string job in new[] { "Construction", "FSFRepair", "FSFTransport", "Hauling", "WOR_Driving" })
+        {
+            var m = new ColonyMapMetrics();
+            m.AddVehicleTask(Work(job));
+            float one = Need(m, job);
+            Check(one >= CoverageThreshold && one < 0.6f, $"{job} has a need of {one} for one vehicle");
+            for (int i = 0; i < 3; i++) m.AddVehicleTask(Work(job));
+            Check(Need(m, job) >= 0.6f && Need(m, job) < 1.05f, $"{job} has a need of {Need(m, job)} for four vehicles");
+            Check(Need(m, "Mining") == 0f, "vehicles count for another job too");
+            PriorityFacts f = Chosen(1);
+            f.Need = Need(m, job);
+            string text = AboutJob(f, m, job);
+            Check(text.StartsWith("Vehicles waiting: 4.") && !text.Contains("cannot count"), job + ": " + text);
+            m.Reset();
+            Check(Need(m, "Construction") == 0f && Need(m, "WOR_Driving") == 0f, "vehicles stay after they are done");
+        }
+
+        PriorityFacts idle = Chosen(1);
+        idle.Need = 0f;
+        Check(AboutJob(idle, new ColonyMapMetrics(), "WOR_Driving").StartsWith("Nothing is waiting"), AboutJob(idle, new ColonyMapMetrics(), "WOR_Driving"));
+
+        var busy = new ColonyMapMetrics { ConstructionTaskCount = 60 };
+        float before = Need(busy, "Construction");
+        busy.AddVehicleTask(Work("Construction"));
+        Check(Need(busy, "Construction") == before, "one vehicle changes a job that is busy anyway");
+
+        var mechs = new ColonyMapMetrics();
+        mechs.AddVehicleTask(Work("Hauling"));
+        mechs.MechsByWork[Work("Hauling")] = 3;
+        Check(!MechCoverage.Covers(mechs, Work("Hauling"), NeedSensorKind.Hauling), "vehicles are left to mechs");
+
+        var many = new ColonyMapMetrics();
+        for (int i = 0; i < 9; i++) many.AddVehicleTask(Work("WOR_Driving"));
+        var c = new Colony(12, many).Everyone("WOR_Driving", 0.9f, Need(many, "WOR_Driving", 12));
+        c.Solve();
+        Check(c.Workers("WOR_Driving").Count == 2, $"{c.Workers("WOR_Driving").Count} colonists park vehicles");
+    }
+
+    private static void OtherFishingAndWritingCallWorkers()
+    {
+        var zones = new ColonyMapMetrics { ActiveFishingZoneCount = 1, EdibleNutrition = 500f };
+        Check(Need(zones, "VCEF_Fishing") >= CoverageThreshold && Need(zones, "VCEF_Fishing") < 0.6f, "a fishing zone is ignored while there is food");
+        Check(Need(zones, "VBE_Writing") == 0f, "fishing calls writers");
+        zones.EdibleNutrition = 0f;
+        Check(Need(zones, "VCEF_Fishing") == Need(zones, "Fishing") && Need(zones, "VCEF_Fishing") >= 0.6f, "fishing does not matter more without food");
+
+        var bills = new ColonyMapMetrics();
+        bills.ActiveBenchesByWork[Work("VBE_Writing")] = 1;
+        Check(Need(bills, "VBE_Writing") >= CoverageThreshold, "a book to write is ignored");
+        Check(Need(bills, "Art") < CoverageThreshold, "writing calls artists");
+    }
+
+    private static void TrapsCallWorkers()
+    {
+        foreach (string job in new[] { "Construction", "Hauling", "FSFRearming" })
+        {
+            var m = new ColonyMapMetrics();
+            m.AddTrap(Work(job));
+            m.AddTrap(Work(job));
+            Check(Need(m, job) >= CoverageThreshold && Need(m, job) < Crunch, $"{job} has a need of {Need(m, job)} for two traps");
+            Check(Need(m, "Mining") == 0f, "traps count for another job too");
+            PriorityFacts f = Chosen(1);
+            f.Need = Need(m, job);
+            Check(AboutJob(f, m, job).StartsWith("Traps to rearm: 2."), job + ": " + AboutJob(f, m, job));
+            m.Reset();
+            m.AddTrap(null);
+            Check(Need(m, "Construction") == 0f, "traps stay after they are done");
         }
     }
 

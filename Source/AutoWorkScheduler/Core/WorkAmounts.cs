@@ -43,6 +43,15 @@ namespace AutoWorkScheduler
                 Add("AWS_WorkWearing", m.DeterioratingHaulCount, ColonyMapMetrics.MaxUrgentHaulScan);
             }
 
+            m.VehicleTasksByWork.TryGetValue(work, out int vehicles);
+            Add("AWS_WorkVehicles", vehicles);
+            m.TrapsByWork.TryGetValue(work, out int traps);
+            Add("AWS_WorkTraps", traps);
+
+            // Only there when nothing else is waiting for the job, so it is what set the need.
+            if (m.ModTasksByWork.TryGetValue(work, out WaitingModTask modTask))
+                reasons.Add(new Reason("AWS_WorkModTask", modTask.Name));
+
             if (work.defName == "Flicker")
             {
                 Add("AWS_WorkSwitches", m.FlickCount);
@@ -149,7 +158,7 @@ namespace AutoWorkScheduler
                         Add("AWS_WorkAnimals", m.ColonyAnimalCount);
                         break;
                     case NeedSensorKind.AnimalTraining:
-                        Add("AWS_WorkAnimalOrders", m.TameCount);
+                        Add("AWS_WorkAnimalOrders", m.TameOrdersForTrainers);
                         Add("AWS_WorkAnimals", m.ColonyAnimalCount);
                         break;
 
@@ -194,8 +203,23 @@ namespace AutoWorkScheduler
                         if (Add("AWS_WorkFishing", m.ActiveFishingZoneCount)) AddFood();
                         break;
 
+                    case NeedSensorKind.Rescuing: Add("AWS_WorkRescue", m.RescueCount); break;
+                    case NeedSensorKind.Smoothing: Add("AWS_WorkSmooth", m.SmoothCount); break;
+                    case NeedSensorKind.CountedTasks:
+                    case NeedSensorKind.Merging:
+                        m.ExtraTasksByWork.TryGetValue(work, out int counted);
+                        Add("AWS_WorkTasks", counted, sensor == NeedSensorKind.Merging ? ColonyMapMetrics.MaxMerges : int.MaxValue);
+                        break;
+                    case NeedSensorKind.AreaClearing:
+                        m.CellsByWork.TryGetValue(work, out int cells);
+                        Add("AWS_WorkCells", cells, ColonyMapMetrics.MaxAreaCells);
+                        break;
+                    case NeedSensorKind.OwnTasks: reasons.Add(new Reason("AWS_WorkOwn")); break;
+
+                    case NeedSensorKind.VehiclesOnly: break;
+
                     default:
-                        reasons.Add(new Reason("AWS_WorkUnknown"));
+                        if (vehicles == 0) reasons.Add(new Reason("AWS_WorkUnknown"));
                         break;
                 }
             }
