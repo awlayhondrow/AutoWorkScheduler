@@ -109,6 +109,8 @@ namespace AutoWorkScheduler
             reasons.Clear();
             if (!f.JobIsManaged) return;
             WorkAmounts.Describe(metrics, work, sensor, colonistCount, f.Need, reasons);
+            int mechs = metrics.MechsOn(work);
+            if (mechs > 0) reasons.Add(new Reason(MechCoverage.Covers(metrics, work, sensor) ? "AWS_WhyMechsCover" : "AWS_WhyMechs", Number(mechs)));
             if (!f.ChosenByAuto) return;
 
             if (f.UrgentJob != null && f.Priority != 1) reasons.Add(new Reason("AWS_WhyUrgentElsewhere", f.UrgentJob));

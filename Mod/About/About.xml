@@ -3,7 +3,7 @@
   <name>Automated Work Scheduler</name>
   <author>alex</author>
   <packageId>alex.AutoWorkScheduler</packageId>
-  <modVersion>1.8.1</modVersion>
+  <modVersion>1.9.0</modVersion>
   <supportedVersions>
     <li>1.7</li>
   </supportedVersions>
@@ -13,6 +13,7 @@ Key Features:
 - Live Colony Sensors: Reacts immediately to fires, bleeding colonists, spoiling perishables, loose animals, ripe harvests, low food or meal reserves, active workbench bills, repairs, refueling, and turret rearming.
 - Two-Pass Role Solver: Guarantees scarcity-first Priority 1 coverage for every active role, then scales extra helpers on demand—escalating to colony-wide Priority 1 crunches to save rotting meat, clear harvests, or rescue livestock.
 - Specialist Protection &amp; Child Profiles: Keeps high-skill specialists focused on their primary trades (Off / Balanced / Strict) while steering children toward safe chores and apprentice roles.
+- Mech Coverage: Counts your working mechs, so colonists are not kept on hauling or cleaning that mechs already handle.
 - Manual Pins &amp; Pin Learning: Middle-click any cell to lock a priority; optionally learns your job weight and pawn affinity preferences over time.
 - Full Player Control: Exclude individual colonists from automation, use vanilla 1-4 or extended 1-9 priority scaling, and prevent priority flickering with built-in hysteresis.
 - Mod Support: Compatible with [FSF] Complex Jobs, Job Splitter, Hospitality, Pick Up And Haul, Allow Tool, Search and Rescue, Weathering, and Snap Out!. Safe to add or remove mid-save.

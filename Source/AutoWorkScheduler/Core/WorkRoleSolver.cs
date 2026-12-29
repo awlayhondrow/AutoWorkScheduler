@@ -316,6 +316,7 @@ namespace AutoWorkScheduler
                 bool isReactive = profile != null && profile.isReactiveJob;
                 int targetCoverage = Math.Max(1, profile?.minCoverage ?? 1);
                 _workCrunchTier.TryGetValue(work, out int workTier);
+                bool mechsKeepUp = metrics != null && MechCoverage.Covers(metrics, work, profile?.sensor ?? NeedSensorKind.Generic);
 
                 _assignedCountByWork.TryGetValue(work, out int assigned);
                 List<WorkCandidate> candidates = workCandidates[work];
@@ -348,8 +349,9 @@ namespace AutoWorkScheduler
                     WorkCandidate winner = candidates[best];
 
                     var winKey = new WorkCellKey(winner.PawnId, work);
-                    _roleAssignments[winKey] = RoleAssignmentTag.CoverageOwner;
-                    _forcedP1.Add(winKey);
+                    // Next to mechs that keep up, a colonist is only the backup.
+                    _roleAssignments[winKey] = mechsKeepUp ? RoleAssignmentTag.DemandFill : RoleAssignmentTag.CoverageOwner;
+                    (mechsKeepUp ? _forcedP2 : _forcedP1).Add(winKey);
                     _nextCoverageOwners.Add(winKey);
                     if (workTier > 0) RecordPawnCrunchTier(winner.PawnId, workTier);
 
@@ -359,7 +361,7 @@ namespace AutoWorkScheduler
                     if (!winner.Available && targetCoverage < candidates.Count && targetCoverage < 2)
                         targetCoverage++;
 
-                    if (!isReactive)
+                    if (!isReactive && !mechsKeepUp)
                     {
                         _primaryLoadByPawn.TryGetValue(winner.PawnId, out int load);
                         _primaryLoadByPawn[winner.PawnId] = load + 1;
@@ -574,15 +576,24 @@ namespace AutoWorkScheduler
                 }
             }
 
+            int mechs = metrics?.MechsOn(work) ?? 0;
+            scaled -= mechs;
             if (need >= CrunchNeedThreshold)
             {
                 float severity = Clamp01((need - CrunchNeedThreshold) / 0.35f);
                 int crunchDesired = (int)Math.Ceiling(eligiblePop * (0.50f + (0.25f * severity)));
                 int taskCap = GetCrunchTaskCap(work, sensor, eligiblePop, metrics);
-                if (taskCap > 0 && crunchDesired > taskCap)
+                bool capped = taskCap > 0;
+                if (mechs > 0)
+                {
+                    // With the tasks counted, mechs come off those, so a big backlog still calls everyone it can use.
+                    if (capped) taskCap = MechCoverage.WorkersLeft(metrics, sensor, mechs, taskCap);
+                    else crunchDesired -= mechs;
+                }
+                if (capped && crunchDesired > taskCap)
                     crunchDesired = taskCap;
                 if (crunchDesired > scaled) scaled = crunchDesired;
-                if (taskCap > 0 && scaled > taskCap) scaled = taskCap;
+                if (capped && scaled > taskCap) scaled = taskCap;
             }
 
             return Math.Max(minCov, Math.Min(cap, scaled));

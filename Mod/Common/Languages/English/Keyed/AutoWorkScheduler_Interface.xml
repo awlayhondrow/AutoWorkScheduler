@@ -124,6 +124,8 @@
   <AWS_WhyUrgentElsewhere>Lower because {0} is urgent.</AWS_WhyUrgentElsewhere>
   <AWS_WhyProtected>Lower so they keep to {0}, their best job.</AWS_WhyProtected>
   <AWS_WhyChild>Good work for a child.</AWS_WhyChild>
+  <AWS_WhyMechs>Mechs on this job: {0}.</AWS_WhyMechs>
+  <AWS_WhyMechsCover>Mechs on this job: {0}, enough to keep up.</AWS_WhyMechsCover>
   <AWS_WhyLearnedUp>Your earlier pins raise this by {0}%.</AWS_WhyLearnedUp>
   <AWS_WhyLearnedDown>Your earlier pins lower this by {0}%.</AWS_WhyLearnedDown>
   <AWS_WhyImportance>You set this job's importance to {0} (normally {1}).</AWS_WhyImportance>

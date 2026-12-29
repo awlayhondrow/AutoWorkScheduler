@@ -100,6 +100,14 @@ namespace AutoWorkScheduler
         // Tasks that belong to a bench job but have no bill: mech repair, painting, fermenting barrels.
         public readonly Dictionary<WorkTypeDef, int> ExtraTasksByWork = new Dictionary<WorkTypeDef, int>();
 
+        /// <summary>Mechs at work, each under the one job it is busy with. Emergency jobs are left out.</summary>
+        public readonly Dictionary<WorkTypeDef, int> MechsByWork = new Dictionary<WorkTypeDef, int>();
+
+        /// <summary>Jobs that mechs kept up with at the last scan. Reset leaves this alone.</summary>
+        public readonly HashSet<WorkTypeDef> KeptUpByMechs = new HashSet<WorkTypeDef>();
+
+        public int MechsOn(WorkTypeDef work) => work != null && MechsByWork.TryGetValue(work, out int mechs) ? mechs : 0;
+
         public void AddExtraTask(WorkTypeDef work)
         {
             if (work == null) return;
@@ -172,6 +180,7 @@ namespace AutoWorkScheduler
             ActiveBillsByWork.Clear();
             ActiveBenchesByWork.Clear();
             ExtraTasksByWork.Clear();
+            MechsByWork.Clear();
         }
     }
 

@@ -125,6 +125,8 @@
   <AWS_WhyUrgentElsewhere>Más baja porque esto es urgente: {0}.</AWS_WhyUrgentElsewhere>
   <AWS_WhyProtected>Más baja para que siga con lo que mejor hace: {0}.</AWS_WhyProtected>
   <AWS_WhyChild>Buen trabajo para un niño.</AWS_WhyChild>
+  <AWS_WhyMechs>Mecanoides en este trabajo: {0}.</AWS_WhyMechs>
+  <AWS_WhyMechsCover>Mecanoides en este trabajo: {0}, suficientes para llevarlo al día.</AWS_WhyMechsCover>
   <AWS_WhyLearnedUp>Lo que fijaste antes la sube un {0} %.</AWS_WhyLearnedUp>
   <AWS_WhyLearnedDown>Lo que fijaste antes la baja un {0} %.</AWS_WhyLearnedDown>
   <AWS_WhyImportance>Pusiste la importancia de este trabajo en {0} (lo normal es {1}).</AWS_WhyImportance>

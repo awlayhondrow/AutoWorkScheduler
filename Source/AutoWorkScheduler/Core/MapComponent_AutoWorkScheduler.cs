@@ -396,7 +396,9 @@ namespace AutoWorkScheduler
                 if (!IsManaged(work) || !work.visible) continue;
                 profiles.TryGetValue(work, out WorkScheduleProfileDef profile);
                 float need = ColonyNeedFormulas.EvaluateNeed(_metrics, work, profile?.sensor ?? NeedSensorKind.Generic, colonists.Count);
-                jobs.Add(GetStaffing(work, profile, colonists, need >= 0.15f));
+                JobStaffing job = GetStaffing(work, profile, colonists, need >= 0.15f);
+                job.Mechs = ColonyMapScanner.CountMechsFor(map, work);
+                jobs.Add(job);
             }
             WeakSpots.KeepAndSort(jobs);
         }
@@ -700,6 +702,7 @@ namespace AutoWorkScheduler
                     else if (learnedJob >= 1.40f && need > 0.01f && need < 0.45f) need = 0.45f;
                 }
 
+                need = MechCoverage.LimitNeed(_metrics, w, sensor, need);
                 _activeNeeds[w] = need;
 
                 if (snapshot != null)

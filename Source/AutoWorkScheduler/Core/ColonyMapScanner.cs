@@ -260,7 +260,71 @@ namespace AutoWorkScheduler
             m.GuestsToTalkToCount = ModBridges.CountGuestsToTalkTo(map);
             m.EdibleNutrition = map.resourceCounter.TotalHumanEdibleNutrition;
             m.HasResearchProject = Find.ResearchManager.GetProject() != null;
+            AssignMechs(map, m);
         }
+
+        /// <summary>
+        /// Counts each working mech once, for the first job in its own order that has work left for one more.
+        /// Comes last, because it needs the finished counts.
+        /// </summary>
+        private static void AssignMechs(Map map, ColonyMapMetrics m)
+        {
+            if (!ModsConfig.BiotechActive) return;
+            List<Pawn> mechs = map.mapPawns.SpawnedColonyMechs;
+            for (int i = 0; i < mechs.Count; i++)
+            {
+                Pawn mech = mechs[i];
+                if (!TakesOrdersToWork(mech) || mech.IsCharging() || mech.IsSelfShutdown()) continue;
+
+                List<WorkTypeDef> jobs = mech.RaceProps.mechEnabledWorkTypes;
+                WorkTypeDef chosen = null;
+                int chosenRank = 0;
+                int chosenPriority = 0;
+                for (int j = 0; j < jobs.Count; j++)
+                {
+                    WorkTypeDef job = jobs[j];
+                    int priority = PriorityOf(mech, job);
+                    if (priority <= 0) continue;
+                    WorkScheduleProfileDef profile = WorkProfileRegistry.GetProfile(job);
+                    if (!MechCoverage.CanStandIn(profile)) continue;
+
+                    int rank = MechCoverage.Rank(m, job, profile?.sensor ?? NeedSensorKind.Generic);
+                    // Between equals, the order in which the game lets the mech do them.
+                    bool better = chosen == null || rank > chosenRank
+                        || (rank == chosenRank && (priority < chosenPriority || (priority == chosenPriority && job.naturalPriority > chosen.naturalPriority)));
+                    if (!better) continue;
+                    chosen = job;
+                    chosenRank = rank;
+                    chosenPriority = priority;
+                }
+                if (chosen != null) m.MechsByWork[chosen] = m.MechsOn(chosen) + 1;
+            }
+
+            m.KeptUpByMechs.RemoveWhere(work => m.MechsOn(work) == 0);
+            foreach (WorkTypeDef work in m.MechsByWork.Keys)
+                MechCoverage.Remember(m, work, WorkProfileRegistry.GetProfile(work)?.sensor ?? NeedSensorKind.Generic);
+        }
+
+        /// <summary>Mechs that can do a job, also while they charge.</summary>
+        internal static int CountMechsFor(Map map, WorkTypeDef work)
+        {
+            if (!ModsConfig.BiotechActive || !MechCoverage.CanStandIn(WorkProfileRegistry.GetProfile(work))) return 0;
+            int count = 0;
+            List<Pawn> mechs = map.mapPawns.SpawnedColonyMechs;
+            for (int i = 0; i < mechs.Count; i++)
+                if (TakesOrdersToWork(mechs[i]) && PriorityOf(mechs[i], work) > 0) count++;
+            return count;
+        }
+
+        // Controlled by a mechanitor and set to work, not to escort, recharge or shut down.
+        private static bool TakesOrdersToWork(Pawn mech) =>
+            mech.IsColonyMechPlayerControlled
+            && mech.RaceProps.mechEnabledWorkTypes != null
+            && mech.workSettings != null && mech.workSettings.EverWork
+            && !mech.Drafted && !mech.Downed && !mech.InMentalState && !mech.IsDeactivated()
+            && MechanitorUtility.GetMechControlGroup(mech)?.WorkMode == MechWorkModeDefOf.Work;
+
+        private static int PriorityOf(Pawn mech, WorkTypeDef work) => mech.WorkTypeIsDisabled(work) ? 0 : mech.workSettings.GetPriority(work);
 
         private static void ScanDesignations(Map map, ColonyMapMetrics m)
         {
@@ -318,7 +382,8 @@ namespace AutoWorkScheduler
 
         internal static bool IsFloorOrder(DesignationDef def) => def == _smoothFloorDef || def == _smoothWallDef || def == _removeFloorDef;
 
-        internal static bool IsAlmostEmpty(CompRefuelable refuel) => refuel.FuelPercentOfMax < 0.15f;
+        // Only counts when the game lets someone refill it. Mortars, for one, wait until the barrel is used up.
+        internal static bool IsAlmostEmpty(CompRefuelable refuel) => refuel.FuelPercentOfMax < 0.15f && refuel.ShouldAutoRefuelNow;
 
         private static void ScanPawns(Map map, ColonyMapMetrics m)
         {
@@ -415,7 +480,7 @@ namespace AutoWorkScheduler
                         if (b is Building_TurretGun)
                         {
                             m.TotalTurretRefuelableCount++;
-                            if (refuel.FuelPercentOfMax < 0.5f) m.RearmNeededCount++;
+                            if (refuel.ShouldAutoRefuelNow) m.RearmNeededCount++;
                             if (IsAlmostEmpty(refuel)) m.CriticalRearmCount++;
                         }
                         else

@@ -22,6 +22,8 @@ namespace AutoWorkScheduler
         public WorkTypeDef Work;
         /// <summary>Colonists who can do the job.</summary>
         public int Capable;
+        /// <summary>Mechs that can do the job.</summary>
+        public int Mechs;
         /// <summary>Null for jobs that need no skill.</summary>
         public string SkillName;
         public string BestName;
@@ -42,6 +44,7 @@ namespace AutoWorkScheduler
 
         public static WeakSpotKind Judge(in JobStaffing job)
         {
+            if (job.Capable <= 1 && job.Mechs > 0) return WeakSpotKind.None;
             if (job.Capable <= 0) return WeakSpotKind.Nobody;
             if (job.Capable == 1) return WeakSpotKind.OnlyOne;
             if (job.SkillName == null) return WeakSpotKind.None;

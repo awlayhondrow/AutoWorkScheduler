@@ -57,6 +57,13 @@ internal static class Program
         Test("a preview does not change who is remembered as owner", PreviewIsForgotten);
         Test("blight calls everyone", BlightCallsEveryone);
         Test("a crunch never calls more helpers than there are tasks", CrunchIsCappedByTasks);
+        Test("working mechs take the place of helpers", MechsReplaceHelpers);
+        Test("a big backlog still calls colonists next to the mechs", MechsDoNotHideABigBacklog);
+        Test("mechs that keep up leave one colonist as a backup", MechsLeaveABackup);
+        Test("mechs spread over their jobs", MechsSpreadOverTheirJobs);
+        Test("mechs keep a job until there is clearly too much", MechsKeepTheJobAWhile);
+        Test("mechs never replace colonists in an emergency", MechsDoNotReplaceEmergencyWorkers);
+        Test("mechs on a job are named with their number", MechsAreNamed);
 
         Console.WriteLine(_failed == 0 ? "All tests passed." : $"{_failed} test(s) FAILED.");
         return _failed == 0 ? 0 : 1;
@@ -727,6 +734,178 @@ internal static class Program
         c.Everyone("Handling", 0.9f, Need(c.Metrics, "Handling", 12));
         c.Solve();
         Check(c.Owners("Handling").Count == 2, $"{c.Owners("Handling").Count} handlers for 2 animals");
+    }
+
+    // --- Mechs ---
+
+    private static void MechsReplaceHelpers()
+    {
+        int Miners(int mechs)
+        {
+            var c = new Colony(12);
+            c.Metrics.MineCount = 40;
+            if (mechs > 0) c.Metrics.MechsByWork[Work("Mining")] = mechs;
+            c.Everyone("Mining", 0.9f, Need(c.Metrics, "Mining", 12));
+            c.Solve();
+            Check(c.Owners("Mining").Count >= 1, $"{mechs} mechs leave no main miner");
+            return c.Workers("Mining").Count;
+        }
+        Check(Miners(0) == 5, $"{Miners(0)} miners for 40 tiles without mechs");
+        Check(Miners(3) == 2, $"{Miners(3)} miners next to 3 mechs");
+        Check(Miners(9) == 1, $"{Miners(9)} miners next to 9 mechs");
+    }
+
+    private static void MechsDoNotHideABigBacklog()
+    {
+        int Haulers(int items, int urgent, int mechs, int fuel = 0)
+        {
+            var c = new Colony(8);
+            c.Metrics.HaulableCount = items;
+            c.Metrics.SpoilingHaulCount = urgent;
+            c.Metrics.CriticalRefuelCount = fuel;
+            if (mechs > 0) c.Metrics.MechsByWork[Work("Hauling")] = mechs;
+            c.Everyone("Hauling", 0.9f, MechCoverage.LimitNeed(c.Metrics, Work("Hauling"), NeedSensorKind.Hauling, Need(c.Metrics, "Hauling", 8)));
+            c.Solve();
+            return c.Workers("Hauling").Count;
+        }
+        Check(Haulers(60, 0, 0) >= 4, $"{Haulers(60, 0, 0)} haulers for 60 items without mechs");
+        Check(Haulers(60, 0, 5) == 1, $"{Haulers(60, 0, 5)} haulers for 60 items next to 5 mechs");
+        Check(Haulers(60, 0, 3) == 2, $"{Haulers(60, 0, 3)} haulers for 60 items next to 3 mechs");
+        Check(Haulers(300, 0, 5) == Haulers(300, 0, 0), "5 mechs hide 300 items");
+        Check(Haulers(10, 10, 1) >= 4, $"{Haulers(10, 10, 1)} haulers for 10 spoiling items next to 1 mech");
+        Check(Haulers(10, 10, 3) == 1, $"{Haulers(10, 10, 3)} haulers for 10 spoiling items next to 3 mechs");
+        Check(Haulers(10, 0, 5, fuel: 3) >= 3, "mechs hide empty generators");
+    }
+
+    private static void MechsLeaveABackup()
+    {
+        foreach (string job in new[] { "Cleaning", "Hauling" })
+        {
+            Colony Solved(int mechs, bool barrels = false)
+            {
+                var c = new Colony(6);
+                c.Metrics.FilthCount = c.Metrics.HaulableCount = 20;
+                c.Metrics.MechsByWork[Work(job)] = mechs;
+                if (barrels) c.Metrics.AddExtraTask(Work(job));
+                float need = MechCoverage.LimitNeed(c.Metrics, Work(job), Profile(job).sensor, Need(c.Metrics, job, 6));
+                c.Everyone(job, 0.9f, need).Solve();
+                return c;
+            }
+            Colony covered = Solved(2);
+            Check(covered.Owners(job).Count == 0, $"{job}: a colonist has Priority 1 although mechs keep up");
+            Check(covered.Workers(job).Count == 1, $"{job}: {covered.Workers(job).Count} backups");
+            Check(covered.Solver.IsForcedP2(new WorkCellKey(covered.Workers(job)[0], Work(job))), $"{job}: the backup has no fixed priority");
+            Check(Solved(1).Owners(job).Count == 1, $"{job}: one mech is not enough for 20, but nobody has Priority 1");
+            Check(Solved(0).Owners(job).Count == 1, $"{job}: nobody has Priority 1 without mechs");
+        }
+        // Mechs cannot empty fermenting barrels.
+        var m = new ColonyMapMetrics { HaulableCount = 5 };
+        m.MechsByWork[Work("Hauling")] = 4;
+        Check(MechCoverage.Covers(m, Work("Hauling"), NeedSensorKind.Hauling), "4 mechs do not keep up with 5 items");
+        m.AddExtraTask(Work("Hauling"));
+        Check(!MechCoverage.Covers(m, Work("Hauling"), NeedSensorKind.Hauling), "mechs cover barrels they cannot empty");
+        // Skilled jobs always keep a colonist in charge.
+        m.MechsByWork[Work("Mining")] = 9;
+        Check(!MechCoverage.Covers(m, Work("Mining"), NeedSensorKind.Mining), "mining has no colonist in charge");
+    }
+
+    private static void MechsSpreadOverTheirJobs()
+    {
+        // A lifter with Complex Jobs, in the order the game works through its jobs.
+        string[] lifter = { "FSFRearming", "FSFHauling", "Hauling" };
+        string Spread(ColonyMapMetrics m, int mechs, params string[] jobs)
+        {
+            m.Splits = new WorkSplits { Rearming = true, Refueling = true, GeneralHauling = true };
+            for (int i = 0; i < mechs; i++)
+            {
+                WorkTypeDef best = null;
+                int bestRank = -1;
+                foreach (string job in jobs)
+                {
+                    int rank = MechCoverage.Rank(m, Work(job), Profile(job).sensor);
+                    if (rank <= bestRank) continue;
+                    best = Work(job);
+                    bestRank = rank;
+                }
+                m.MechsByWork[best] = m.MechsOn(best) + 1;
+            }
+            return string.Join(" ", jobs.Select(j => m.MechsOn(Work(j))));
+        }
+
+        string spread = Spread(new ColonyMapMetrics { RearmNeededCount = 1, CriticalRearmCount = 1, HaulableCount = 4 }, 3, lifter);
+        Check(spread == "1 2 0", "one empty turret and 4 items: " + spread);
+        spread = Spread(new ColonyMapMetrics { RearmNeededCount = 5, HaulableCount = 60 }, 3, lifter);
+        Check(spread == "3 0 0", "five turrets come first: " + spread);
+        spread = Spread(new ColonyMapMetrics { HaulableCount = 60 }, 3, lifter);
+        Check(spread == "0 3 0", "only hauling: " + spread);
+        spread = Spread(new ColonyMapMetrics(), 3, lifter);
+        Check(spread == "0 3 0", "nothing to do, so they stand by to haul: " + spread);
+        var bodies = new ColonyMapMetrics { CorpseCount = 15, HaulableCount = 4 };
+        bodies.ActiveBenchesByWork[Work("FSFCremating")] = 1;
+        spread = Spread(bodies, 3, "FSFCremating", "FSFHauling", "Hauling");
+        Check(spread == "1 2 0", "one crematorium keeps one lifter busy: " + spread);
+        spread = Spread(new ColonyMapMetrics { CorpseCount = 3, HaulableCount = 4 }, 2, "FSFCremating", "FSFHauling", "Hauling");
+        Check(spread == "1 1 0", "bodies to bury: " + spread);
+        spread = Spread(new ColonyMapMetrics { PlantCutCount = 30, HasGrowingZone = true, SowableCellCount = 40 }, 2, "PlantCutting", "Growing");
+        Check(spread == "2 0", "trees come first: " + spread);
+        spread = Spread(new ColonyMapMetrics { PlantCutCount = 3, HasGrowingZone = true, SowableCellCount = 40 }, 2, "PlantCutting", "Growing");
+        Check(spread == "1 1", "a few trees and a field: " + spread);
+    }
+
+    private static void MechsKeepTheJobAWhile()
+    {
+        var m = new ColonyMapMetrics();
+        bool KeepUp(int filth, int mechs = 1)
+        {
+            m.Reset();
+            m.FilthCount = filth;
+            if (mechs > 0) m.MechsByWork[Work("Cleaning")] = mechs;
+            MechCoverage.Remember(m, Work("Cleaning"), NeedSensorKind.Cleaning);
+            return MechCoverage.Covers(m, Work("Cleaning"), NeedSensorKind.Cleaning);
+        }
+        Check(!KeepUp(16), "one mech starts to cover 16 dirt");
+        Check(KeepUp(15), "one mech does not cover 15 dirt");
+        Check(KeepUp(16) && KeepUp(14) && KeepUp(30), "a little more dirt already calls a colonist");
+        Check(!KeepUp(31), "one mech keeps 31 dirt");
+        Check(!KeepUp(16), "the job goes back to the mech before it has caught up");
+        Check(KeepUp(10), "the mech caught up but does not get the job back");
+        Check(!KeepUp(10, mechs: 0), "a mech that left still covers the job");
+        Check(!KeepUp(16), "a mech that came back is remembered from before");
+    }
+
+    private static void MechsDoNotReplaceEmergencyWorkers()
+    {
+        foreach (string job in new[] { "Doctor", "Firefighter" })
+            Check(!MechCoverage.CanStandIn(Profile(job)), job + " can be left to mechs");
+        foreach (string job in new[] { "Hauling", "Cleaning", "Mining", "Growing", "PlantCutting", "Construction", "Crafting", "Smithing", "Tailoring", "Cooking", "Research" })
+            Check(MechCoverage.CanStandIn(Profile(job)), job + " ignores mechs");
+
+        var c = new Colony(8);
+        c.Metrics.BlightCount = 5;
+        c.Metrics.MechsByWork[Work("PlantCutting")] = 6;
+        c.Everyone("PlantCutting", 0.9f, Need(c.Metrics, "PlantCutting", 8));
+        c.Solve();
+        Check(c.Workers("PlantCutting").Count == 8, $"{c.Workers("PlantCutting").Count} of 8 fight blight next to mechs");
+    }
+
+    private static void MechsAreNamed()
+    {
+        string Text(int mechs, int filth)
+        {
+            var m = new ColonyMapMetrics { FilthCount = filth };
+            if (mechs > 0) m.MechsByWork[Work("Cleaning")] = mechs;
+            var reasons = new List<Reason>();
+            PriorityExplainer.ExplainJob(new PriorityFacts { JobIsManaged = true }, m, Work("Cleaning"), NeedSensorKind.Cleaning, 5, reasons);
+            return Read(reasons);
+        }
+        Check(!Text(0, 40).Contains("Mechs"), Text(0, 40));
+        Check(Text(2, 40).EndsWith("Mechs on this job: 2."), Text(2, 40));
+        Check(Text(3, 40).EndsWith("Mechs on this job: 3, enough to keep up."), Text(3, 40));
+
+        var job = new JobStaffing { Work = Work("Cleaning"), Capable = 1, BestName = "Ana", Mechs = 2 };
+        Check(WeakSpots.Judge(job) == WeakSpotKind.None, "a job that mechs also do depends on one colonist");
+        job.Capable = 0;
+        Check(WeakSpots.Judge(job) == WeakSpotKind.None, "nobody does a job that mechs do");
     }
 
     // --- Helpers ---

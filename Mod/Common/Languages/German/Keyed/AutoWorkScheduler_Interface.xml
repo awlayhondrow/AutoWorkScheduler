@@ -125,6 +125,8 @@
   <AWS_WhyUrgentElsewhere>Niedriger, weil {0} dringend ist.</AWS_WhyUrgentElsewhere>
   <AWS_WhyProtected>Niedriger, damit Zeit für die beste Arbeit bleibt: {0}.</AWS_WhyProtected>
   <AWS_WhyChild>Gute Arbeit für ein Kind.</AWS_WhyChild>
+  <AWS_WhyMechs>Mechs bei dieser Arbeit: {0}.</AWS_WhyMechs>
+  <AWS_WhyMechsCover>Mechs bei dieser Arbeit: {0}, das reicht aus.</AWS_WhyMechsCover>
   <AWS_WhyLearnedUp>Deine früheren Fixierungen erhöhen das um {0}%.</AWS_WhyLearnedUp>
   <AWS_WhyLearnedDown>Deine früheren Fixierungen senken das um {0}%.</AWS_WhyLearnedDown>
   <AWS_WhyImportance>Du hast die Wichtigkeit dieser Arbeit auf {0} gesetzt (normal ist {1}).</AWS_WhyImportance>

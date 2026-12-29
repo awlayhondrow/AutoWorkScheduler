@@ -125,6 +125,8 @@
   <AWS_WhyUrgentElsewhere>Ниже, потому что срочнее другое: {0}.</AWS_WhyUrgentElsewhere>
   <AWS_WhyProtected>Ниже, чтобы не отвлекать от лучшей работы: {0}.</AWS_WhyProtected>
   <AWS_WhyChild>Подходящая работа для ребёнка.</AWS_WhyChild>
+  <AWS_WhyMechs>Мехи на этой работе: {0}.</AWS_WhyMechs>
+  <AWS_WhyMechsCover>Мехи на этой работе: {0}, они справляются.</AWS_WhyMechsCover>
   <AWS_WhyLearnedUp>Ваши прежние закрепления повышают это на {0}%.</AWS_WhyLearnedUp>
   <AWS_WhyLearnedDown>Ваши прежние закрепления понижают это на {0}%.</AWS_WhyLearnedDown>
   <AWS_WhyImportance>Вы задали важность этой работы {0} (обычно {1}).</AWS_WhyImportance>

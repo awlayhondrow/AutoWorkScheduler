@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.9.0
+
+- Your working mechs now count. When they keep up with hauling or cleaning, one colonist stays ready as a backup
+  instead of having it as a main job. When they charge, escort or fall behind, colonists take over again.
+- Other jobs that mechs help with, such as growing or cutting plants, pull in fewer extra colonists.
+- The panel under the table now says how many mechs are on a job, and whether they keep up with hauling and cleaning.
+- Weak spots no longer lists a job that only one colonist can do when mechs help with it.
+- Mortars no longer count as almost out of ammo before the game allows a refill. Before, a colonist could be kept
+  on rearming with nothing to do.
+
 ## 1.8.1
 
 - Now also in Spanish and Korean. These are first drafts, so corrections are welcome.

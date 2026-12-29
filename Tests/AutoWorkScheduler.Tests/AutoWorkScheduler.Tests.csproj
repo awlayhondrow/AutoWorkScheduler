@@ -19,6 +19,7 @@
     <Compile Include="$(Core)Core\WorkAmounts.cs" />
     <Compile Include="$(Core)Core\PriorityChangeLog.cs" />
     <Compile Include="$(Core)Core\WeakSpots.cs" />
+    <Compile Include="$(Core)Core\MechCoverage.cs" />
     <Compile Include="$(Core)UI\PriorityColors.cs" />
     <Compile Include="$(Core)Defs\WorkScheduleProfileDef.cs" />
     <Compile Include="$(Core)Settings\UpdateSpeed.cs" />

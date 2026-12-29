@@ -125,6 +125,8 @@
   <AWS_WhyUrgentElsewhere>优先级较低，因为 {0} 很紧急。</AWS_WhyUrgentElsewhere>
   <AWS_WhyProtected>优先级较低，以便专注于最擅长的工作：{0}。</AWS_WhyProtected>
   <AWS_WhyChild>适合儿童的工作。</AWS_WhyChild>
+  <AWS_WhyMechs>从事此工作的机械体：{0}。</AWS_WhyMechs>
+  <AWS_WhyMechsCover>从事此工作的机械体：{0}，足以应付。</AWS_WhyMechsCover>
   <AWS_WhyLearnedUp>你之前的固定使其提高了 {0}%。</AWS_WhyLearnedUp>
   <AWS_WhyLearnedDown>你之前的固定使其降低了 {0}%。</AWS_WhyLearnedDown>
   <AWS_WhyImportance>你将这项工作的重要性设为 {0}（通常为 {1}）。</AWS_WhyImportance>

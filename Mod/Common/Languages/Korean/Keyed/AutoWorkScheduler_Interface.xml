@@ -125,6 +125,8 @@
   <AWS_WhyUrgentElsewhere>더 급한 작업이 있어 낮췄습니다: {0}.</AWS_WhyUrgentElsewhere>
   <AWS_WhyProtected>가장 잘하는 작업에 집중하도록 낮췄습니다: {0}.</AWS_WhyProtected>
   <AWS_WhyChild>어린이에게 알맞은 작업입니다.</AWS_WhyChild>
+  <AWS_WhyMechs>이 작업을 하는 메카노이드: {0}.</AWS_WhyMechs>
+  <AWS_WhyMechsCover>이 작업을 하는 메카노이드: {0}, 충분히 감당합니다.</AWS_WhyMechsCover>
   <AWS_WhyLearnedUp>이전에 고정한 기록으로 {0}% 올라갑니다.</AWS_WhyLearnedUp>
   <AWS_WhyLearnedDown>이전에 고정한 기록으로 {0}% 내려갑니다.</AWS_WhyLearnedDown>
   <AWS_WhyImportance>직접 정한 이 작업의 비중: {0} (기본값 {1}).</AWS_WhyImportance>
