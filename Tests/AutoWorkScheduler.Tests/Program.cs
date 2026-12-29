@@ -20,7 +20,7 @@ internal static class Program
 
     private static int Main()
     {
-        Test("every vanilla and Complex Jobs work type has a profile", EveryWorkTypeHasAProfile);
+        Test("every vanilla, Complex Jobs, Job Splitter and Hospitality work type has a profile", EveryWorkTypeHasAProfile);
         Test("profile names are unique", ProfileNamesAreUnique);
         Test("every interface text is in the language file", InterfaceTextIsTranslatable);
         Test("translations have the same texts and values as English", TranslationsMatchEnglish);
@@ -43,6 +43,11 @@ internal static class Program
         Test("cooking follows fresh meals, not raw food or survival packs", CookingFollowsFreshMeals);
         Test("bench jobs follow their own bills", BenchJobsFollowTheirBills);
         Test("tasks a mod split off are counted once", SplitTasksAreCountedOnce);
+        Test("Job Splitter's jobs take over their tasks", JobSplitterTasksAreCountedOnce);
+        Test("one job can refuel and rearm", RefuelAndRearmShareAJob);
+        Test("a switched-off job takes nothing over", SwitchedOffJobsAreIgnored);
+        Test("tasks without a bill count for the job that does them", ExtraTasksCount);
+        Test("only guests to talk to need a host", GuestsNeedAHost);
         Test("an idle job gets no owner", IdleJobGetsNoOwner);
         Test("every active job gets one Priority 1 owner", EveryActiveJobGetsAnOwner);
         Test("the only capable colonist gets the scarce job", ScarceJobGoesFirst);
@@ -70,7 +75,10 @@ internal static class Program
             "Fishing", "Hauling", "Cleaning", "Research", "DarkStudy",
             "FSFTraining", "FSFHarvesting", "FSFDrilling", "FSFDrugs", "FSFMachining", "FSFFabrication",
             "FSFProduction", "FSFTransport", "FSFCremating", "FSFDeliver", "FSFHauling", "FSFScan",
-            "FSFDeconstruct", "FSFRefining", "FSFSmelt", "FSFStoneCut", "FSFNurse", "FSFSurgeon", "FSFRepair", "FSFRearming"
+            "FSFDeconstruct", "FSFRefining", "FSFSmelt", "FSFStoneCut", "FSFNurse", "FSFSurgeon", "FSFRepair", "FSFRearming",
+            "Surgeon", "Nursing", "Teaching", "Rearming", "Recruiting", "Training", "Taming", "Butchering", "Brewing",
+            "Repairing", "Demolishing", "Harvesting", "Drilling", "Fabricating", "Drugs", "Refining", "Stonecutting", "Smelting",
+            "Loading", "Mortifying", "Delivering", "Scanning", "Diplomat"
         };
         string missing = string.Join(", ", names.Where(name => Profile(name) == null));
         Check(missing.Length == 0, "no profile for " + missing);
@@ -415,6 +423,9 @@ internal static class Program
         Same("Growing", new ColonyMapMetrics { HasGrowingZone = true, RipeCropCount = 24 }, "Ripe crops: 24.");
         Same("Growing", new ColonyMapMetrics { HasGrowingZone = true, RipeCropCount = ColonyMapMetrics.MaxRipeCropCap }, "Ripe crops: 40+.");
         Same("Mining", new ColonyMapMetrics(), "Nothing is waiting right now.");
+        Same("Diplomat", new ColonyMapMetrics { GuestsToTalkToCount = 3 }, "Guests to talk to: 3.");
+        Same("Taming", new ColonyMapMetrics { TameCount = 2, ColonyAnimalCount = 9 }, "Animals to tame: 2.");
+        Same("Rearming", new ColonyMapMetrics { RefuelNeededCount = 2, RearmNeededCount = 1 }, "Low on fuel: 2. Turrets low on ammo: 1.");
         Same("Firefighter", new ColonyMapMetrics(), "Nothing is waiting, but someone stays ready.");
         Check(Alerts(new ColonyMapMetrics { RipeCropCount = 40 })[0].Shown == "40+", "the alert shows a limit as an exact number");
     }
@@ -468,7 +479,9 @@ internal static class Program
         foreach (string name in new[]
         {
             "Handling", "Smithing", "Tailoring", "Art", "Crafting", "Fishing", "DarkStudy", "Mining", "Hunting", "Warden",
-            "FSFHarvesting", "FSFDrilling", "FSFDrugs", "FSFMachining", "FSFFabrication", "FSFCremating", "FSFDeliver", "FSFHauling", "FSFScan"
+            "FSFHarvesting", "FSFDrilling", "FSFDrugs", "FSFMachining", "FSFFabrication", "FSFCremating", "FSFDeliver", "FSFHauling", "FSFScan",
+            "Surgeon", "Teaching", "Rearming", "Recruiting", "Training", "Taming", "Butchering", "Brewing", "Demolishing", "Harvesting",
+            "Drilling", "Fabricating", "Drugs", "Refining", "Stonecutting", "Smelting", "Mortifying", "Delivering", "Scanning", "Diplomat"
         })
         {
             Check(Need(empty, name) < CoverageThreshold, $"{name} reports {Need(empty, name)}");
@@ -538,6 +551,92 @@ internal static class Program
         Check(Need(m, "Growing") < Crunch && Need(m, "FSFHarvesting") >= Crunch, "harvest belongs to FSFHarvesting");
         Check(Need(m, "Mining") == 0f && Need(m, "FSFDrilling") > 0f, "drills belong to FSFDrilling");
         Check(Need(m, "Hauling") < Crunch && Need(m, "FSFHauling") >= Crunch, "hauling belongs to FSFHauling");
+    }
+
+    private static WorkSplits SplitsFor(params string[] jobs) => WorkSplits.From(jobs.Select(Profile));
+
+    private static void JobSplitterTasksAreCountedOnce()
+    {
+        var m = new ColonyMapMetrics { ColonyAnimalCount = 5, TameCount = 5, PrisonerCount = 2, ChildCount = 2 };
+        float calm = Need(new ColonyMapMetrics { ColonyAnimalCount = 5 }, "Handling");
+        Check(Need(m, "Handling") > calm, "handlers must tame when nothing is split off");
+        Check(Need(m, "Childcare") >= CoverageThreshold, "childcarers must teach when nothing is split off");
+
+        // Players can switch each job off, so training must not take taming with it.
+        m.Splits = SplitsFor("Training");
+        Check(Need(m, "Handling") > calm, "nobody tames when only Training is split off");
+        Check(Need(m, "Training") == Need(new ColonyMapMetrics { ColonyAnimalCount = 5 }, "Training"), "tame orders raise Training");
+
+        m.Splits = SplitsFor("Training", "Taming", "Teaching", "Recruiting");
+        Check(Need(m, "Handling") == calm && Need(m, "Taming") > calm, "tame orders belong to Taming");
+        // The game lets only colonists with Childcare teach, even when another job gives the lessons.
+        Check(Need(m, "Childcare") >= CoverageThreshold && Need(m, "Teaching") >= CoverageThreshold, "children need a teacher who also has Childcare");
+        Check(Need(m, "Recruiting") >= CoverageThreshold && Need(m, "Warden") >= CoverageThreshold, "prisoners need a recruiter and a warden");
+    }
+
+    private static void RefuelAndRearmShareAJob()
+    {
+        var fuel = new ColonyMapMetrics { CriticalRefuelCount = 1, RefuelNeededCount = 1, Splits = SplitsFor("Rearming") };
+        var ammo = new ColonyMapMetrics { CriticalRearmCount = 1, RearmNeededCount = 1, Splits = SplitsFor("Rearming") };
+        foreach (ColonyMapMetrics m in new[] { fuel, ammo })
+        {
+            Check(Need(m, "Rearming") >= Crunch, "an empty building is ignored");
+            Check(Need(m, "Hauling") == 0f, "haulers are called as well");
+        }
+        // With Complex Jobs, refueling and rearming are two jobs.
+        Check(Need(fuel, "FSFRearming") < Crunch, "FSFRearming refuels");
+
+        var c = new Colony(12);
+        c.Metrics.CriticalRefuelCount = 1;
+        c.Metrics.CriticalRearmCount = 2;
+        c.Everyone("Rearming", 0.9f, Need(c.Metrics, "Rearming", 12));
+        c.Solve();
+        Check(c.Owners("Rearming").Count == 3, $"{c.Owners("Rearming").Count} colonists for 3 empty buildings");
+    }
+
+    private static void SwitchedOffJobsAreIgnored()
+    {
+        // Job Splitter keeps the jobs you switch off, but hides them and gives their tasks back.
+        var off = new WorkTypeDef { defName = "Harvesting", visible = false };
+        var on = new WorkTypeDef { defName = "Harvesting" };
+        var hiddenWithTasks = new WorkTypeDef { defName = "Harvesting", visible = false };
+        hiddenWithTasks.workGiversByPriority.Add(new WorkGiverDef());
+        Check(WorkSplits.IsSwitchedOff(off), "a hidden job without tasks counts as a job");
+        Check(!WorkSplits.IsSwitchedOff(on) && !WorkSplits.IsSwitchedOff(hiddenWithTasks), "a real job is ignored");
+
+        WorkSplits Splits(WorkTypeDef work) => WorkSplits.From(new Dictionary<WorkTypeDef, WorkScheduleProfileDef> { [work] = Profile("Harvesting") });
+        Check(!Splits(off).Harvesting, "nobody harvests");
+        Check(Splits(on).Harvesting && Splits(hiddenWithTasks).Harvesting, "the harvest is counted twice");
+    }
+
+    private static void ExtraTasksCount()
+    {
+        foreach (string job in new[] { "Butchering", "Hauling", "FSFHauling" })
+        {
+            var m = new ColonyMapMetrics();
+            m.AddExtraTask(Work(job));
+            m.AddExtraTask(Work(job));
+            Check(Need(m, job) >= CoverageThreshold, job + " ignores its other tasks");
+            PriorityFacts f = Chosen(1);
+            f.Need = Need(m, job);
+            Check(AboutJob(f, m, job) == "Other tasks waiting: 2.", job + ": " + AboutJob(f, m, job));
+        }
+    }
+
+    private static void GuestsNeedAHost()
+    {
+        var few = new ColonyMapMetrics { GuestsToTalkToCount = 1 };
+        var many = new ColonyMapMetrics { GuestsToTalkToCount = 12 };
+        Check(Need(new ColonyMapMetrics(), "Diplomat") == 0f, "someone waits for guests all day");
+        Check(Need(few, "Diplomat") >= CoverageThreshold && Need(many, "Diplomat") > Need(few, "Diplomat"), "guests are ignored");
+        // Like research, talking to guests must not become everyone's best job.
+        float Pull(ColonyMapMetrics m, string job) => Need(m, job) * Profile(job).baseWeight;
+        var building = new ColonyMapMetrics { ConstructionTaskCount = 6 };
+        Check(Pull(many, "Diplomat") < Pull(building, "Construction"), "guests come before building");
+
+        var c = new Colony(12, many).Everyone("Diplomat", 0.9f, Need(many, "Diplomat", 12));
+        c.Solve();
+        Check(c.Workers("Diplomat").Count == 2, $"{c.Workers("Diplomat").Count} colonists talk to guests");
     }
 
     // --- Solver ---

@@ -168,8 +168,10 @@
   <AWS_WorkPrisonersHungry>饥饿的囚犯：{0}。</AWS_WorkPrisonersHungry>
   <AWS_WorkPrisoners>囚犯：{0}。</AWS_WorkPrisoners>
   <AWS_WorkSlaves>奴隶：{0}。</AWS_WorkSlaves>
+  <AWS_WorkGuests>待接待的访客：{0}。</AWS_WorkGuests>
   <AWS_WorkLoose>走失的动物：{0}。</AWS_WorkLoose>
   <AWS_WorkAnimalOrders>待驯服或屠宰的动物：{0}。</AWS_WorkAnimalOrders>
+  <AWS_WorkTame>待驯服的动物：{0}。</AWS_WorkTame>
   <AWS_WorkAnimals>殖民地动物：{0}。</AWS_WorkAnimals>
   <AWS_WorkHunt>待狩猎的动物：{0}。</AWS_WorkHunt>
   <AWS_WorkFishing>钓鱼区：{0}。</AWS_WorkFishing>

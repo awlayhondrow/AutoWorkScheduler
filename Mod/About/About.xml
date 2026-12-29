@@ -15,7 +15,7 @@ Key Features:
 - Specialist Protection &amp; Child Profiles: Keeps high-skill specialists focused on their primary trades (Off / Balanced / Strict) while steering children toward safe chores and apprentice roles.
 - Manual Pins &amp; Pin Learning: Middle-click any cell to lock a priority; optionally learns your job weight and pawn affinity preferences over time.
 - Full Player Control: Exclude individual colonists from automation, use vanilla 1-4 or extended 1-9 priority scaling, and prevent priority flickering with built-in hysteresis.
-- Mod Support: Compatible with [FSF] Complex Jobs, Pick Up And Haul, Allow Tool, Search and Rescue, Weathering, and Snap Out!. Safe to add or remove mid-save.
+- Mod Support: Compatible with [FSF] Complex Jobs, Job Splitter, Hospitality, Pick Up And Haul, Allow Tool, Search and Rescue, Weathering, and Snap Out!. Safe to add or remove mid-save.
 
 AI Disclosure:
 AI tools were used to assist with code development, optimization, documentation, and artwork. All features, balance tuning, and in-game testing were directed and verified by the author.</description>
@@ -39,6 +39,8 @@ AI tools were used to assist with code development, optimization, documentation,
     <li>UnlimitedHugs.AllowTool</li>
     <li>ruarfff.AllowTool</li>
     <li>CH4AcKO3.SearchAndRescue</li>
+    <li>Fuglypump.JobSplitter</li>
+    <li>Orion.Hospitality</li>
   </loadAfter>
   <incompatibleWith>
     <li>FreeWill.Mod</li>

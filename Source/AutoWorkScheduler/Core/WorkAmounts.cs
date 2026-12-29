@@ -31,6 +31,11 @@ namespace AutoWorkScheduler
             bool AddRearm() => Add("AWS_WorkAmmoCritical", m.CriticalRearmCount) || Add("AWS_WorkAmmo", m.RearmNeededCount);
             bool AddRepair() => Add("AWS_WorkRepairCritical", m.CriticalRepairCount, ColonyMapMetrics.MaxCriticalRepairs) || Add("AWS_WorkRepair", m.RepairableBuildingCount);
             bool AddHarvest() => Add("AWS_WorkRipeAtRisk", m.ThreatenedRipeCropCount, ColonyMapMetrics.MaxRipeCropCap) || Add("AWS_WorkRipe", m.RipeCropCount, ColonyMapMetrics.MaxRipeCropCap);
+            void AddOther()
+            {
+                m.ExtraTasksByWork.TryGetValue(work, out int otherTasks);
+                Add("AWS_WorkOther", otherTasks);
+            }
             void AddHaul()
             {
                 Add("AWS_WorkHaul", m.HaulableCount);
@@ -80,6 +85,7 @@ namespace AutoWorkScheduler
                         Add("AWS_WorkBabies", m.BabyCount);
                         Add("AWS_WorkChildren", m.ChildCount);
                         break;
+                    case NeedSensorKind.Teaching: Add("AWS_WorkChildren", m.ChildCount); break;
                     case NeedSensorKind.UrgentHaul:
                         Add("AWS_WorkHaulUrgent", m.UrgentHaulCount);
                         break;
@@ -97,6 +103,10 @@ namespace AutoWorkScheduler
 
                     case NeedSensorKind.Refueling: AddRefuel(); break;
                     case NeedSensorKind.Rearming: AddRearm(); break;
+                    case NeedSensorKind.RefuelAndRearm:
+                        AddRefuel();
+                        AddRearm();
+                        break;
                     case NeedSensorKind.Repair: AddRepair(); break;
                     case NeedSensorKind.Maintenance:
                         AddRepair();
@@ -131,9 +141,11 @@ namespace AutoWorkScheduler
                         Add("AWS_WorkPrisoners", m.PrisonerCount);
                         Add("AWS_WorkSlaves", m.SlaveCount);
                         break;
+                    case NeedSensorKind.Recruiting: Add("AWS_WorkPrisoners", m.PrisonerCount); break;
+                    case NeedSensorKind.Guests: Add("AWS_WorkGuests", m.GuestsToTalkToCount); break;
                     case NeedSensorKind.Handling:
                         Add("AWS_WorkLoose", m.RoamingAnimalCount);
-                        Add("AWS_WorkAnimalOrders", m.SlaughterCount + (m.Splits.Training ? 0 : m.TameCount));
+                        Add("AWS_WorkAnimalOrders", m.SlaughterCount + m.TameOrdersForHandlers);
                         Add("AWS_WorkAnimals", m.ColonyAnimalCount);
                         break;
                     case NeedSensorKind.AnimalTraining:
@@ -141,12 +153,14 @@ namespace AutoWorkScheduler
                         Add("AWS_WorkAnimals", m.ColonyAnimalCount);
                         break;
 
+                    case NeedSensorKind.TrainingOnly: Add("AWS_WorkAnimals", m.ColonyAnimalCount); break;
+                    case NeedSensorKind.Taming: Add("AWS_WorkTame", m.TameCount); break;
+
                     case NeedSensorKind.WorkTableBills:
                         m.ActiveBenchesByWork.TryGetValue(work, out int benches);
-                        m.ExtraTasksByWork.TryGetValue(work, out int otherTasks);
                         Add("AWS_WorkBenches", benches, ColonyMapMetrics.MaxBenchesPerWork);
                         Add("AWS_WorkBenchesShared", m.UnspecifiedWorkBills, ColonyMapMetrics.MaxSharedBenches);
-                        Add("AWS_WorkOther", otherTasks);
+                        AddOther();
                         break;
                     case NeedSensorKind.Mortuary:
                         Add("AWS_WorkBodies", m.CorpseCount);
@@ -154,9 +168,13 @@ namespace AutoWorkScheduler
                         Add("AWS_WorkBenches", crematoriums, ColonyMapMetrics.MaxBenchesPerWork);
                         break;
 
-                    case NeedSensorKind.GeneralHauling: AddHaul(); break;
+                    case NeedSensorKind.GeneralHauling:
+                        AddHaul();
+                        AddOther();
+                        break;
                     case NeedSensorKind.Hauling:
                         if (!m.Splits.GeneralHauling) AddHaul();
+                        AddOther();
                         if (!m.Splits.Refueling) AddRefuel();
                         if (!m.Splits.Rearming) AddRearm();
                         break;

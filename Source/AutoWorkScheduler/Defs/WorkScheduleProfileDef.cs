@@ -38,7 +38,15 @@ namespace AutoWorkScheduler
         Mortuary,
         DarkStudy,
         Fishing,
-        Scanning
+        Scanning,
+        /// <summary>One job for both, as in Job Splitter.</summary>
+        RefuelAndRearm,
+        /// <summary>Training without taming. AnimalTraining covers both.</summary>
+        TrainingOnly,
+        Taming,
+        Recruiting,
+        Teaching,
+        Guests
     }
 
     public class WorkScheduleProfileDef : Def

@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
+using HarmonyLib;
 using RimWorld;
 using Verse;
+using Verse.AI.Group;
 
 namespace AutoWorkScheduler
 {
@@ -11,11 +13,18 @@ namespace AutoWorkScheduler
         private const string SearchAndRescuePackageId = "ch4acko3.searchandrescue";
         private const string WeatheringPackageId = "jongsh.weathering";
         private const string SnapOutWorkGiverDefName = "SnapOut_CalmPawnDownWorkgiver";
+        /// <summary>Lets butchers slaughter animals. Players can switch it off.</summary>
+        internal const string JobSplitterSlaughterGiver = "JS_ButcherSlaughter";
         private static bool _resolvedSnapOut;
         private static bool _snapOutActive;
         private static JobDef _snapGoToSafetyJob;
         private static JobDef _snapSnappingOutJob;
         private static JobDef _snapActuallyRecoverJob;
+        private static Type _guestGroupType;
+        private static Type _guestCompType;
+        private static AccessTools.FieldRef<object, bool> _entertainGuest;
+        private static AccessTools.FieldRef<object, bool> _befriendGuest;
+        private static AccessTools.FieldRef<object, bool> _guestArrived;
 
         public static DesignationDef HaulUrgently { get; private set; }
         public static readonly HashSet<DesignationDef> SearchAndRescueOrders = new HashSet<DesignationDef>();
@@ -39,6 +48,57 @@ namespace AutoWorkScheduler
                 else if (string.Equals(pkg, WeatheringPackageId, StringComparison.OrdinalIgnoreCase))
                     WeatheringOrders.Add(dd);
             }
+        }
+
+        public static void ResolveHospitality()
+        {
+            // The full name matters: the game has its own LordJob_VisitColony.
+            Type group = AccessTools.TypeByName("Hospitality.LordJob_VisitColony");
+            if (group == null) return;
+
+            Type comp = AccessTools.TypeByName("Hospitality.CompGuest");
+            if (comp == null || AccessTools.Field(comp, "entertain")?.FieldType != typeof(bool)
+                || AccessTools.Field(comp, "makeFriends")?.FieldType != typeof(bool)
+                || AccessTools.Field(comp, "arrived")?.FieldType != typeof(bool))
+            {
+                Log.Warning("[AutoWorkScheduler] Hospitality has changed, so guests are not counted.");
+                return;
+            }
+            _entertainGuest = AccessTools.FieldRefAccess<bool>(comp, "entertain");
+            _befriendGuest = AccessTools.FieldRefAccess<bool>(comp, "makeFriends");
+            _guestArrived = AccessTools.FieldRefAccess<bool>(comp, "arrived");
+            _guestCompType = comp;
+            _guestGroupType = group;
+        }
+
+        /// <summary>Guests the player chose to entertain or make friends with. Colonists leave the others alone.</summary>
+        public static int CountGuestsToTalkTo(Map map)
+        {
+            if (_guestGroupType == null) return 0;
+
+            int count = 0;
+            List<Lord> groups = map.lordManager.lords;
+            for (int i = 0; i < groups.Count; i++)
+            {
+                if (groups[i].LordJob?.GetType() != _guestGroupType) continue;
+                List<Pawn> guests = groups[i].ownedPawns;
+                for (int j = 0; j < guests.Count; j++)
+                    if (WantsCompany(guests[j])) count++;
+            }
+            return count;
+        }
+
+        private static bool WantsCompany(Pawn guest)
+        {
+            if (!guest.Spawned || guest.Downed || guest.InMentalState) return false;
+            List<ThingComp> comps = guest.AllComps;
+            for (int i = 0; i < comps.Count; i++)
+            {
+                ThingComp comp = comps[i];
+                if (comp.GetType() == _guestCompType)
+                    return _guestArrived(comp) && (_entertainGuest(comp) || _befriendGuest(comp));
+            }
+            return false;
         }
 
         public static void EnsureSnapOut()

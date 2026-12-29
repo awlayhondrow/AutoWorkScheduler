@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Verse;
 
 namespace AutoWorkScheduler
@@ -23,6 +24,9 @@ namespace AutoWorkScheduler
 
         /// <summary>Deep drills that miners must run: none when a mod gives drilling its own job.</summary>
         public int DrillsForMiners => Splits.Drilling ? 0 : ActiveDeepDrillCount;
+
+        /// <summary>Animals that handlers must tame: none when a mod gives taming to another job.</summary>
+        public int TameOrdersForHandlers => Splits.Training || Splits.Taming ? 0 : TameCount;
 
         /// <summary>Everything the Construction job must do, including demolition unless a mod split it off.</summary>
         public int BuilderTaskCount => ConstructionTaskCount + (Splits.Deconstruct ? 0 : DeconstructCount);
@@ -76,6 +80,8 @@ namespace AutoWorkScheduler
         public int DarkStudiableCount;
         public int ActiveFishingZoneCount;
         public int CorpseCount;
+        /// <summary>Hospitality guests you chose to entertain or make friends with.</summary>
+        public int GuestsToTalkToCount;
         public float EdibleNutrition;
         /// <summary>Meals that spoil. Survival packs and the like are in PackedMealNutrition.</summary>
         public float FreshMealNutrition;
@@ -151,6 +157,7 @@ namespace AutoWorkScheduler
             DarkStudiableCount = 0;
             ActiveFishingZoneCount = 0;
             CorpseCount = 0;
+            GuestsToTalkToCount = 0;
             EdibleNutrition = 0f;
             FreshMealNutrition = 0f;
             FreshMealCount = 0;
@@ -179,11 +186,22 @@ namespace AutoWorkScheduler
         public bool Rearming;
         public bool Deconstruct;
         public bool Nursing;
+        /// <summary>Both training and taming.</summary>
         public bool Training;
+        public bool Taming;
         public bool Harvesting;
         public bool Drilling;
         public bool GeneralHauling;
         public bool Scanning;
+
+        /// <summary>
+        /// Job Splitter keeps the jobs a player switches off, but hides them and gives their tasks back to the
+        /// normal job. Hidden jobs that still have tasks are left alone: some mods use them.
+        /// </summary>
+        public static bool IsSwitchedOff(WorkTypeDef work) => !work.visible && work.workGiversByPriority.Count == 0;
+
+        public static WorkSplits From(Dictionary<WorkTypeDef, WorkScheduleProfileDef> profiles) =>
+            From(profiles.Where(p => !IsSwitchedOff(p.Key)).Select(p => p.Value));
 
         public static WorkSplits From(IEnumerable<WorkScheduleProfileDef> profiles)
         {
@@ -196,11 +214,13 @@ namespace AutoWorkScheduler
                         splits.Repair = splits.Refueling = splits.Rearming = true;
                         break;
                     case NeedSensorKind.Repair: splits.Repair = true; break;
+                    case NeedSensorKind.RefuelAndRearm: splits.Refueling = splits.Rearming = true; break;
                     case NeedSensorKind.Refueling: splits.Refueling = true; break;
                     case NeedSensorKind.Rearming: splits.Rearming = true; break;
                     case NeedSensorKind.Deconstruct: splits.Deconstruct = true; break;
                     case NeedSensorKind.MedicalNursing: splits.Nursing = true; break;
                     case NeedSensorKind.AnimalTraining: splits.Training = true; break;
+                    case NeedSensorKind.Taming: splits.Taming = true; break;
                     case NeedSensorKind.Harvesting: splits.Harvesting = true; break;
                     case NeedSensorKind.Drilling: splits.Drilling = true; break;
                     case NeedSensorKind.GeneralHauling: splits.GeneralHauling = true; break;

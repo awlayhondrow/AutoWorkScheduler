@@ -168,8 +168,10 @@
   <AWS_WorkPrisonersHungry>Голодные пленники: {0}.</AWS_WorkPrisonersHungry>
   <AWS_WorkPrisoners>Пленники: {0}.</AWS_WorkPrisoners>
   <AWS_WorkSlaves>Рабы: {0}.</AWS_WorkSlaves>
+  <AWS_WorkGuests>Гости, с которыми нужно пообщаться: {0}.</AWS_WorkGuests>
   <AWS_WorkLoose>Разбежавшиеся животные: {0}.</AWS_WorkLoose>
   <AWS_WorkAnimalOrders>Приручить или забить: {0}.</AWS_WorkAnimalOrders>
+  <AWS_WorkTame>Приручить животных: {0}.</AWS_WorkTame>
   <AWS_WorkAnimals>Животные поселения: {0}.</AWS_WorkAnimals>
   <AWS_WorkHunt>Животные для охоты: {0}.</AWS_WorkHunt>
   <AWS_WorkFishing>Зоны рыбалки: {0}.</AWS_WorkFishing>

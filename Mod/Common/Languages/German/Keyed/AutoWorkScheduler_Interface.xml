@@ -168,8 +168,10 @@
   <AWS_WorkPrisonersHungry>Hungrige Gefangene: {0}.</AWS_WorkPrisonersHungry>
   <AWS_WorkPrisoners>Gefangene: {0}.</AWS_WorkPrisoners>
   <AWS_WorkSlaves>Sklaven: {0}.</AWS_WorkSlaves>
+  <AWS_WorkGuests>Gäste, mit denen gesprochen werden soll: {0}.</AWS_WorkGuests>
   <AWS_WorkLoose>Entlaufene Tiere: {0}.</AWS_WorkLoose>
   <AWS_WorkAnimalOrders>Zu zähmende oder zu schlachtende Tiere: {0}.</AWS_WorkAnimalOrders>
+  <AWS_WorkTame>Zu zähmende Tiere: {0}.</AWS_WorkTame>
   <AWS_WorkAnimals>Tiere der Kolonie: {0}.</AWS_WorkAnimals>
   <AWS_WorkHunt>Zu jagende Tiere: {0}.</AWS_WorkHunt>
   <AWS_WorkFishing>Angelzonen: {0}.</AWS_WorkFishing>

@@ -22,6 +22,7 @@ namespace AutoWorkScheduler
         private static WorkTypeDef _mechRepairWork;
         private static WorkTypeDef _paintWork;
         private static WorkTypeDef _fermentWork;
+        private static WorkTypeDef _butcherSlaughterWork;
 
         private static readonly Dictionary<ThingDef, List<WorkTypeDef>> _billGiverWorkTypes = new Dictionary<ThingDef, List<WorkTypeDef>>(64);
         private static readonly HashSet<WorkTypeDef> _benchSeenWorks = new HashSet<WorkTypeDef>();
@@ -61,8 +62,10 @@ namespace AutoWorkScheduler
             _mechRepairWork = WorkOfGiver("RepairMech");
             _paintWork = WorkOfGiver("PaintBuilding");
             _fermentWork = WorkOfGiver("TakeBeerOutOfFermentingBarrel");
+            _butcherSlaughterWork = WorkOfGiver(ModBridges.JobSplitterSlaughterGiver);
 
             ModBridges.ResolveOrders();
+            ModBridges.ResolveHospitality();
 
             _billGiverWorkTypes.Clear();
             List<WorkGiverDef> allGivers = DefDatabase<WorkGiverDef>.AllDefsListForReading;
@@ -233,7 +236,7 @@ namespace AutoWorkScheduler
         {
             EnsureExternalDefs();
             m.Reset();
-            m.Splits = _splits ?? (_splits = WorkSplits.From(WorkProfileRegistry.GetAll().Values));
+            m.Splits = _splits ?? (_splits = WorkSplits.From(WorkProfileRegistry.GetAll()));
 
             m.FireCount = map.listerThings.ThingsOfDef(ThingDefOf.Fire).Count;
             m.BlightCount = _blightDef != null ? map.listerThings.ThingsOfDef(_blightDef).Count : 0;
@@ -254,6 +257,7 @@ namespace AutoWorkScheduler
                                     + m.SmoothAndRemoveFloorCount;
             m.FilthCount = map.listerFilthInHomeArea.FilthInHomeArea.Count;
             m.PrisonerCount = map.mapPawns.PrisonersOfColonySpawnedCount;
+            m.GuestsToTalkToCount = ModBridges.CountGuestsToTalkTo(map);
             m.EdibleNutrition = map.resourceCounter.TotalHumanEdibleNutrition;
             m.HasResearchProject = Find.ResearchManager.GetProject() != null;
         }
@@ -273,7 +277,11 @@ namespace AutoWorkScheduler
                 else if (def == DesignationDefOf.Flick) m.FlickCount++;
                 else if (def == DesignationDefOf.Hunt) m.HuntCount++;
                 else if (def == DesignationDefOf.Tame) m.TameCount++;
-                else if (def == DesignationDefOf.Slaughter) m.SlaughterCount++;
+                else if (def == DesignationDefOf.Slaughter)
+                {
+                    if (_butcherSlaughterWork != null) m.AddExtraTask(_butcherSlaughterWork);
+                    else m.SlaughterCount++;
+                }
                 else if (def == DesignationDefOf.Strip) m.CorpseCount++;
                 else if (def == DesignationDefOf.PaintBuilding || def == DesignationDefOf.PaintFloor
                     || def == DesignationDefOf.RemovePaintBuilding || def == DesignationDefOf.RemovePaintFloor) m.AddExtraTask(_paintWork);

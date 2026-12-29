@@ -278,7 +278,7 @@ namespace AutoWorkScheduler
             var jobs = new List<WorkTypeDef>();
             foreach (WorkTypeDef work in DefDatabase<WorkTypeDef>.AllDefsListForReading)
             {
-                if (work.defName == "Patient" || work.defName == "PatientBedRest") continue;
+                if (work.defName == "Patient" || work.defName == "PatientBedRest" || WorkSplits.IsSwitchedOff(work)) continue;
                 if (needle.Length == 0
                     || (work.labelShort != null && work.labelShort.IndexOf(needle, StringComparison.OrdinalIgnoreCase) >= 0)
                     || work.defName.IndexOf(needle, StringComparison.OrdinalIgnoreCase) >= 0)

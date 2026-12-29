@@ -406,4 +406,159 @@
     <sensor>Scanning</sensor>
     <baseWeight>1.0</baseWeight>
   </AutoWorkScheduler.WorkScheduleProfileDef>
+  <!-- Job Splitter, with the same values as the matching Complex Jobs work. Refining, Smelting and Stonecutting
+       are matched by name above. -->
+  <AutoWorkScheduler.WorkScheduleProfileDef>
+    <defName>AWS_JS_Surgeon</defName>
+    <workTypeDefName>Surgeon</workTypeDefName>
+    <sensor>MedicalSurgery</sensor>
+    <baseWeight>2.4</baseWeight>
+    <minCoverage>1</minCoverage>
+    <preferMedicalSkill>true</preferMedicalSkill>
+  </AutoWorkScheduler.WorkScheduleProfileDef>
+
+  <AutoWorkScheduler.WorkScheduleProfileDef>
+    <defName>AWS_JS_Nursing</defName>
+    <workTypeDefName>Nursing</workTypeDefName>
+    <sensor>MedicalNursing</sensor>
+    <baseWeight>2.1</baseWeight>
+    <minCoverage>1</minCoverage>
+  </AutoWorkScheduler.WorkScheduleProfileDef>
+
+  <AutoWorkScheduler.WorkScheduleProfileDef>
+    <defName>AWS_JS_Teaching</defName>
+    <workTypeDefName>Teaching</workTypeDefName>
+    <sensor>Teaching</sensor>
+    <baseWeight>1.5</baseWeight>
+  </AutoWorkScheduler.WorkScheduleProfileDef>
+
+  <AutoWorkScheduler.WorkScheduleProfileDef>
+    <defName>AWS_JS_Rearming</defName>
+    <workTypeDefName>Rearming</workTypeDefName>
+    <sensor>RefuelAndRearm</sensor>
+    <baseWeight>2.2</baseWeight>
+    <minCoverage>1</minCoverage>
+    <isUnskilledCarrierRole>true</isUnskilledCarrierRole>
+    <isMenialChildWork>true</isMenialChildWork>
+  </AutoWorkScheduler.WorkScheduleProfileDef>
+
+  <AutoWorkScheduler.WorkScheduleProfileDef>
+    <defName>AWS_JS_Recruiting</defName>
+    <workTypeDefName>Recruiting</workTypeDefName>
+    <sensor>Recruiting</sensor>
+    <baseWeight>1.6</baseWeight>
+  </AutoWorkScheduler.WorkScheduleProfileDef>
+
+  <AutoWorkScheduler.WorkScheduleProfileDef>
+    <defName>AWS_JS_Training</defName>
+    <workTypeDefName>Training</workTypeDefName>
+    <sensor>TrainingOnly</sensor>
+    <baseWeight>1.2</baseWeight>
+  </AutoWorkScheduler.WorkScheduleProfileDef>
+
+  <AutoWorkScheduler.WorkScheduleProfileDef>
+    <defName>AWS_JS_Taming</defName>
+    <workTypeDefName>Taming</workTypeDefName>
+    <sensor>Taming</sensor>
+    <baseWeight>1.2</baseWeight>
+  </AutoWorkScheduler.WorkScheduleProfileDef>
+
+  <AutoWorkScheduler.WorkScheduleProfileDef>
+    <defName>AWS_JS_Butchering</defName>
+    <workTypeDefName>Butchering</workTypeDefName>
+    <sensor>WorkTableBills</sensor>
+    <baseWeight>1.5</baseWeight>
+    <isChildApprenticeWork>true</isChildApprenticeWork>
+  </AutoWorkScheduler.WorkScheduleProfileDef>
+
+  <AutoWorkScheduler.WorkScheduleProfileDef>
+    <defName>AWS_JS_Brewing</defName>
+    <workTypeDefName>Brewing</workTypeDefName>
+    <sensor>WorkTableBills</sensor>
+    <baseWeight>1.1</baseWeight>
+  </AutoWorkScheduler.WorkScheduleProfileDef>
+
+  <AutoWorkScheduler.WorkScheduleProfileDef>
+    <defName>AWS_JS_Repairing</defName>
+    <workTypeDefName>Repairing</workTypeDefName>
+    <sensor>Repair</sensor>
+    <baseWeight>1.8</baseWeight>
+    <minCoverage>1</minCoverage>
+  </AutoWorkScheduler.WorkScheduleProfileDef>
+
+  <AutoWorkScheduler.WorkScheduleProfileDef>
+    <defName>AWS_JS_Demolishing</defName>
+    <workTypeDefName>Demolishing</workTypeDefName>
+    <sensor>Deconstruct</sensor>
+    <baseWeight>1.3</baseWeight>
+  </AutoWorkScheduler.WorkScheduleProfileDef>
+
+  <AutoWorkScheduler.WorkScheduleProfileDef>
+    <defName>AWS_JS_Harvesting</defName>
+    <workTypeDefName>Harvesting</workTypeDefName>
+    <sensor>Harvesting</sensor>
+    <baseWeight>1.7</baseWeight>
+    <isChildApprenticeWork>true</isChildApprenticeWork>
+  </AutoWorkScheduler.WorkScheduleProfileDef>
+
+  <AutoWorkScheduler.WorkScheduleProfileDef>
+    <defName>AWS_JS_Drilling</defName>
+    <workTypeDefName>Drilling</workTypeDefName>
+    <sensor>Drilling</sensor>
+    <baseWeight>1.2</baseWeight>
+  </AutoWorkScheduler.WorkScheduleProfileDef>
+
+  <AutoWorkScheduler.WorkScheduleProfileDef>
+    <defName>AWS_JS_Fabricating</defName>
+    <workTypeDefName>Fabricating</workTypeDefName>
+    <sensor>WorkTableBills</sensor>
+    <baseWeight>1.3</baseWeight>
+  </AutoWorkScheduler.WorkScheduleProfileDef>
+
+  <AutoWorkScheduler.WorkScheduleProfileDef>
+    <defName>AWS_JS_Drugs</defName>
+    <workTypeDefName>Drugs</workTypeDefName>
+    <sensor>WorkTableBills</sensor>
+    <baseWeight>1.2</baseWeight>
+  </AutoWorkScheduler.WorkScheduleProfileDef>
+
+  <AutoWorkScheduler.WorkScheduleProfileDef>
+    <defName>AWS_JS_Loading</defName>
+    <workTypeDefName>Loading</workTypeDefName>
+    <sensor>Generic</sensor>
+    <baseWeight>1.2</baseWeight>
+    <minCoverage>1</minCoverage>
+    <isUnskilledCarrierRole>true</isUnskilledCarrierRole>
+    <isReactiveJob>true</isReactiveJob>
+  </AutoWorkScheduler.WorkScheduleProfileDef>
+
+  <AutoWorkScheduler.WorkScheduleProfileDef>
+    <defName>AWS_JS_Mortifying</defName>
+    <workTypeDefName>Mortifying</workTypeDefName>
+    <sensor>Mortuary</sensor>
+    <baseWeight>1.0</baseWeight>
+  </AutoWorkScheduler.WorkScheduleProfileDef>
+
+  <AutoWorkScheduler.WorkScheduleProfileDef>
+    <defName>AWS_JS_Delivering</defName>
+    <workTypeDefName>Delivering</workTypeDefName>
+    <sensor>ConstructionDelivery</sensor>
+    <baseWeight>1.4</baseWeight>
+    <isUnskilledCarrierRole>true</isUnskilledCarrierRole>
+  </AutoWorkScheduler.WorkScheduleProfileDef>
+
+  <AutoWorkScheduler.WorkScheduleProfileDef>
+    <defName>AWS_JS_Scanning</defName>
+    <workTypeDefName>Scanning</workTypeDefName>
+    <sensor>Scanning</sensor>
+    <baseWeight>1.0</baseWeight>
+  </AutoWorkScheduler.WorkScheduleProfileDef>
+
+  <!-- Hospitality -->
+  <AutoWorkScheduler.WorkScheduleProfileDef>
+    <defName>AWS_Diplomat</defName>
+    <workTypeDefName>Diplomat</workTypeDefName>
+    <sensor>Guests</sensor>
+    <baseWeight>1.0</baseWeight>
+  </AutoWorkScheduler.WorkScheduleProfileDef>
 </Defs>

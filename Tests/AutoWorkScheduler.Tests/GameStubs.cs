@@ -19,5 +19,10 @@ namespace Verse
         public string gerundLabel;
         public int naturalPriority;
         public bool visible = true;
+        public System.Collections.Generic.List<WorkGiverDef> workGiversByPriority = new System.Collections.Generic.List<WorkGiverDef>();
+    }
+
+    public class WorkGiverDef : Def
+    {
     }
 }

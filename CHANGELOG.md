@@ -1,5 +1,13 @@
 # Changelog
 
+## Not released yet
+
+- Now supports Job Splitter. Each of its jobs follows its own work: tamers follow tame orders, butchers also slaughter,
+  one colonist can both refuel and rearm, and jobs you switched off in its settings are left out.
+- Now supports Hospitality. Someone entertains guests when you chose to entertain or make friends with at least one of them,
+  and nobody is kept waiting for guests who are not there.
+- Haulers now also go to fermenting barrels when there is nothing else to haul.
+
 ## 1.7.0
 
 - New What changed list: see who got or lost a job, when, and how much work was waiting at that moment.

@@ -658,7 +658,8 @@ namespace AutoWorkScheduler
 
         private static bool IsAvailable(Pawn pawn) => pawn.Awake() && !pawn.Drafted && !pawn.Downed && !pawn.InMentalState;
 
-        private static bool IsManaged(WorkTypeDef work) => work.defName != "Patient" && work.defName != "PatientBedRest";
+        private static bool IsManaged(WorkTypeDef work) =>
+            work.defName != "Patient" && work.defName != "PatientBedRest" && !WorkSplits.IsSwitchedOff(work);
 
         /// <summary>Such as "cooking".</summary>
         internal static string JobName(WorkTypeDef work) => FirstText(work.gerundLabel, work.labelShort, work.defName);
@@ -684,7 +685,7 @@ namespace AutoWorkScheduler
             for (int i = 0; i < workTypes.Count; i++)
             {
                 WorkTypeDef w = workTypes[i];
-                if (w.defName == "Patient" || w.defName == "PatientBedRest") continue;
+                if (!IsManaged(w)) continue;
 
                 profileCache.TryGetValue(w, out WorkScheduleProfileDef profile);
                 NeedSensorKind sensor = profile?.sensor ?? NeedSensorKind.Generic;

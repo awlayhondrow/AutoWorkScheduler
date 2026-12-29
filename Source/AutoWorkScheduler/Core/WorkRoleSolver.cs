@@ -499,6 +499,11 @@ namespace AutoWorkScheduler
                     case NeedSensorKind.Research:
                     case NeedSensorKind.MedicalSurgery:
                     case NeedSensorKind.AnimalTraining:
+                    case NeedSensorKind.TrainingOnly:
+                    case NeedSensorKind.Taming:
+                    case NeedSensorKind.Recruiting:
+                    case NeedSensorKind.Teaching:
+                    case NeedSensorKind.Guests:
                     case NeedSensorKind.DarkStudy:
                     case NeedSensorKind.Fishing:
                     case NeedSensorKind.Scanning:
@@ -613,6 +618,9 @@ namespace AutoWorkScheduler
 
                 case NeedSensorKind.Rearming:
                     return metrics.CriticalRearmCount > 0 ? Math.Max(1, metrics.CriticalRearmCount) : 0;
+
+                case NeedSensorKind.RefuelAndRearm:
+                    return metrics.CriticalRefuelCount + metrics.CriticalRearmCount;
 
                 case NeedSensorKind.Repair:
                     return metrics.CriticalRepairCount > 0 ? Math.Max(1, metrics.CriticalRepairCount) : 0;

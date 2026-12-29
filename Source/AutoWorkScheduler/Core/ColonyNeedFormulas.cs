@@ -58,6 +58,10 @@ namespace AutoWorkScheduler
                     if (m.HungryBabyCount > 0)
                         return Math.Min(1.35f, 1.15f + (m.HungryBabyCount * 0.08f));
                     if (m.BabyCount > 0) return 0.90f;
+                    // Also with a separate teaching job: the game lets only colonists with Childcare teach.
+                    return m.ChildCount > 0 ? 0.85f : 0.0f;
+
+                case NeedSensorKind.Teaching:
                     return m.ChildCount > 0 ? 0.85f : 0.0f;
 
                 case NeedSensorKind.MedicalSurgery:
@@ -104,6 +108,15 @@ namespace AutoWorkScheduler
                     if (m.RearmNeededCount > 0)
                         return Math.Min(1.30f, 0.80f + Clamp01(m.RearmNeededCount / 3f) * 0.50f);
                     return m.TotalTurretRefuelableCount > 0 ? 0.32f : 0.0f;
+
+                case NeedSensorKind.RefuelAndRearm:
+                    int emptyCount = m.CriticalRefuelCount + m.CriticalRearmCount;
+                    if (emptyCount > 0)
+                        return Math.Min(1.35f, 1.10f + (emptyCount * 0.08f));
+                    int lowCount = m.RefuelNeededCount + m.RearmNeededCount;
+                    if (lowCount > 0)
+                        return Math.Min(1.30f, 0.75f + Clamp01(lowCount / 4f) * 0.55f);
+                    return m.TotalRefuelableCount + m.TotalTurretRefuelableCount > 0 ? 0.32f : 0.0f;
 
                 case NeedSensorKind.Repair:
                     if (m.CriticalRepairCount > 0)
@@ -185,11 +198,17 @@ namespace AutoWorkScheduler
                     if (m.SlaveCount > 0) return 0.75f;
                     return 0.0f;
 
+                case NeedSensorKind.Recruiting:
+                    return m.PrisonerCount > 0 ? 0.85f : 0.0f;
+
+                case NeedSensorKind.Guests:
+                    return m.GuestsToTalkToCount > 0 ? 0.50f + Clamp01(m.GuestsToTalkToCount / 6f) * 0.15f : 0.0f;
+
                 case NeedSensorKind.Handling:
                     // Hunger does not count: handlers do not feed healthy animals.
                     if (m.RoamingAnimalCount > 0)
                         return Math.Min(1.30f, 1.05f + Clamp01(m.RoamingAnimalCount / 4f) * 0.25f);
-                    int handleOrders = m.SlaughterCount + (splits.Training ? 0 : m.TameCount);
+                    int handleOrders = m.SlaughterCount + m.TameOrdersForHandlers;
                     if (handleOrders > 0)
                         return Math.Min(0.95f, 0.60f + Clamp01(handleOrders / 5f) * 0.35f);
                     return m.ColonyAnimalCount > 0 ? 0.55f : 0.0f;
@@ -202,11 +221,11 @@ namespace AutoWorkScheduler
                     return Math.Min(1.00f, 0.45f + Clamp01(billTotal / 4f) * 0.55f);
 
                 case NeedSensorKind.GeneralHauling:
-                    return GeneralHaulNeed(m, safePop);
+                    return Math.Max(GeneralHaulNeed(m, safePop), ExtraTaskNeed(m, workType));
 
                 case NeedSensorKind.Hauling:
                     // With general hauling split off, this job keeps refueling, rearming and filling hoppers.
-                    float baseHaul = splits.GeneralHauling ? 0.30f : GeneralHaulNeed(m, safePop);
+                    float baseHaul = Math.Max(splits.GeneralHauling ? 0.30f : GeneralHaulNeed(m, safePop), ExtraTaskNeed(m, workType));
                     if (!splits.Refueling)
                     {
                         if (m.CriticalRefuelCount > 0)
@@ -258,8 +277,14 @@ namespace AutoWorkScheduler
                     return m.EdibleNutrition <= safePop * 1.5f ? 1.0f : 0.50f;
 
                 case NeedSensorKind.AnimalTraining:
-                    if (m.TameCount > 0) return Math.Min(0.95f, 0.60f + Clamp01(m.TameCount / 5f) * 0.35f);
+                    if (m.TameCount > 0) return TameNeed(m);
                     return m.ColonyAnimalCount > 0 ? 0.55f : 0.0f;
+
+                case NeedSensorKind.TrainingOnly:
+                    return m.ColonyAnimalCount > 0 ? 0.55f : 0.0f;
+
+                case NeedSensorKind.Taming:
+                    return m.TameCount > 0 ? TameNeed(m) : 0.0f;
 
                 case NeedSensorKind.Harvesting:
                     return m.RipeCropCount > 0 ? HarvestNeed(m, safePop) : 0.0f;
@@ -280,6 +305,12 @@ namespace AutoWorkScheduler
                     return workType.naturalPriority >= 1000 ? 0.65f : 0.4f;
             }
         }
+
+        private static float TameNeed(ColonyMapMetrics m) => Math.Min(0.95f, 0.60f + Clamp01(m.TameCount / 5f) * 0.35f);
+
+        // Fermenting barrels, for example. They can wait a little, but not until there is something else to haul.
+        private static float ExtraTaskNeed(ColonyMapMetrics m, WorkTypeDef workType) =>
+            m.ExtraTasksByWork.TryGetValue(workType, out int tasks) ? 0.45f + Clamp01(tasks / 4f) * 0.40f : 0.0f;
 
         private static float HarvestNeed(ColonyMapMetrics m, int safePop)
         {
