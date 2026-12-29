@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.9.1
+
+- Hauling and cleaning keep their main worker until nothing is waiting. Before, a colony could lose and regain
+  its main hauler many times a day.
+- Hauling and cleaning no longer pass to someone else who is only slightly better at them.
+- A rebelling slave no longer counts as available, so someone else becomes the main worker for their jobs.
+- Babies no longer get jobs that other mods add.
+- Children no longer get animal training from Complex Jobs as if it were a simple chore.
+- Now also in Japanese. This is a first draft, so corrections are welcome.
+
 ## 1.9.0
 
 - Your working mechs now count. When they keep up with hauling or cleaning, one colonist stays ready as a backup

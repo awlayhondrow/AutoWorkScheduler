@@ -67,7 +67,8 @@ namespace AutoWorkScheduler
                     || n.IndexOf("Haul", StringComparison.OrdinalIgnoreCase) >= 0
                     || n.IndexOf("Clean", StringComparison.OrdinalIgnoreCase) >= 0
                     || n.IndexOf("Assist", StringComparison.OrdinalIgnoreCase) >= 0
-                    || n.IndexOf("Training", StringComparison.OrdinalIgnoreCase) >= 0
+                    // Combat training of other mods. Animal training has a profile and needs a skill.
+                    || (matched == null && n.IndexOf("Training", StringComparison.OrdinalIgnoreCase) >= 0)
                     || string.Equals(n, "BasicWorker", StringComparison.OrdinalIgnoreCase))
                 {
                     _menialChildWork.Add(wt);

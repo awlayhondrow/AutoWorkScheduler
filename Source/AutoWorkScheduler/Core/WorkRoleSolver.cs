@@ -10,6 +10,8 @@ namespace AutoWorkScheduler
         private const float CoverageNeedThreshold = 0.15f;
         private const float CoverageLoadPenalty = 0.35f;
         private const float CoverageIncumbencyBonus = 1.08f;
+        // For jobs without a skill, where a swap gains next to nothing. Outweighs having one more job than someone else.
+        private const float SimpleIncumbencyBonus = 1.5f;
         private const float DemandFillNeedThreshold = 0.65f;
         private const float DemandFillMinFitness = 0.35f;
         private const float DemandFillMinScore = 0.25f;
@@ -36,6 +38,7 @@ namespace AutoWorkScheduler
         private readonly Dictionary<WorkCellKey, RoleAssignmentTag> _roleAssignments = new Dictionary<WorkCellKey, RoleAssignmentTag>(128);
         private readonly HashSet<WorkCellKey> _prevCoverageOwners = new HashSet<WorkCellKey>();
         private readonly HashSet<WorkCellKey> _nextCoverageOwners = new HashSet<WorkCellKey>();
+        private readonly HashSet<WorkTypeDef> _prevCoveredWork = new HashSet<WorkTypeDef>();
         private readonly Dictionary<WorkTypeDef, int> _assignedCountByWork = new Dictionary<WorkTypeDef, int>(64);
         private readonly Dictionary<int, int> _primaryLoadByPawn = new Dictionary<int, int>(32);
         private readonly List<WorkTypeDef> _coverageWorkOrder = new List<WorkTypeDef>(64);
@@ -298,7 +301,9 @@ namespace AutoWorkScheduler
                 profileCache.TryGetValue(work, out WorkScheduleProfileDef profile);
                 int minCov = profile?.minCoverage ?? 0;
 
-                if (need >= CoverageNeedThreshold || (minCov > 0 && need > 0.05f))
+                // A job keeps its main worker until nothing is waiting. Otherwise hauling loses and regains one with every harvest.
+                if (need >= CoverageNeedThreshold || (minCov > 0 && need > 0.05f)
+                    || (need > 0f && _prevCoveredWork.Contains(work)))
                 {
                     _coverageWorkOrder.Add(work);
                 }
@@ -314,6 +319,7 @@ namespace AutoWorkScheduler
                 WorkTypeDef work = _coverageWorkOrder[i];
                 profileCache.TryGetValue(work, out WorkScheduleProfileDef profile);
                 bool isReactive = profile != null && profile.isReactiveJob;
+                bool isSimple = profile != null && profile.isUnskilledCarrierRole && !isReactive;
                 int targetCoverage = Math.Max(1, profile?.minCoverage ?? 1);
                 _workCrunchTier.TryGetValue(work, out int workTier);
                 bool mechsKeepUp = metrics != null && MechCoverage.Covers(metrics, work, profile?.sensor ?? NeedSensorKind.Generic);
@@ -334,7 +340,8 @@ namespace AutoWorkScheduler
 
                         _primaryLoadByPawn.TryGetValue(cand.PawnId, out int load);
                         float loadPenalty = isReactive ? 1f : (1f + (load * CoverageLoadPenalty));
-                        float incumbency = _prevCoverageOwners.Contains(key) ? CoverageIncumbencyBonus : 1.0f;
+                        float incumbency = !_prevCoverageOwners.Contains(key) ? 1.0f
+                            : isSimple && cand.Available ? SimpleIncumbencyBonus : CoverageIncumbencyBonus;
                         float availMult = cand.Available ? 1.0f : 0.65f;
                         float effective = (cand.Score * incumbency * availMult) / loadPenalty;
 
@@ -373,8 +380,12 @@ namespace AutoWorkScheduler
             if (rememberOwners)
             {
                 _prevCoverageOwners.Clear();
+                _prevCoveredWork.Clear();
                 foreach (WorkCellKey k in _nextCoverageOwners)
+                {
                     _prevCoverageOwners.Add(k);
+                    _prevCoveredWork.Add(k.Work);
+                }
             }
 
             // Pass 2: Demand-Scaled Fill (highest tier, then highest need first)

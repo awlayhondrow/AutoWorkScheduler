@@ -1,0 +1,308 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <!-- Draft translation, not yet checked by a native speaker. Corrections are welcome. -->
+
+  <!-- Work tab -->
+  <AWS_AutoOn>自動：オン</AWS_AutoOn>
+  <AWS_AutoOff>自動：オフ</AWS_AutoOff>
+  <AWS_AutoTip>このセーブで優先度の自動設定をオンまたはオフにします。\n\nオンにすると、コロニーに今必要で、それぞれに合った仕事が入植者に割り当てられます。</AWS_AutoTip>
+  <AWS_UpdateNow>今すぐ更新</AWS_UpdateNow>
+  <AWS_UpdateNowTip>すべての優先度を今すぐ更新します。固定した仕事は変わりません。</AWS_UpdateNowTip>
+  <AWS_Pins>固定：{0}</AWS_Pins>
+  <AWS_PinsTip>固定した仕事をすべて表示し、1つずつ解除できます。</AWS_PinsTip>
+  <AWS_Legend>凡例</AWS_Legend>
+  <AWS_LegendTip>このタブのアイコンの意味です。クリックすると詳しく表示します。</AWS_LegendTip>
+  <AWS_Settings>設定</AWS_Settings>
+  <AWS_SettingsCount>設定（{0}）</AWS_SettingsCount>
+  <AWS_SettingsTip>設定を開きます：更新速度、仕事の重要度、学習、アクセシビリティ。</AWS_SettingsTip>
+  <AWS_SettingsCountTip>設定を開きます。仕事の重要度の提案：{0}件。</AWS_SettingsCountTip>
+  <AWS_CellPinned>固定中（中クリックで解除）。</AWS_CellPinned>
+  <AWS_CellActive>今この仕事をしています。</AWS_CellActive>
+  <AWS_CellActiveJob>今している仕事：{0}</AWS_CellActiveJob>
+  <AWS_PawnExcludedTip>この入植者の優先度は自分で設定しています。クリックすると自動に任せます。</AWS_PawnExcludedTip>
+  <AWS_PawnIncludedTip>この入植者の優先度は自動で設定されます。クリックすると自分で設定できます。</AWS_PawnIncludedTip>
+
+  <!-- Work tab: what needs attention -->
+  <AWS_AlertsTitle>要確認：</AWS_AlertsTitle>
+  <AWS_AlertsNone>今は確認が必要なものはありません。</AWS_AlertsNone>
+  <AWS_AlertsMore>他{0}件</AWS_AlertsMore>
+  <AWS_AlertsTip>前回の更新時点で確認が必要なものです。緊急のものは「!」で始まります。</AWS_AlertsTip>
+  <AWS_AlertsClick>クリックするとマップ上のその場所へ移動します。後でもう一度クリックすると次の場所へ移動します。</AWS_AlertsClick>
+  <AWS_AlertsGone>表示するものがありません。すでに片付いたのかもしれません。</AWS_AlertsGone>
+  <AWS_AlertFires>火災：{0}</AWS_AlertFires>
+  <AWS_AlertRescue>救助が必要：{0}</AWS_AlertRescue>
+  <AWS_AlertMedical>すぐに治療が必要：{0}</AWS_AlertMedical>
+  <AWS_AlertBlight>枯病の植物：{0}</AWS_AlertBlight>
+  <AWS_AlertMentalBreaks>精神崩壊：{0}</AWS_AlertMentalBreaks>
+  <AWS_AlertHungryBabies>空腹の赤ちゃん：{0}</AWS_AlertHungryBabies>
+  <AWS_AlertHungryPatients>空腹の患者：{0}</AWS_AlertHungryPatients>
+  <AWS_AlertHungryPrisoners>空腹の囚人：{0}</AWS_AlertHungryPrisoners>
+  <AWS_AlertMealsLow>新鮮な食事が不足：残り{0}</AWS_AlertMealsLow>
+  <AWS_AlertHuntingFoodLow>食料不足、狩猟する動物：{0}</AWS_AlertHuntingFoodLow>
+  <AWS_AlertSpoiling>もうすぐ腐敗：{0}</AWS_AlertSpoiling>
+  <AWS_AlertRipeCropsAtRisk>危険な状態の収穫期の作物：{0}</AWS_AlertRipeCropsAtRisk>
+  <AWS_AlertLooseAnimals>逃げ出した動物：{0}</AWS_AlertLooseAnimals>
+  <AWS_AlertLowFuel>燃料または弾薬が不足：{0}</AWS_AlertLowFuel>
+  <AWS_AlertRepairs>緊急の修理：{0}</AWS_AlertRepairs>
+  <AWS_AlertRipeCrops>収穫期の作物：{0}</AWS_AlertRipeCrops>
+  <AWS_AlertExposedItems>屋外で劣化中の物：{0}</AWS_AlertExposedItems>
+  <AWS_AlertSwitches>操作するスイッチ：{0}</AWS_AlertSwitches>
+  <AWS_AlertHauling>運搬する物：{0}</AWS_AlertHauling>
+  <AWS_AlertConstruction>建築作業：{0}</AWS_AlertConstruction>
+  <AWS_AlertMining>採掘するマス：{0}</AWS_AlertMining>
+  <AWS_AlertDrills>動かすドリル：{0}</AWS_AlertDrills>
+  <AWS_AlertFilth>掃除する汚れ：{0}</AWS_AlertFilth>
+  <AWS_AlertWeathering>修復する風化した物：{0}</AWS_AlertWeathering>
+
+  <!-- Work tab: the What changed list -->
+  <AWS_Changes>変更履歴</AWS_Changes>
+  <AWS_ChangesTip>自動で変わった優先度と、その時刻、待っていた作業の量を表示します。</AWS_ChangesTip>
+  <AWS_ChangesIntro>ゲームをロードしてから、このマップで自動で変わった内容です。低い優先度どうしの小さな変化は省いています。</AWS_ChangesIntro>
+  <AWS_ChangesEmpty>ゲームをロードしてから、このマップで自動で変わったものはありません。</AWS_ChangesEmpty>
+  <AWS_ChangesJustNow>たった今</AWS_ChangesJustNow>
+  <!-- {0} names, {1} how many more colonists -->
+  <AWS_ChangesMore>{0} 他{1}人</AWS_ChangesMore>
+  <!-- {0} job, {1} one or more names -->
+  <AWS_ChangeFirst>{0}が優先度1になりました：{1}</AWS_ChangeFirst>
+  <AWS_ChangeStarted>{0}が追加されました：{1}</AWS_ChangeStarted>
+  <AWS_ChangeNotFirst>{0}が優先度1ではなくなりました：{1}</AWS_ChangeNotFirst>
+  <AWS_ChangeStopped>{0}が外されました：{1}</AWS_ChangeStopped>
+
+  <!-- Work tab: the Weak spots list. The sentences are shown in a row. -->
+  <AWS_Weak>弱点</AWS_Weak>
+  <AWS_WeakTip>1人の入植者に頼っている仕事や、得意な人がいない仕事を表示します。</AWS_WeakTip>
+  <AWS_WeakIntro>入植者を1人失うと止まったり、うまくいかなくなったりする仕事です。誰を勧誘するか、誰を育てるかを決めるときに役立ちます。</AWS_WeakIntro>
+  <AWS_WeakEmpty>弱点はありません。1人だけに頼っている仕事はありません。</AWS_WeakEmpty>
+  <AWS_WeakWaiting>作業が待っています</AWS_WeakWaiting>
+  <AWS_WeakNobody>できる人がいません。</AWS_WeakNobody>
+  <!-- {0} colonist, {1} skill name, {2} skill level -->
+  <AWS_WeakOnlyOne>できるのは{0}だけです。</AWS_WeakOnlyOne>
+  <AWS_WeakOnlyOneSkill>できるのは{0}だけです。{1} {2}。</AWS_WeakOnlyOneSkill>
+  <AWS_WeakLowSkill>得意な人がいません。最高は{0}、{1} {2}。</AWS_WeakLowSkill>
+  <!-- {0} colonist, {1} skill name, {2} skill level, {3} second best colonist, {4} their level -->
+  <AWS_WeakFarAhead>得意なのは{0}だけです。{1} {2}。次は{3}の{4}。</AWS_WeakFarAhead>
+  <!-- {0} colonist, {1} skill level -->
+  <AWS_WeakLearner>{0}（{1}）は情熱があり、一番早く上達します。</AWS_WeakLearner>
+
+  <!-- Work tab: the line of icons under the table -->
+  <AWS_MarkMain>主担当</AWS_MarkMain>
+  <AWS_MarkHelper>補助</AWS_MarkHelper>
+  <AWS_MarkPinned>固定</AWS_MarkPinned>
+  <AWS_MarkAuto>自動</AWS_MarkAuto>
+  <AWS_MarkManual>自分で設定</AWS_MarkManual>
+
+  <!-- Work tab: why this priority. Several are shown in a row, so each is a full sentence. -->
+  <AWS_WhyHint>優先度のマスにカーソルを合わせると、その数字の理由を表示します。</AWS_WhyHint>
+  <!-- {0} colonist, {1} job such as "cooking", {2} priority -->
+  <AWS_WhyTitle>{0}、{1}：優先度{2}</AWS_WhyTitle>
+  <AWS_WhyTitleNone>{0}、{1}：割り当てなし</AWS_WhyTitleNone>
+  <AWS_WhyIncapable>この入植者はこの仕事ができません。</AWS_WhyIncapable>
+  <AWS_WhyNotManaged>この仕事は自動では変わりません。</AWS_WhyNotManaged>
+  <AWS_WhyPinned>自分で{0}に固定しています。中クリックで解除します。</AWS_WhyPinned>
+  <AWS_WhyPinnedOff>自分で割り当てなしに固定しています。中クリックで解除します。</AWS_WhyPinnedOff>
+  <AWS_WhyAutoOff>自動がオフなので、自分で変えたときだけ変わります。</AWS_WhyAutoOff>
+  <AWS_WhyManual>この入植者の優先度は自分で設定しています。名前の横の手のアイコンをクリックすると自動に任せます。</AWS_WhyManual>
+  <AWS_WhyNotYet>この入植者はまだ自動設定の対象になっていません。</AWS_WhyNotYet>
+  <!-- {0} is someone who does the job, such as "cook" -->
+  <AWS_WhyMain>主担当の{0}です。</AWS_WhyMain>
+  <AWS_WhyHelper>補助の{0}です。</AWS_WhyHelper>
+  <!-- {0} such as "cook", {1} names -->
+  <AWS_WhyMainIs>主担当の{0}：{1}。</AWS_WhyMainIs>
+  <AWS_WhyAlsoMain>一緒に担当：{1}。</AWS_WhyAlsoMain>
+  <AWS_WhyListFull>すでに他の仕事が{0}個あります。自動で割り当てる上限です。</AWS_WhyListFull>
+  <!-- {0} skill, {1} level, then rank and number of colonists -->
+  <AWS_WhySkillOnly>{0} {1}、この仕事ができる唯一の入植者です。</AWS_WhySkillOnly>
+  <AWS_WhySkillBest>{0} {1}、入植者{2}人の中で最高です。</AWS_WhySkillBest>
+  <AWS_WhySkillRank>{0} {1}、入植者{3}人中{2}位です。</AWS_WhySkillRank>
+  <!-- {0} colonist, {1} skill level, {2} such as "doctor" -->
+  <AWS_WhyBest>最高は{0}（{1}）です。</AWS_WhyBest>
+  <AWS_WhyBestManual>最高は{0}（{1}）ですが、優先度を自分で設定しています。</AWS_WhyBestManual>
+  <AWS_WhyBestAway>最高は{0}（{1}）ですが、睡眠中、徴兵中、または倒れています。</AWS_WhyBestAway>
+  <AWS_WhyBestElsewhere>最高は{0}（{1}）ですが、主担当の{2}です。</AWS_WhyBestElsewhere>
+  <!-- {0} jobs, {1} how many more -->
+  <AWS_WhyAfter>先にする仕事：{0}。</AWS_WhyAfter>
+  <AWS_WhyAfterMore>先にする仕事：{0} 他{1}個。</AWS_WhyAfterMore>
+  <AWS_WhyUrgentElsewhere>緊急の仕事があるため下げています：{0}。</AWS_WhyUrgentElsewhere>
+  <AWS_WhyProtected>一番得意な仕事に専念できるように下げています：{0}。</AWS_WhyProtected>
+  <AWS_WhyChild>子供に向いた仕事です。</AWS_WhyChild>
+  <AWS_WhyMechs>この仕事をするメカノイド：{0}。</AWS_WhyMechs>
+  <AWS_WhyMechsCover>この仕事をするメカノイド：{0}、手は足りています。</AWS_WhyMechsCover>
+  <AWS_WhyLearnedUp>これまでの固定により{0}%上がっています。</AWS_WhyLearnedUp>
+  <AWS_WhyLearnedDown>これまでの固定により{0}%下がっています。</AWS_WhyLearnedDown>
+  <AWS_WhyImportance>この仕事の重要度を{0}に設定しています（標準は{1}）。</AWS_WhyImportance>
+
+  <!-- Work tab: how much work is waiting. {0} is a count, such as 24 or "40+". -->
+  <AWS_WorkNone>今は待っている作業がありません。</AWS_WorkNone>
+  <AWS_WorkReady>待っている作業はありませんが、誰かが備えています。</AWS_WorkReady>
+  <AWS_WorkUnknown>この作業は量を数えられないため、常に誰かが担当します。</AWS_WorkUnknown>
+  <AWS_WorkFires>火災：{0}。</AWS_WorkFires>
+  <AWS_WorkRescue>救助する人：{0}。</AWS_WorkRescue>
+  <AWS_WorkPatientsUrgent>すぐに治療が必要な患者：{0}。</AWS_WorkPatientsUrgent>
+  <AWS_WorkPatients>患者：{0}。</AWS_WorkPatients>
+  <AWS_WorkPatientsHungry>空腹の患者：{0}。</AWS_WorkPatientsHungry>
+  <AWS_WorkSurgery>手術の予定があります。</AWS_WorkSurgery>
+  <AWS_WorkBabiesHungry>空腹の赤ちゃん：{0}。</AWS_WorkBabiesHungry>
+  <AWS_WorkBabies>赤ちゃん：{0}。</AWS_WorkBabies>
+  <AWS_WorkChildren>子供：{0}。</AWS_WorkChildren>
+  <AWS_WorkMeals>新鮮な食事：入植者{1}人に{0}食。</AWS_WorkMeals>
+  <AWS_WorkMealsLow>新鮮な食事の残りは、入植者{1}人に{0}食だけです。</AWS_WorkMealsLow>
+  <AWS_WorkFoodDays>すべての食料で{0}日持ちます。</AWS_WorkFoodDays>
+  <AWS_WorkBenches>加工の予定がある作業台：{0}。</AWS_WorkBenches>
+  <AWS_WorkBenchesShared>誰でもできる加工の予定がある他の作業台：{0}。</AWS_WorkBenchesShared>
+  <AWS_WorkOther>待っている他の作業：{0}。</AWS_WorkOther>
+  <AWS_WorkFuel>燃料が少ない：{0}。</AWS_WorkFuel>
+  <AWS_WorkFuelCritical>燃料がほとんどない：{0}。</AWS_WorkFuelCritical>
+  <AWS_WorkAmmo>弾薬が少ないタレット：{0}。</AWS_WorkAmmo>
+  <AWS_WorkAmmoCritical>弾薬がほとんどないタレット：{0}。</AWS_WorkAmmoCritical>
+  <AWS_WorkRepair>損傷した建物：{0}。</AWS_WorkRepair>
+  <AWS_WorkRepairCritical>ひどく損傷した建物：{0}。</AWS_WorkRepairCritical>
+  <AWS_WorkBuild>建築作業：{0}。</AWS_WorkBuild>
+  <AWS_WorkDeconstruct>解体する物：{0}。</AWS_WorkDeconstruct>
+  <AWS_WorkDeliver>資材を運ぶ建築現場：{0}。</AWS_WorkDeliver>
+  <AWS_WorkMine>採掘するマス：{0}。</AWS_WorkMine>
+  <AWS_WorkDrills>動かすドリル：{0}。</AWS_WorkDrills>
+  <AWS_WorkBlight>枯病の植物：{0}。</AWS_WorkBlight>
+  <AWS_WorkCut>伐採する植物：{0}。</AWS_WorkCut>
+  <AWS_WorkRipe>収穫期の作物：{0}。</AWS_WorkRipe>
+  <AWS_WorkRipeAtRisk>危険な状態の収穫期の作物：{0}。</AWS_WorkRipeAtRisk>
+  <AWS_WorkSow>種をまくマス：{0}。</AWS_WorkSow>
+  <AWS_WorkBreaks>なだめる精神崩壊：{0}。</AWS_WorkBreaks>
+  <AWS_WorkPrisonersHungry>空腹の囚人：{0}。</AWS_WorkPrisonersHungry>
+  <AWS_WorkPrisoners>囚人：{0}。</AWS_WorkPrisoners>
+  <AWS_WorkSlaves>奴隷：{0}。</AWS_WorkSlaves>
+  <AWS_WorkGuests>話しかける客：{0}。</AWS_WorkGuests>
+  <AWS_WorkLoose>逃げ出した動物：{0}。</AWS_WorkLoose>
+  <AWS_WorkAnimalOrders>調教または屠殺する動物：{0}。</AWS_WorkAnimalOrders>
+  <AWS_WorkTame>調教する動物：{0}。</AWS_WorkTame>
+  <AWS_WorkAnimals>コロニーの動物：{0}。</AWS_WorkAnimals>
+  <AWS_WorkHunt>狩猟する動物：{0}。</AWS_WorkHunt>
+  <AWS_WorkFishing>釣りゾーン：{0}。</AWS_WorkFishing>
+  <AWS_WorkHaul>運搬する物：{0}。</AWS_WorkHaul>
+  <AWS_WorkHaulUrgent>急いで運搬する物：{0}。</AWS_WorkHaulUrgent>
+  <AWS_WorkSpoiling>もうすぐ腐敗：{0}。</AWS_WorkSpoiling>
+  <AWS_WorkWearing>屋外で劣化中：{0}。</AWS_WorkWearing>
+  <AWS_WorkFilth>掃除する汚れ：{0}。</AWS_WorkFilth>
+  <AWS_WorkRestore>修復する風化した物：{0}。</AWS_WorkRestore>
+  <AWS_WorkResearch>研究プロジェクトが進行中です。</AWS_WorkResearch>
+  <AWS_WorkStudy>調査する物：{0}。</AWS_WorkStudy>
+  <AWS_WorkScanners>動かすスキャナー：{0}。</AWS_WorkScanners>
+  <AWS_WorkSwitches>操作するスイッチ：{0}。</AWS_WorkSwitches>
+  <AWS_WorkBodies>処理する死体：{0}。</AWS_WorkBodies>
+
+  <!-- Work tab: pin list -->
+  <AWS_PinsTitle>固定した仕事</AWS_PinsTitle>
+  <AWS_PinsIntro>これらは自動では変わりません。このセーブのすべてのマップが対象です。</AWS_PinsIntro>
+  <AWS_PinsEmpty>固定した仕事はありません。優先度のマスを中クリックするか、自動がオンのときに数字を変えると固定されます。固定すると自動では変わりません。</AWS_PinsEmpty>
+  <AWS_PinsPriority>優先度{0}</AWS_PinsPriority>
+  <AWS_PinsOff>割り当てなし</AWS_PinsOff>
+  <AWS_PinsGone>もうここにはいません</AWS_PinsGone>
+  <AWS_UnpinOne>解除</AWS_UnpinOne>
+  <AWS_UnpinAll>すべて解除</AWS_UnpinAll>
+  <AWS_UnpinConfirm>このセーブの全マップで、固定した仕事{0}個をすべて解除しますか？\n\n解除すると自動で変わるようになります。この操作は元に戻せません。</AWS_UnpinConfirm>
+
+  <!-- Work tab: legend -->
+  <AWS_LegendNumbers>優先度です。1が最初で、数字が大きいほど後になります。空のマスは、その入植者がその仕事をしないことを示します。</AWS_LegendNumbers>
+  <AWS_LegendMain>主担当です。この仕事を最初にする入植者として自動で選ばれました。</AWS_LegendMain>
+  <AWS_LegendHelper>補助です。主担当だけでは手が足りないため、自動で追加されました。</AWS_LegendHelper>
+  <AWS_LegendPin>固定中です。このマスは自動では変わりません。どのマスも中クリックで固定や解除ができます。自動がオンのときに数字を変えた場合も固定されます。</AWS_LegendPin>
+  <AWS_LegendActive>この入植者が今している仕事です。</AWS_LegendActive>
+  <AWS_LegendIncluded>この入植者の優先度は自動で設定されます。クリックすると自分で設定できます。</AWS_LegendIncluded>
+  <AWS_LegendExcluded>この入植者の優先度は自分で設定しています。クリックすると自動に任せます。</AWS_LegendExcluded>
+  <AWS_LegendWhy>優先度のマスにカーソルを合わせると、表の下のパネルにその数字の理由が表示されます。40+のように数の後に+が付いている場合は、それ以上ある可能性があります。</AWS_LegendWhy>
+
+  <!-- Mod settings: sections -->
+  <AWS_SectionGeneral>一般</AWS_SectionGeneral>
+  <AWS_SectionJobs>仕事の重要度</AWS_SectionJobs>
+  <AWS_SectionJobsCount>仕事の重要度（新着{0}）</AWS_SectionJobsCount>
+  <AWS_SectionLearning>学習</AWS_SectionLearning>
+  <AWS_SectionAccessibility>アクセシビリティ</AWS_SectionAccessibility>
+  <AWS_SectionAdvanced>詳細</AWS_SectionAdvanced>
+  <AWS_Close>閉じる</AWS_Close>
+  <AWS_Cancel>キャンセル</AWS_Cancel>
+  <AWS_On>オン</AWS_On>
+  <AWS_Off>オフ</AWS_Off>
+  <AWS_NeedsColony>使うには、セーブをロードしてコロニーのマップを開いてください。</AWS_NeedsColony>
+
+  <!-- Mod settings: general -->
+  <AWS_Speed>更新速度</AWS_Speed>
+  <AWS_SpeedDesc>優先度が変わる頻度です。ゲームが重いときは「大規模コロニー」を選んでください。</AWS_SpeedDesc>
+  <AWS_SpeedCustom>「詳細」で独自の間隔を設定しています。速度を選ぶと置き換わります。</AWS_SpeedCustom>
+  <AWS_SpeedFast>高速</AWS_SpeedFast>
+  <AWS_SpeedBalanced>標準</AWS_SpeedBalanced>
+  <AWS_SpeedLargeColony>大規模コロニー</AWS_SpeedLargeColony>
+  <AWS_Numbers>優先度の数字</AWS_Numbers>
+  <AWS_NumbersDesc>1が最初です。通常のゲームでは1～4を使います。</AWS_NumbersDesc>
+  <AWS_Experts>熟練者を得意な仕事に専念させる</AWS_Experts>
+  <AWS_ExpertsDesc>自分の仕事があるあいだ、スキルの高い入植者は運搬や掃除をあまりしません。</AWS_ExpertsDesc>
+  <AWS_ExpertsOff>オフ</AWS_ExpertsOff>
+  <AWS_ExpertsNormal>標準</AWS_ExpertsNormal>
+  <AWS_ExpertsStrict>厳格</AWS_ExpertsStrict>
+  <AWS_MainWorker>すべての仕事に主担当を付ける</AWS_MainWorker>
+  <AWS_MainWorkerDesc>待っている作業がある仕事には、補助を増やす前にまず主担当が付きます。</AWS_MainWorkerDesc>
+  <AWS_Restore>元の優先度に戻す</AWS_Restore>
+  <AWS_RestoreDesc>自動をオフにし、このセーブで最初に自動で変わる前の優先度に全入植者を戻します。バージョン1.5.0より前のセーブでは、アップデート時点の優先度に戻ります。</AWS_RestoreDesc>
+  <AWS_RestoreNothing>戻すものはありません。このセーブでは、まだ優先度が自動で変わっていません。</AWS_RestoreNothing>
+  <AWS_RestoreButton>元に戻す</AWS_RestoreButton>
+  <AWS_RestoreConfirm>自動をオフにし、最初に自動で変わる前の優先度に全入植者を戻しますか？\n\n現在の優先度は置き換えられます。</AWS_RestoreConfirm>
+  <AWS_ResetSettings>すべての設定をリセット</AWS_ResetSettings>
+  <AWS_ResetSettingsDesc>このウィンドウの全設定を初期状態に戻します。全セーブに適用されます。</AWS_ResetSettingsDesc>
+  <AWS_ResetButton>リセット</AWS_ResetButton>
+  <AWS_ResetSettingsConfirm>変更した仕事の重要度も含めて、すべての設定をリセットしますか？\n\nすべてのセーブに適用され、元に戻せません。固定した仕事と、そこから学習した内容は残ります。</AWS_ResetSettingsConfirm>
+
+  <!-- Mod settings: job importance -->
+  <AWS_JobsIntro>右に動かすとその仕事がコロニー全体でより重要になり、左に動かすと重要度が下がります。「戻す」ボタンがある仕事は標準の値ではありません。</AWS_JobsIntro>
+  <AWS_Search>検索</AWS_Search>
+  <AWS_JobsReset>すべての仕事をリセット</AWS_JobsReset>
+  <AWS_JobsResetConfirm>変更した仕事{0}個をすべて標準の重要度に戻しますか？\n\nすべてのセーブに適用され、元に戻せません。</AWS_JobsResetConfirm>
+  <AWS_JobsNoMatch>検索に一致する仕事がありません。</AWS_JobsNoMatch>
+  <AWS_JobNormal>標準：{0}</AWS_JobNormal>
+  <AWS_JobUndo>戻す</AWS_JobUndo>
+  <AWS_JobUndoTip>標準の値（{0}）に戻します。</AWS_JobUndoTip>
+  <AWS_SuggestionsReady>固定した内容から、仕事{0}個の変更を提案します。</AWS_SuggestionsReady>
+  <AWS_SuggestionsUseAll>すべて適用</AWS_SuggestionsUseAll>
+  <AWS_SuggestionsNotNow>後で</AWS_SuggestionsNotNow>
+  <AWS_SuggestionsNever>今後は提案しない</AWS_SuggestionsNever>
+  <AWS_SuggestionsDisabled>提案をオフにしました。Mod設定の「学習」でもう一度オンにできます。</AWS_SuggestionsDisabled>
+  <AWS_SuggestionsApplied>仕事{0}個の重要度を変更しました。</AWS_SuggestionsApplied>
+  <AWS_SuggestionUse>{0}にする</AWS_SuggestionUse>
+  <AWS_SuggestionUseTip>固定した内容をもとに、この仕事を{0}から{1}に変更します。</AWS_SuggestionUseTip>
+
+  <!-- Mod settings: learning -->
+  <AWS_Learn>固定した内容から学習する</AWS_Learn>
+  <AWS_LearnDesc>仕事を固定すると、その選択に少しずつ合わせていきます。オフにすると、学習した内容は残りますが使われなくなります。</AWS_LearnDesc>
+  <AWS_LearnStrength>学習の強さ</AWS_LearnStrength>
+  <AWS_LearnStrengthDesc>固定1回ごとに、自動設定の好みがどれだけ変わるかです。</AWS_LearnStrengthDesc>
+  <AWS_Suggest>仕事の重要度の変更を提案する</AWS_Suggest>
+  <AWS_SuggestDesc>固定した内容が設定値と合わなくなると、「仕事の重要度」に提案を表示します。</AWS_SuggestDesc>
+  <AWS_Forget>学習した内容を忘れる</AWS_Forget>
+  <AWS_ForgetDesc>このセーブで学習した好み{0}個を消去します。固定した仕事は残ります。</AWS_ForgetDesc>
+  <AWS_ForgetNothing>このセーブではまだ何も学習していません。</AWS_ForgetNothing>
+  <AWS_ForgetButton>忘れる</AWS_ForgetButton>
+  <AWS_ForgetConfirm>このセーブで学習した好み{0}個をすべて消去しますか？\n\nこの操作は元に戻せません。固定した仕事は残ります。</AWS_ForgetConfirm>
+  <AWS_ForgetDone>このセーブで学習した内容を消去しました。</AWS_ForgetDone>
+
+  <!-- Mod settings: accessibility -->
+  <AWS_ColorSafe>色覚に配慮した数字の色</AWS_ColorSafe>
+  <AWS_ColorSafeDesc>優先度の数字を、緑、黄、灰色の代わりに、明るい黄色から青、灰色へと変わる色で表示します。</AWS_ColorSafeDesc>
+  <AWS_LargerText>大きな文字</AWS_LargerText>
+  <AWS_LargerTextDesc>このModのウィンドウと、「優先順位」タブ内のこのModの部分に適用されます。ゲーム本体の文字の大きさは別の設定です。</AWS_LargerTextDesc>
+  <AWS_ModernFont>モダンなフォント</AWS_ModernFont>
+  <AWS_ModernFontDesc>このModのウィンドウと、「優先順位」タブ内のこのModの部分に適用されます。お使いのパソコンにあるフォントを使います。</AWS_ModernFontDesc>
+  <AWS_LessMotion>動きを減らす</AWS_LessMotion>
+  <AWS_LessMotionDesc>入植者が今している仕事の枠が動かなくなります。</AWS_LessMotionDesc>
+
+  <!-- Mod settings: advanced -->
+  <AWS_AdvancedIntro>ほとんどのコロニーでは変更不要です。「一般」の更新速度を選ぶと、3つともまとめて設定されます。</AWS_AdvancedIntro>
+  <AWS_Seconds>{0}秒ごと</AWS_Seconds>
+  <AWS_Recalc>優先度を更新する</AWS_Recalc>
+  <AWS_RecalcDesc>通常のゲーム速度での間隔です。短いと反応は早く、負荷は増えます。</AWS_RecalcDesc>
+  <AWS_Emergency>緊急事態を確認する</AWS_Emergency>
+  <AWS_EmergencyDesc>火災、枯病、出血、救助が必要な入植者などです。</AWS_EmergencyDesc>
+  <AWS_UpdateTime>更新1回の時間</AWS_UpdateTime>
+  <!-- {0} and {1} milliseconds -->
+  <AWS_UpdateTimeDesc>前回は{0}ミリ秒、平均は{1}ミリ秒です。毎フレームではなく、上の間隔で更新します。</AWS_UpdateTimeDesc>
+  <AWS_UpdateTimeNone>ゲームをロードしてからまだ更新がありません。</AWS_UpdateTimeNone>
+  <AWS_Steady>小さな変化を無視する</AWS_Steady>
+  <AWS_SteadyDesc>値を大きくすると、入植者が同じ仕事を長く続けます。</AWS_SteadyDesc>
+
+</LanguageData>

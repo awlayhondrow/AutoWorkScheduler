@@ -349,7 +349,7 @@ namespace AutoWorkScheduler
             for (int i = 0; i < freeSpawned.Count; i++)
             {
                 Pawn p = freeSpawned[i];
-                if (p.workSettings != null && p.workSettings.EverWork && !p.Dead)
+                if (CanWork(p) && !p.Dead)
                 {
                     _colonists.Add(p);
                     _colonistById[p.thingIDNumber] = p;
@@ -449,8 +449,12 @@ namespace AutoWorkScheduler
             return job;
         }
 
+        // Babies have work settings too, and jobs from other mods are not closed to them.
+        private static bool CanWork(Pawn pawn) =>
+            pawn.workSettings != null && pawn.workSettings.EverWork && !pawn.DevelopmentalStage.Baby();
+
         private static bool CanEverDo(Pawn pawn, WorkTypeDef work) =>
-            pawn.workSettings != null && pawn.workSettings.EverWork && !pawn.WorkTypeIsDisabled(work);
+            CanWork(pawn) && !pawn.WorkTypeIsDisabled(work);
 
         // --- Explaining a priority ---
 
@@ -550,7 +554,7 @@ namespace AutoWorkScheduler
             for (int i = 0; i < colonists.Count; i++)
             {
                 Pawn other = colonists[i];
-                if (other == pawn || other.workSettings == null || !other.workSettings.EverWork || other.WorkTypeIsDisabled(work)) continue;
+                if (other == pawn || !CanWork(other) || other.WorkTypeIsDisabled(work)) continue;
                 float? skill = SkillFor(other, work, profile);
                 if (!skill.HasValue) continue;
                 facts.SkilledCount++;
@@ -601,7 +605,7 @@ namespace AutoWorkScheduler
             for (int i = 0; i < colonists.Count; i++)
             {
                 Pawn other = colonists[i];
-                if (other == pawn || other.workSettings == null || !other.workSettings.EverWork) continue;
+                if (other == pawn || !CanWork(other)) continue;
                 RoleAssignmentTag mark = GetMark(other, work);
                 bool isMain = mark == RoleAssignmentTag.CoverageOwner
                     || (mark == RoleAssignmentTag.Pinned && other.workSettings.GetPriority(work) == 1);
@@ -658,7 +662,10 @@ namespace AutoWorkScheduler
             return pawn.skills.AverageOfRelevantSkillsFor(work);
         }
 
-        private static bool IsAvailable(Pawn pawn) => pawn.Awake() && !pawn.Drafted && !pawn.Downed && !pawn.InMentalState;
+        private static bool IsAvailable(Pawn pawn) =>
+            pawn.Awake() && !pawn.Drafted && !pawn.Downed && !pawn.InMentalState
+            // The game still counts a rebelling slave as one of ours.
+            && !(pawn.IsSlave && SlaveRebellionUtility.IsRebelling(pawn));
 
         private static bool IsManaged(WorkTypeDef work) =>
             work.defName != "Patient" && work.defName != "PatientBedRest" && !WorkSplits.IsSwitchedOff(work, WorkProfileRegistry.GetProfile(work));

@@ -55,6 +55,8 @@ internal static class Program
         Test("an unavailable owner gets a backup", UnavailableOwnerGetsBackup);
         Test("owners are kept when scores are close", OwnersAreKept);
         Test("a preview does not change who is remembered as owner", PreviewIsForgotten);
+        Test("a job keeps its main worker until nothing is waiting", MainWorkerStaysUntilTheJobIsDone);
+        Test("simple jobs are not passed around", SimpleJobsAreNotPassedAround);
         Test("blight calls everyone", BlightCallsEveryone);
         Test("a crunch never calls more helpers than there are tasks", CrunchIsCappedByTasks);
         Test("working mechs take the place of helpers", MechsReplaceHelpers);
@@ -125,7 +127,7 @@ internal static class Program
 
         Dictionary<string, string> english = LoadTexts();
         string[] languages = Directory.GetDirectories(LanguagesFolder()).Select(Path.GetFileName).Where(l => l != "English").ToArray();
-        string[] expected = { "ChineseSimplified", "German", "Korean", "Russian", "Spanish", "SpanishLatin" };
+        string[] expected = { "ChineseSimplified", "German", "Japanese", "Korean", "Russian", "Spanish", "SpanishLatin" };
         Check(languages.OrderBy(l => l).SequenceEqual(expected), "found " + string.Join(", ", languages));
         foreach (string language in languages)
         {
@@ -715,6 +717,51 @@ internal static class Program
         c.Candidate("Cooking", 1, 0.98f, need: 0.5f).Candidate("Cooking", 2, 1.00f, need: 0.5f);
         c.Solve();
         Check(c.Owners("Cooking").SequenceEqual(new[] { 2 }), "the preview influenced a real pass");
+    }
+
+    private static void MainWorkerStaysUntilTheJobIsDone()
+    {
+        foreach (string job in new[] { "Hauling", "FSFHauling", "Cleaning" })
+        {
+            var c = new Colony(16);
+            int MainWorkers(int waiting, bool remember = true)
+            {
+                c.Metrics.HaulableCount = c.Metrics.FilthCount = waiting;
+                c.Everyone(job, 0.9f, Need(c.Metrics, job, 16)).Solve(remember);
+                return c.Owners(job).Count;
+            }
+            Check(MainWorkers(3) == 0, $"{job}: 3 things already take a colonist");
+            MainWorkers(60, remember: false);
+            Check(MainWorkers(3) == 0, $"{job}: a preview left a main worker behind");
+            Check(MainWorkers(60) >= 1, $"{job}: nobody for 60 things");
+            int first = c.Owners(job)[0];
+            Check(MainWorkers(3) == 1 && MainWorkers(1) == 1, $"{job}: the main worker leaves while things are still waiting");
+            Check(c.Owners(job)[0] == first, $"{job}: someone else took over");
+            Check(MainWorkers(0) == 0, $"{job}: someone is kept with nothing to do");
+            Check(MainWorkers(3) == 0, $"{job}: a finished job is still remembered");
+        }
+    }
+
+    private static void SimpleJobsAreNotPassedAround()
+    {
+        int OwnerAfter(string job, float first, float second, bool firstAwake = true, bool otherJob = false)
+        {
+            var c = new Colony(2).Candidate(job, 1, 1.00f).Candidate(job, 2, 0.90f);
+            c.Solve();
+            Check(c.Owners(job).SequenceEqual(new[] { 1 }), job + ": the best one did not start");
+            c.Candidate(job, 1, first, available: firstAwake).Candidate(job, 2, second);
+            if (otherJob) c.Candidate("Research", 1, 0.9f);
+            c.Solve();
+            return c.Owners(job)[0];
+        }
+        foreach (string job in new[] { "Hauling", "FSFHauling", "Cleaning" })
+        {
+            Check(OwnerAfter(job, 0.80f, 1.00f) == 1, job + ": swapped for someone a little better");
+            Check(OwnerAfter(job, 1.00f, 1.00f, otherJob: true) == 1, job + ": swapped because of one other job");
+            Check(OwnerAfter(job, 0.50f, 1.00f) == 2, job + ": kept by someone much slower");
+            Check(OwnerAfter(job, 1.00f, 1.00f, firstAwake: false) == 2, job + ": kept by someone who is asleep");
+        }
+        Check(OwnerAfter("Cooking", 0.80f, 1.00f) == 2, "a clearly better cook has to wait");
     }
 
     private static void BlightCallsEveryone()
