@@ -1,0 +1,304 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <!-- Draft translation, not yet checked by a native speaker. Corrections are welcome. -->
+
+  <!-- Work tab -->
+  <AWS_AutoOn>Auto ist an</AWS_AutoOn>
+  <AWS_AutoOff>Auto ist aus</AWS_AutoOff>
+  <AWS_AutoTip>Automatische Prioritäten für diesen Spielstand ein- oder ausschalten.\n\nWenn an, bekommen Kolonisten die Arbeiten, die die Kolonie am dringendsten braucht und die am besten zu ihnen passen.</AWS_AutoTip>
+  <AWS_UpdateNow>Jetzt aktualisieren</AWS_UpdateNow>
+  <AWS_UpdateNowTip>Alle Prioritäten jetzt aktualisieren. Fixierte Arbeiten ändern sich nicht.</AWS_UpdateNowTip>
+  <AWS_Pins>Fixiert: {0}</AWS_Pins>
+  <AWS_PinsTip>Alle fixierten Arbeiten ansehen und einzeln lösen.</AWS_PinsTip>
+  <AWS_Legend>Legende</AWS_Legend>
+  <AWS_LegendTip>Was die Symbole in diesem Tab bedeuten. Klicke für mehr.</AWS_LegendTip>
+  <AWS_Settings>Einstellungen</AWS_Settings>
+  <AWS_SettingsCount>Einstellungen ({0})</AWS_SettingsCount>
+  <AWS_SettingsTip>Einstellungen öffnen: Tempo, Wichtigkeit der Arbeiten, Lernen und Barrierefreiheit.</AWS_SettingsTip>
+  <AWS_SettingsCountTip>Einstellungen öffnen. Vorschläge zur Wichtigkeit von Arbeiten: {0}.</AWS_SettingsCountTip>
+  <AWS_CellPinned>Fixiert (Mittelklick zum Lösen).</AWS_CellPinned>
+  <AWS_CellActive>Macht gerade diese Arbeit.</AWS_CellActive>
+  <AWS_CellActiveJob>Macht gerade: {0}</AWS_CellActiveJob>
+  <AWS_PawnExcludedTip>Du legst die Prioritäten dieses Kolonisten fest. Klicke, damit Auto das übernimmt.</AWS_PawnExcludedTip>
+  <AWS_PawnIncludedTip>Auto legt die Prioritäten dieses Kolonisten fest. Klicke, um sie selbst festzulegen.</AWS_PawnIncludedTip>
+
+  <!-- Work tab: what needs attention -->
+  <AWS_AlertsTitle>Braucht Aufmerksamkeit:</AWS_AlertsTitle>
+  <AWS_AlertsNone>Gerade braucht nichts Aufmerksamkeit.</AWS_AlertsNone>
+  <AWS_AlertsMore>+{0} weitere</AWS_AlertsMore>
+  <AWS_AlertsTip>Was bei der letzten Aktualisierung Aufmerksamkeit brauchte. Dringendes beginnt mit „!“.</AWS_AlertsTip>
+  <AWS_AlertsClick>Klicke, um auf der Karte hinzuspringen. Klicke später erneut für das nächste Ziel.</AWS_AlertsClick>
+  <AWS_AlertsGone>Nichts mehr zu zeigen. Vielleicht ist es schon erledigt.</AWS_AlertsGone>
+  <AWS_AlertFires>Brände: {0}</AWS_AlertFires>
+  <AWS_AlertRescue>Braucht Rettung: {0}</AWS_AlertRescue>
+  <AWS_AlertMedical>Braucht sofort einen Arzt: {0}</AWS_AlertMedical>
+  <AWS_AlertBlight>Kranke Pflanzen: {0}</AWS_AlertBlight>
+  <AWS_AlertMentalBreaks>Zusammenbrüche: {0}</AWS_AlertMentalBreaks>
+  <AWS_AlertHungryBabies>Hungrige Babys: {0}</AWS_AlertHungryBabies>
+  <AWS_AlertHungryPatients>Hungrige Patienten: {0}</AWS_AlertHungryPatients>
+  <AWS_AlertHungryPrisoners>Hungrige Gefangene: {0}</AWS_AlertHungryPrisoners>
+  <AWS_AlertMealsLow>Wenig frische Mahlzeiten: noch {0}</AWS_AlertMealsLow>
+  <AWS_AlertHuntingFoodLow>Wenig Nahrung, Tiere zu jagen: {0}</AWS_AlertHuntingFoodLow>
+  <AWS_AlertSpoiling>Verdirbt bald: {0}</AWS_AlertSpoiling>
+  <AWS_AlertRipeCropsAtRisk>Reife Pflanzen in Gefahr: {0}</AWS_AlertRipeCropsAtRisk>
+  <AWS_AlertLooseAnimals>Entlaufene Tiere: {0}</AWS_AlertLooseAnimals>
+  <AWS_AlertLowFuel>Wenig Brennstoff oder Munition: {0}</AWS_AlertLowFuel>
+  <AWS_AlertRepairs>Dringende Reparaturen: {0}</AWS_AlertRepairs>
+  <AWS_AlertRipeCrops>Reife Pflanzen: {0}</AWS_AlertRipeCrops>
+  <AWS_AlertExposedItems>Verfällt draußen: {0}</AWS_AlertExposedItems>
+  <AWS_AlertSwitches>Schalter umzulegen: {0}</AWS_AlertSwitches>
+  <AWS_AlertHauling>Zu transportieren: {0}</AWS_AlertHauling>
+  <AWS_AlertConstruction>Bauaufgaben: {0}</AWS_AlertConstruction>
+  <AWS_AlertMining>Abzubauende Felder: {0}</AWS_AlertMining>
+  <AWS_AlertDrills>Zu bedienende Bohrer: {0}</AWS_AlertDrills>
+  <AWS_AlertFilth>Schmutz zu putzen: {0}</AWS_AlertFilth>
+  <AWS_AlertWeathering>Verwittertes wiederherzustellen: {0}</AWS_AlertWeathering>
+
+  <!-- Work tab: the What changed list -->
+  <AWS_Changes>Änderungen</AWS_Changes>
+  <AWS_ChangesTip>Sieh, welche Prioritäten Auto geändert hat, wann, und wie viel Arbeit gewartet hat.</AWS_ChangesTip>
+  <AWS_ChangesIntro>Was Auto auf dieser Karte geändert hat, seit du das Spiel geladen hast. Kleine Änderungen zwischen niedrigen Prioritäten fehlen hier.</AWS_ChangesIntro>
+  <AWS_ChangesEmpty>Auto hat auf dieser Karte nichts geändert, seit du das Spiel geladen hast.</AWS_ChangesEmpty>
+  <AWS_ChangesJustNow>Gerade eben</AWS_ChangesJustNow>
+  <!-- {0} names, {1} how many more colonists -->
+  <AWS_ChangesMore>{0} und {1} weitere</AWS_ChangesMore>
+  <!-- {0} job, {1} one or more names -->
+  <AWS_ChangeFirst>{0} ist jetzt Priorität 1: {1}</AWS_ChangeFirst>
+  <AWS_ChangeStarted>{0} ist neu dazugekommen: {1}</AWS_ChangeStarted>
+  <AWS_ChangeNotFirst>{0} ist nicht mehr Priorität 1: {1}</AWS_ChangeNotFirst>
+  <AWS_ChangeStopped>{0} wurde entfernt: {1}</AWS_ChangeStopped>
+
+  <!-- Work tab: the Weak spots list. The sentences are shown in a row. -->
+  <AWS_Weak>Schwachstellen</AWS_Weak>
+  <AWS_WeakTip>Sieh, welche Arbeiten an einem einzigen Kolonisten hängen oder von niemandem gut beherrscht werden.</AWS_WeakTip>
+  <AWS_WeakIntro>Arbeiten, die stillstehen oder schlecht laufen könnten, wenn du einen Kolonisten verlierst. Hilft bei der Frage, wen du anwirbst oder ausbildest.</AWS_WeakIntro>
+  <AWS_WeakEmpty>Keine Schwachstellen. Keine Arbeit hängt an einem einzigen Kolonisten.</AWS_WeakEmpty>
+  <AWS_WeakWaiting>Arbeit wartet</AWS_WeakWaiting>
+  <AWS_WeakNobody>Niemand kann das.</AWS_WeakNobody>
+  <!-- {0} colonist, {1} skill name, {2} skill level -->
+  <AWS_WeakOnlyOne>Nur {0} kann das.</AWS_WeakOnlyOne>
+  <AWS_WeakOnlyOneSkill>Nur {0} kann das. {1} {2}.</AWS_WeakOnlyOneSkill>
+  <AWS_WeakLowSkill>Niemand kann das gut. Am besten ist {0}, {1} {2}.</AWS_WeakLowSkill>
+  <!-- {0} colonist, {1} skill name, {2} skill level, {3} second best colonist, {4} their level -->
+  <AWS_WeakFarAhead>Nur {0} kann das gut, {1} {2}. Danach kommt {3} mit {4}.</AWS_WeakFarAhead>
+  <!-- {0} colonist, {1} skill level -->
+  <AWS_WeakLearner>{0} ({1}) hat eine Leidenschaft dafür und würde es am schnellsten lernen.</AWS_WeakLearner>
+
+  <!-- Work tab: the line of icons under the table -->
+  <AWS_MarkMain>Hauptkraft</AWS_MarkMain>
+  <AWS_MarkHelper>Hilfskraft</AWS_MarkHelper>
+  <AWS_MarkPinned>Fixiert</AWS_MarkPinned>
+  <AWS_MarkAuto>Auto</AWS_MarkAuto>
+  <AWS_MarkManual>Von dir festgelegt</AWS_MarkManual>
+
+  <!-- Work tab: why this priority. Several are shown in a row, so each is a full sentence. -->
+  <AWS_WhyHint>Zeige auf ein Prioritätsfeld, um zu sehen, warum es diese Zahl hat.</AWS_WhyHint>
+  <!-- {0} colonist, {1} job such as "cooking", {2} priority -->
+  <AWS_WhyTitle>{0}, {1}: Priorität {2}</AWS_WhyTitle>
+  <AWS_WhyTitleNone>{0}, {1}: nicht zugeteilt</AWS_WhyTitleNone>
+  <AWS_WhyIncapable>Dieser Kolonist kann diese Arbeit nicht machen.</AWS_WhyIncapable>
+  <AWS_WhyNotManaged>Auto ändert diese Arbeit nie.</AWS_WhyNotManaged>
+  <AWS_WhyPinned>Du hast das auf {0} fixiert. Mittelklick zum Lösen.</AWS_WhyPinned>
+  <AWS_WhyPinnedOff>Du hast das als nicht zugeteilt fixiert. Mittelklick zum Lösen.</AWS_WhyPinnedOff>
+  <AWS_WhyAutoOff>Auto ist aus, also änderst nur du das.</AWS_WhyAutoOff>
+  <AWS_WhyManual>Du legst die Prioritäten dieses Kolonisten selbst fest. Klicke auf die Hand neben dem Namen, damit Auto das übernimmt.</AWS_WhyManual>
+  <AWS_WhyNotYet>Auto hat diesen Kolonisten noch nicht geprüft.</AWS_WhyNotYet>
+  <!-- {0} is someone who does the job, such as "cook" -->
+  <AWS_WhyMain>Hauptkraft ({0}).</AWS_WhyMain>
+  <AWS_WhyHelper>Zusätzliche Hilfskraft ({0}).</AWS_WhyHelper>
+  <!-- {0} such as "cook", {1} names -->
+  <AWS_WhyMainIs>Hauptkraft ({0}): {1}.</AWS_WhyMainIs>
+  <AWS_WhyAlsoMain>Zusammen mit {1}.</AWS_WhyAlsoMain>
+  <AWS_WhyListFull>Hat schon {0} andere Arbeiten, mehr vergibt Auto nicht.</AWS_WhyListFull>
+  <!-- {0} skill, {1} level, then rank and number of colonists -->
+  <AWS_WhySkillOnly>{0} {1}, sonst kann das niemand.</AWS_WhySkillOnly>
+  <AWS_WhySkillBest>{0} {1}, bester Wert von {2} Kolonisten.</AWS_WhySkillBest>
+  <AWS_WhySkillRank>{0} {1}, Platz {2} von {3} Kolonisten.</AWS_WhySkillRank>
+  <!-- {0} colonist, {1} skill level, {2} such as "doctor" -->
+  <AWS_WhyBest>Am besten ist {0} ({1}).</AWS_WhyBest>
+  <AWS_WhyBestManual>Am besten ist {0} ({1}), aber diese Prioritäten legst du fest.</AWS_WhyBestManual>
+  <AWS_WhyBestAway>Am besten ist {0} ({1}), aber gerade schlafend, eingezogen oder am Boden.</AWS_WhyBestAway>
+  <AWS_WhyBestElsewhere>Am besten ist {0} ({1}), aber schon Hauptkraft ({2}).</AWS_WhyBestElsewhere>
+  <!-- {0} jobs, {1} how many more -->
+  <AWS_WhyAfter>Macht zuerst: {0}.</AWS_WhyAfter>
+  <AWS_WhyAfterMore>Macht zuerst: {0} und {1} weitere.</AWS_WhyAfterMore>
+  <AWS_WhyUrgentElsewhere>Niedriger, weil {0} dringend ist.</AWS_WhyUrgentElsewhere>
+  <AWS_WhyProtected>Niedriger, damit Zeit für die beste Arbeit bleibt: {0}.</AWS_WhyProtected>
+  <AWS_WhyChild>Gute Arbeit für ein Kind.</AWS_WhyChild>
+  <AWS_WhyLearnedUp>Deine früheren Fixierungen erhöhen das um {0}%.</AWS_WhyLearnedUp>
+  <AWS_WhyLearnedDown>Deine früheren Fixierungen senken das um {0}%.</AWS_WhyLearnedDown>
+  <AWS_WhyImportance>Du hast die Wichtigkeit dieser Arbeit auf {0} gesetzt (normal ist {1}).</AWS_WhyImportance>
+
+  <!-- Work tab: how much work is waiting. {0} is a count, such as 24 or "40+". -->
+  <AWS_WorkNone>Gerade wartet nichts.</AWS_WorkNone>
+  <AWS_WorkReady>Es wartet nichts, aber jemand steht bereit.</AWS_WorkReady>
+  <AWS_WorkUnknown>Auto kann diese Arbeit nicht zählen, also hat sie immer jemand.</AWS_WorkUnknown>
+  <AWS_WorkFires>Brände: {0}.</AWS_WorkFires>
+  <AWS_WorkRescue>Zu retten: {0}.</AWS_WorkRescue>
+  <AWS_WorkPatientsUrgent>Patienten, die sofort einen Arzt brauchen: {0}.</AWS_WorkPatientsUrgent>
+  <AWS_WorkPatients>Patienten: {0}.</AWS_WorkPatients>
+  <AWS_WorkPatientsHungry>Hungrige Patienten: {0}.</AWS_WorkPatientsHungry>
+  <AWS_WorkSurgery>Eine Operation ist geplant.</AWS_WorkSurgery>
+  <AWS_WorkBabiesHungry>Hungrige Babys: {0}.</AWS_WorkBabiesHungry>
+  <AWS_WorkBabies>Babys: {0}.</AWS_WorkBabies>
+  <AWS_WorkChildren>Kinder: {0}.</AWS_WorkChildren>
+  <AWS_WorkMeals>Frische Mahlzeiten: {0} für {1} Kolonisten.</AWS_WorkMeals>
+  <AWS_WorkMealsLow>Nur noch {0} frische Mahlzeiten für {1} Kolonisten.</AWS_WorkMealsLow>
+  <AWS_WorkFoodDays>Die gesamte Nahrung reicht für {0} Tage.</AWS_WorkFoodDays>
+  <AWS_WorkBenches>Arbeitstische mit offenen Aufträgen: {0}.</AWS_WorkBenches>
+  <AWS_WorkBenchesShared>Andere Arbeitstische mit Aufträgen für alle: {0}.</AWS_WorkBenchesShared>
+  <AWS_WorkOther>Andere wartende Aufgaben: {0}.</AWS_WorkOther>
+  <AWS_WorkFuel>Wenig Brennstoff: {0}.</AWS_WorkFuel>
+  <AWS_WorkFuelCritical>Fast kein Brennstoff mehr: {0}.</AWS_WorkFuelCritical>
+  <AWS_WorkAmmo>Geschütze mit wenig Munition: {0}.</AWS_WorkAmmo>
+  <AWS_WorkAmmoCritical>Geschütze fast ohne Munition: {0}.</AWS_WorkAmmoCritical>
+  <AWS_WorkRepair>Beschädigte Gebäude: {0}.</AWS_WorkRepair>
+  <AWS_WorkRepairCritical>Schwer beschädigte Gebäude: {0}.</AWS_WorkRepairCritical>
+  <AWS_WorkBuild>Bauaufgaben: {0}.</AWS_WorkBuild>
+  <AWS_WorkDeconstruct>Abzureißen: {0}.</AWS_WorkDeconstruct>
+  <AWS_WorkDeliver>Zu beliefernde Baustellen: {0}.</AWS_WorkDeliver>
+  <AWS_WorkMine>Abzubauende Felder: {0}.</AWS_WorkMine>
+  <AWS_WorkDrills>Zu bedienende Bohrer: {0}.</AWS_WorkDrills>
+  <AWS_WorkBlight>Kranke Pflanzen: {0}.</AWS_WorkBlight>
+  <AWS_WorkCut>Zu schneidende Pflanzen: {0}.</AWS_WorkCut>
+  <AWS_WorkRipe>Reife Pflanzen: {0}.</AWS_WorkRipe>
+  <AWS_WorkRipeAtRisk>Reife Pflanzen in Gefahr: {0}.</AWS_WorkRipeAtRisk>
+  <AWS_WorkSow>Zu säende Felder: {0}.</AWS_WorkSow>
+  <AWS_WorkBreaks>Zu beruhigende Zusammenbrüche: {0}.</AWS_WorkBreaks>
+  <AWS_WorkPrisonersHungry>Hungrige Gefangene: {0}.</AWS_WorkPrisonersHungry>
+  <AWS_WorkPrisoners>Gefangene: {0}.</AWS_WorkPrisoners>
+  <AWS_WorkSlaves>Sklaven: {0}.</AWS_WorkSlaves>
+  <AWS_WorkLoose>Entlaufene Tiere: {0}.</AWS_WorkLoose>
+  <AWS_WorkAnimalOrders>Zu zähmende oder zu schlachtende Tiere: {0}.</AWS_WorkAnimalOrders>
+  <AWS_WorkAnimals>Tiere der Kolonie: {0}.</AWS_WorkAnimals>
+  <AWS_WorkHunt>Zu jagende Tiere: {0}.</AWS_WorkHunt>
+  <AWS_WorkFishing>Angelzonen: {0}.</AWS_WorkFishing>
+  <AWS_WorkHaul>Zu transportieren: {0}.</AWS_WorkHaul>
+  <AWS_WorkHaulUrgent>Dringend zu transportieren: {0}.</AWS_WorkHaulUrgent>
+  <AWS_WorkSpoiling>Verdirbt bald: {0}.</AWS_WorkSpoiling>
+  <AWS_WorkWearing>Verfällt draußen: {0}.</AWS_WorkWearing>
+  <AWS_WorkFilth>Schmutz zu putzen: {0}.</AWS_WorkFilth>
+  <AWS_WorkRestore>Verwittertes wiederherzustellen: {0}.</AWS_WorkRestore>
+  <AWS_WorkResearch>Ein Forschungsprojekt läuft.</AWS_WorkResearch>
+  <AWS_WorkStudy>Zu untersuchen: {0}.</AWS_WorkStudy>
+  <AWS_WorkScanners>Zu bedienende Scanner: {0}.</AWS_WorkScanners>
+  <AWS_WorkSwitches>Schalter umzulegen: {0}.</AWS_WorkSwitches>
+  <AWS_WorkBodies>Leichen, um die sich jemand kümmern muss: {0}.</AWS_WorkBodies>
+
+  <!-- Work tab: pin list -->
+  <AWS_PinsTitle>Fixierte Arbeiten</AWS_PinsTitle>
+  <AWS_PinsIntro>Auto ändert diese nie. Die Liste umfasst alle Karten dieses Spielstands.</AWS_PinsIntro>
+  <AWS_PinsEmpty>Nichts ist fixiert. Mittelklicke auf ein Prioritätsfeld, um es zu fixieren, oder ändere seine Zahl, während Auto an ist. Auto lässt es dann in Ruhe.</AWS_PinsEmpty>
+  <AWS_PinsPriority>Priorität {0}</AWS_PinsPriority>
+  <AWS_PinsOff>Nicht zugeteilt</AWS_PinsOff>
+  <AWS_PinsGone>Nicht mehr hier</AWS_PinsGone>
+  <AWS_UnpinOne>Lösen</AWS_UnpinOne>
+  <AWS_UnpinAll>Alle lösen</AWS_UnpinAll>
+  <AWS_UnpinConfirm>Alle fixierten Arbeiten ({0}) in diesem Spielstand auf allen Karten lösen?\n\nAuto kann sie dann ändern. Das lässt sich nicht rückgängig machen.</AWS_UnpinConfirm>
+
+  <!-- Work tab: legend -->
+  <AWS_LegendNumbers>Priorität. 1 wird zuerst gemacht, höhere Zahlen später. Ein leeres Feld heißt, dass der Kolonist diese Arbeit nicht macht.</AWS_LegendNumbers>
+  <AWS_LegendMain>Hauptkraft. Auto hat diesen Kolonisten ausgewählt, um die Arbeit zuerst zu machen.</AWS_LegendMain>
+  <AWS_LegendHelper>Hilfskraft. Von Auto hinzugefügt, weil es mehr Arbeit gibt, als die Hauptkraft schafft.</AWS_LegendHelper>
+  <AWS_LegendPin>Fixiert. Auto ändert dieses Feld nie. Mittelklicke auf ein beliebiges Feld, um es zu fixieren oder zu lösen. Eine Zahl zu ändern, während Auto an ist, fixiert sie ebenfalls.</AWS_LegendPin>
+  <AWS_LegendActive>Die Arbeit, die dieser Kolonist gerade macht.</AWS_LegendActive>
+  <AWS_LegendIncluded>Auto legt die Prioritäten dieses Kolonisten fest. Klicke, um sie selbst festzulegen.</AWS_LegendIncluded>
+  <AWS_LegendExcluded>Du legst die Prioritäten dieses Kolonisten fest. Klicke, damit Auto das übernimmt.</AWS_LegendExcluded>
+  <AWS_LegendWhy>Zeige auf ein beliebiges Prioritätsfeld, und das Feld unter der Tabelle sagt, warum es diese Zahl hat. Ein Plus nach einer Anzahl, etwa 40+, heißt, dass es mehr sein können.</AWS_LegendWhy>
+
+  <!-- Mod settings: sections -->
+  <AWS_SectionGeneral>Allgemein</AWS_SectionGeneral>
+  <AWS_SectionJobs>Wichtigkeit</AWS_SectionJobs>
+  <AWS_SectionJobsCount>Wichtigkeit ({0} neu)</AWS_SectionJobsCount>
+  <AWS_SectionLearning>Lernen</AWS_SectionLearning>
+  <AWS_SectionAccessibility>Barrierefreiheit</AWS_SectionAccessibility>
+  <AWS_SectionAdvanced>Erweitert</AWS_SectionAdvanced>
+  <AWS_Close>Schließen</AWS_Close>
+  <AWS_Cancel>Abbrechen</AWS_Cancel>
+  <AWS_On>An</AWS_On>
+  <AWS_Off>Aus</AWS_Off>
+  <AWS_NeedsColony>Lade einen Spielstand und öffne eine Koloniekarte, um das zu nutzen.</AWS_NeedsColony>
+
+  <!-- Mod settings: general -->
+  <AWS_Speed>Tempo</AWS_Speed>
+  <AWS_SpeedDesc>Wie oft sich Prioritäten ändern können. Wähle „Große Kolonie“, wenn sich das Spiel langsam anfühlt.</AWS_SpeedDesc>
+  <AWS_SpeedCustom>Du hast unter „Erweitert“ eigene Zeiten eingestellt. Wähle ein Tempo, um sie zu ersetzen.</AWS_SpeedCustom>
+  <AWS_SpeedFast>Schnell</AWS_SpeedFast>
+  <AWS_SpeedBalanced>Ausgewogen</AWS_SpeedBalanced>
+  <AWS_SpeedLargeColony>Große Kolonie</AWS_SpeedLargeColony>
+  <AWS_Numbers>Prioritätszahlen</AWS_Numbers>
+  <AWS_NumbersDesc>1 wird zuerst gemacht. Das normale Spiel nutzt 1-4.</AWS_NumbersDesc>
+  <AWS_Experts>Könner bei ihrer besten Arbeit lassen</AWS_Experts>
+  <AWS_ExpertsDesc>Fähige Kolonisten transportieren und putzen weniger, solange es für sie eigene Arbeit gibt.</AWS_ExpertsDesc>
+  <AWS_ExpertsOff>Aus</AWS_ExpertsOff>
+  <AWS_ExpertsNormal>Normal</AWS_ExpertsNormal>
+  <AWS_ExpertsStrict>Streng</AWS_ExpertsStrict>
+  <AWS_MainWorker>Jeder Arbeit eine Hauptkraft geben</AWS_MainWorker>
+  <AWS_MainWorkerDesc>Jede Arbeit, auf der etwas wartet, bekommt eine eigene Hauptkraft, bevor irgendeine Arbeit zusätzliche Hilfe bekommt.</AWS_MainWorkerDesc>
+  <AWS_Restore>Ursprüngliche Prioritäten wiederherstellen</AWS_Restore>
+  <AWS_RestoreDesc>Schaltet Auto aus und stellt die Prioritäten wieder her, die jeder Kolonist hatte, bevor die Mod sie in diesem Spielstand zum ersten Mal geändert hat. Bei Spielständen von vor Version 1.5.0 sind das die Prioritäten zum Zeitpunkt des Updates.</AWS_RestoreDesc>
+  <AWS_RestoreNothing>Nichts wiederherzustellen. Die Mod hat in diesem Spielstand noch keine Prioritäten geändert.</AWS_RestoreNothing>
+  <AWS_RestoreButton>Wiederherstellen</AWS_RestoreButton>
+  <AWS_RestoreConfirm>Auto ausschalten und bei allen Kolonisten die Prioritäten wiederherstellen, die sie vor der ersten Änderung durch die Mod hatten?\n\nDas ersetzt ihre aktuellen Prioritäten.</AWS_RestoreConfirm>
+  <AWS_ResetSettings>Alle Einstellungen zurücksetzen</AWS_ResetSettings>
+  <AWS_ResetSettingsDesc>Setzt jede Einstellung in diesem Fenster auf den Auslieferungszustand zurück. Gilt für alle deine Spielstände.</AWS_ResetSettingsDesc>
+  <AWS_ResetButton>Zurücksetzen</AWS_ResetButton>
+  <AWS_ResetSettingsConfirm>Alle Einstellungen zurücksetzen, auch jede von dir geänderte Wichtigkeit?\n\nDas gilt für alle deine Spielstände und lässt sich nicht rückgängig machen. Deine Fixierungen und was die Mod daraus gelernt hat, bleiben erhalten.</AWS_ResetSettingsConfirm>
+
+  <!-- Mod settings: job importance -->
+  <AWS_JobsIntro>Ziehe nach rechts, damit eine Arbeit für die ganze Kolonie wichtiger wird, oder nach links, damit sie weniger wichtig wird. Arbeiten mit dem Knopf „Rückgängig“ haben nicht ihren normalen Wert.</AWS_JobsIntro>
+  <AWS_Search>Suchen</AWS_Search>
+  <AWS_JobsReset>Alle Arbeiten zurücksetzen</AWS_JobsReset>
+  <AWS_JobsResetConfirm>Alle geänderten Arbeiten ({0}) auf ihre normale Wichtigkeit zurücksetzen?\n\nDas gilt für alle deine Spielstände und lässt sich nicht rückgängig machen.</AWS_JobsResetConfirm>
+  <AWS_JobsNoMatch>Keine Arbeit passt zu deiner Suche.</AWS_JobsNoMatch>
+  <AWS_JobNormal>Normal: {0}</AWS_JobNormal>
+  <AWS_JobUndo>Rückgängig</AWS_JobUndo>
+  <AWS_JobUndoTip>Zurück zum normalen Wert {0}.</AWS_JobUndoTip>
+  <AWS_SuggestionsReady>Deine Fixierungen legen Änderungen nahe. Betroffene Arbeiten: {0}.</AWS_SuggestionsReady>
+  <AWS_SuggestionsUseAll>Alle übernehmen</AWS_SuggestionsUseAll>
+  <AWS_SuggestionsNotNow>Nicht jetzt</AWS_SuggestionsNotNow>
+  <AWS_SuggestionsNever>Nicht mehr vorschlagen</AWS_SuggestionsNever>
+  <AWS_SuggestionsDisabled>Vorschläge sind aus. Du kannst sie in den Mod-Einstellungen unter „Lernen“ wieder einschalten.</AWS_SuggestionsDisabled>
+  <AWS_SuggestionsApplied>Wichtigkeit geändert. Betroffene Arbeiten: {0}.</AWS_SuggestionsApplied>
+  <AWS_SuggestionUse>{0} übernehmen</AWS_SuggestionUse>
+  <AWS_SuggestionUseTip>Diese Arbeit von {0} auf {1} ändern, basierend auf deinen Fixierungen.</AWS_SuggestionUseTip>
+
+  <!-- Mod settings: learning -->
+  <AWS_Learn>Aus meinen Fixierungen lernen</AWS_Learn>
+  <AWS_LearnDesc>Wenn du eine Arbeit fixierst, passt sich die Mod langsam an deine Wahl an. Wenn du das ausschaltest, bleibt das Gelernte erhalten, wird aber nicht mehr genutzt.</AWS_LearnDesc>
+  <AWS_LearnStrength>Lernstärke</AWS_LearnStrength>
+  <AWS_LearnStrengthDesc>Wie stark jede Fixierung die Vorlieben der Mod ändert.</AWS_LearnStrengthDesc>
+  <AWS_Suggest>Änderungen der Wichtigkeit vorschlagen</AWS_Suggest>
+  <AWS_SuggestDesc>Zeigt unter „Wichtigkeit“ einen Vorschlag, wenn deine Fixierungen nicht mehr zu den Werten dort passen.</AWS_SuggestDesc>
+  <AWS_Forget>Gelerntes vergessen</AWS_Forget>
+  <AWS_ForgetDesc>Löscht gelernte Vorlieben in diesem Spielstand: {0}. Deine Fixierungen bleiben.</AWS_ForgetDesc>
+  <AWS_ForgetNothing>In diesem Spielstand wurde noch nichts gelernt.</AWS_ForgetNothing>
+  <AWS_ForgetButton>Vergessen</AWS_ForgetButton>
+  <AWS_ForgetConfirm>Alle gelernten Vorlieben ({0}) in diesem Spielstand vergessen?\n\nDas lässt sich nicht rückgängig machen. Deine Fixierungen bleiben.</AWS_ForgetConfirm>
+  <AWS_ForgetDone>Die Mod hat vergessen, was sie in diesem Spielstand gelernt hat.</AWS_ForgetDone>
+
+  <!-- Mod settings: accessibility -->
+  <AWS_ColorSafe>Zahlen für Farbenblinde</AWS_ColorSafe>
+  <AWS_ColorSafeDesc>Prioritätszahlen gehen von hellem Gelb über Blau zu Grau statt Grün, Gelb und Grau.</AWS_ColorSafeDesc>
+  <AWS_LargerText>Größerer Text</AWS_LargerText>
+  <AWS_LargerTextDesc>Für die Fenster dieser Mod und ihre Teile des Arbeitstabs. Der Text des Spiels selbst hat eine eigene Größeneinstellung.</AWS_LargerTextDesc>
+  <AWS_ModernFont>Moderne Schrift</AWS_ModernFont>
+  <AWS_ModernFontDesc>Für die Fenster dieser Mod und ihre Teile des Arbeitstabs. Nutzt eine Schrift, die schon auf deinem Computer ist.</AWS_ModernFontDesc>
+  <AWS_LessMotion>Weniger Bewegung</AWS_LessMotion>
+  <AWS_LessMotionDesc>Der Rahmen um die aktuelle Arbeit eines Kolonisten steht still.</AWS_LessMotionDesc>
+
+  <!-- Mod settings: advanced -->
+  <AWS_AdvancedIntro>Die meisten Kolonien brauchen das nicht. „Tempo“ unter „Allgemein“ stellt alle drei auf einmal ein.</AWS_AdvancedIntro>
+  <AWS_Seconds>Alle {0} Sekunden</AWS_Seconds>
+  <AWS_Recalc>Prioritäten aktualisieren</AWS_Recalc>
+  <AWS_RecalcDesc>Gemessen bei normaler Spielgeschwindigkeit. Kürzer reagiert schneller, kostet aber mehr Leistung.</AWS_RecalcDesc>
+  <AWS_Emergency>Nach Notfällen suchen</AWS_Emergency>
+  <AWS_EmergencyDesc>Brände, Pflanzenkrankheiten, Blutungen, Kolonisten, die Rettung brauchen, und Ähnliches.</AWS_EmergencyDesc>
+  <AWS_UpdateTime>Zeit pro Aktualisierung</AWS_UpdateTime>
+  <!-- {0} and {1} milliseconds -->
+  <AWS_UpdateTimeDesc>Die letzte Aktualisierung hat {0} ms gedauert. Der Durchschnitt liegt bei {1} ms. Aktualisiert wird nach der Zeit oben, nicht in jedem Bild.</AWS_UpdateTimeDesc>
+  <AWS_UpdateTimeNone>Noch keine Aktualisierung, seit du das Spiel geladen hast.</AWS_UpdateTimeNone>
+  <AWS_Steady>Kleine Änderungen ignorieren</AWS_Steady>
+  <AWS_SteadyDesc>Höhere Werte halten Kolonisten länger bei denselben Arbeiten.</AWS_SteadyDesc>
+
+</LanguageData>

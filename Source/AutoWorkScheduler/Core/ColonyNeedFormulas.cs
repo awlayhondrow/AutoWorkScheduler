@@ -1,0 +1,307 @@
+using System;
+using Verse;
+
+namespace AutoWorkScheduler
+{
+    /// <summary>Turns scan results into a need per job: 0 is no work, 1.05 and up is a crunch.</summary>
+    public static class ColonyNeedFormulas
+    {
+        public static float EvaluateNeed(ColonyMapMetrics m, WorkTypeDef workType, NeedSensorKind sensor, int colonistCount)
+        {
+            WorkSplits splits = m.Splits;
+            int safePop = Math.Max(1, colonistCount);
+
+            if (m.BlightCount > 0 && workType.defName == "PlantCutting")
+            {
+                return Math.Min(1.40f, 1.15f + Clamp01(m.BlightCount / (safePop * 6f)) * 0.25f);
+            }
+
+            if (m.FlickCount > 0 && workType.defName == "Flicker")
+            {
+                return Math.Min(1.35f, 1.15f + (m.FlickCount * 0.05f));
+            }
+
+            if (workType.defName == "Hunting")
+            {
+                if (m.HuntCount == 0) return 0.0f;
+                if (m.EdibleNutrition <= safePop * 1.5f)
+                    return Math.Min(1.30f, 1.12f + Clamp01(m.HuntCount / 6f) * 0.18f);
+                return Math.Min(1.10f, 0.55f + Clamp01(m.HuntCount / Math.Max(4f, safePop * 1.2f)) * 0.55f);
+            }
+
+            switch (sensor)
+            {
+                case NeedSensorKind.Firefighting:
+                    return m.FireCount > 0 ? 1.5f : 0.95f;
+
+                case NeedSensorKind.FieldRescue:
+                    return (m.BleedingDownedCount > 0 || m.SarDesignationCount > 0) ? 1.45f : 0.85f;
+
+                case NeedSensorKind.Casevac:
+                    int casTotal = Math.Max(m.SarDesignationCount, m.RescueCount);
+                    return casTotal > 0 ? Math.Min(1.4f, 1.0f + (casTotal * 0.15f)) : 0.65f;
+
+                case NeedSensorKind.MedicalEmergency:
+                    if (m.UrgentMedicalCount > 0 || m.BleedingDownedCount > 0) return 1.45f;
+                    if (m.RescueCount > 0)
+                        return Math.Min(1.40f, 1.20f + (m.RescueCount * 0.10f));
+                    if (!splits.Nursing && m.HungryPatientCount > 0)
+                        return Math.Min(1.30f, 1.12f + (m.HungryPatientCount * 0.08f));
+                    return m.RoutineMedicalCount > 0 ? 1.05f : 0.85f;
+
+                case NeedSensorKind.MedicalNursing:
+                    if (m.HungryPatientCount > 0)
+                        return Math.Min(1.30f, 1.10f + (m.HungryPatientCount * 0.08f));
+                    return (m.UrgentMedicalCount + m.RoutineMedicalCount) > 0 ? 0.9f : 0.35f;
+
+                case NeedSensorKind.Childcare:
+                    if (m.HungryBabyCount > 0)
+                        return Math.Min(1.35f, 1.15f + (m.HungryBabyCount * 0.08f));
+                    if (m.BabyCount > 0) return 0.90f;
+                    return m.ChildCount > 0 ? 0.85f : 0.0f;
+
+                case NeedSensorKind.MedicalSurgery:
+                    return m.HasSurgeries ? 0.95f : 0.0f;
+
+                case NeedSensorKind.UrgentHaul:
+                    return m.UrgentHaulCount > 0
+                        ? Math.Min(1.45f, 1.15f + (m.UrgentHaulCount / (safePop * 6f)) * 0.3f)
+                        : 0.95f;
+
+                case NeedSensorKind.Cooking:
+                    float target = safePop * 3.2f;
+                    float current = m.EdibleNutrition;
+                    float cookNeed;
+                    if (current <= safePop * 1.2f) cookNeed = 1.35f;
+                    else if (current >= target) cookNeed = 0.2f;
+                    else cookNeed = Clamp01(1.0f - (current / target)) + 0.25f;
+
+                    // A full larder of raw food does not feed anyone until it is cooked.
+                    float rawFood = current - m.FreshMealNutrition - m.PackedMealNutrition;
+                    if (m.HasActiveMealBill && rawFood >= 0.5f && m.FreshMealNutrition < target)
+                    {
+                        float mealFloor = m.FreshMealNutrition < safePop * 0.45f ? 1.12f
+                            : m.FreshMealNutrition < safePop * 1.2f ? 0.90f
+                            : 0.70f;
+                        if (mealFloor > cookNeed) cookNeed = mealFloor;
+                    }
+                    if (m.ActiveBenchesByWork.TryGetValue(workType, out int cookBenches) && cookBenches > 0 && cookNeed < 0.50f)
+                    {
+                        cookNeed = 0.50f;
+                    }
+                    return cookNeed;
+
+                case NeedSensorKind.Refueling:
+                    if (m.CriticalRefuelCount > 0)
+                        return Math.Min(1.35f, 1.10f + (m.CriticalRefuelCount * 0.08f));
+                    if (m.RefuelNeededCount > 0)
+                        return Math.Min(1.25f, 0.75f + Clamp01(m.RefuelNeededCount / 4f) * 0.50f);
+                    return m.TotalRefuelableCount > 0 ? 0.32f : 0.0f;
+
+                case NeedSensorKind.Rearming:
+                    if (m.CriticalRearmCount > 0)
+                        return Math.Min(1.35f, 1.10f + (m.CriticalRearmCount * 0.08f));
+                    if (m.RearmNeededCount > 0)
+                        return Math.Min(1.30f, 0.80f + Clamp01(m.RearmNeededCount / 3f) * 0.50f);
+                    return m.TotalTurretRefuelableCount > 0 ? 0.32f : 0.0f;
+
+                case NeedSensorKind.Repair:
+                    if (m.CriticalRepairCount > 0)
+                        return Math.Min(1.30f, 1.08f + (m.CriticalRepairCount * 0.07f));
+                    if (m.RepairableBuildingCount > 0)
+                        return Math.Min(1.25f, 0.75f + Clamp01(m.RepairableBuildingCount / 8f) * 0.50f);
+                    return m.ColonistBuildingCount > 0 ? 0.32f : 0.0f;
+
+                case NeedSensorKind.Maintenance:
+                    int critMaint = m.CriticalRepairCount + m.CriticalRefuelCount + m.CriticalRearmCount;
+                    if (critMaint > 0)
+                        return Math.Min(1.35f, 1.10f + (critMaint * 0.07f));
+                    int maintTasks = m.RepairableBuildingCount + m.RefuelNeededCount + m.RearmNeededCount;
+                    if (maintTasks > 0)
+                        return Math.Min(1.25f, 0.75f + Clamp01(maintTasks / 6f) * 0.50f);
+                    return m.ColonistBuildingCount > 0 ? 0.32f : 0.0f;
+
+                case NeedSensorKind.Construction:
+                    float buildNeed = 0f;
+                    int totalConst = m.BuilderTaskCount;
+                    if (totalConst > 0)
+                    {
+                        float constCrunchThresh = Math.Max(20f, safePop * 3f);
+                        buildNeed = totalConst >= constCrunchThresh
+                            ? Math.Min(1.30f, 1.05f + Clamp01((totalConst - constCrunchThresh) / constCrunchThresh) * 0.25f)
+                            : 0.45f + Clamp01(totalConst / constCrunchThresh) * 0.55f;
+                    }
+                    if (!splits.Repair)
+                    {
+                        if (m.CriticalRepairCount > 0)
+                        {
+                            float repSpike = Math.Min(1.30f, 1.08f + (m.CriticalRepairCount * 0.07f));
+                            if (repSpike > buildNeed) buildNeed = repSpike;
+                        }
+                        else if (m.RepairableBuildingCount > 0)
+                        {
+                            float repFloor = Math.Min(0.85f, 0.45f + Clamp01(m.RepairableBuildingCount / 8f) * 0.40f);
+                            if (repFloor > buildNeed) buildNeed = repFloor;
+                        }
+                    }
+                    return buildNeed;
+
+                case NeedSensorKind.Deconstruct:
+                    if (m.DeconstructCount == 0) return 0.0f;
+                    float deconstThresh = Math.Max(20f, safePop * 3f);
+                    return m.DeconstructCount >= deconstThresh
+                        ? Math.Min(1.30f, 1.05f + Clamp01((m.DeconstructCount - deconstThresh) / deconstThresh) * 0.25f)
+                        : 0.45f + Clamp01(m.DeconstructCount / deconstThresh) * 0.55f;
+
+                case NeedSensorKind.Mining:
+                    int totalMine = m.MineCount + (m.DrillsForMiners * 8);
+                    if (totalMine == 0) return 0.0f;
+                    float mineCrunchThresh = Math.Max(24f, safePop * 4f);
+                    return totalMine >= mineCrunchThresh
+                        ? Math.Min(1.25f, 1.05f + Clamp01((totalMine - mineCrunchThresh) / mineCrunchThresh) * 0.20f)
+                        : 0.45f + Clamp01(totalMine / mineCrunchThresh) * 0.55f;
+
+                case NeedSensorKind.PlantCutting:
+                    if (m.BlightCount > 0)
+                        return Math.Min(1.40f, 1.15f + Clamp01(m.BlightCount / (safePop * 6f)) * 0.25f);
+                    return m.PlantCutCount > 0 ? Math.Min(1.20f, 0.55f + Clamp01(m.PlantCutCount / (safePop * 8f)) * 0.65f) : 0.0f;
+
+                case NeedSensorKind.Growing:
+                    if (!m.HasGrowingZone) return 0.0f;
+                    if (!splits.Harvesting && m.RipeCropCount > 0) return HarvestNeed(m, safePop);
+                    if (m.SowableCellCount > 0)
+                    {
+                        float denom = Math.Max(1f, Math.Min(ColonyMapMetrics.MaxSowableCellCap, safePop * 10f));
+                        return Math.Min(1.10f, 0.65f + Clamp01(m.SowableCellCount / denom) * 0.45f);
+                    }
+                    return 0.30f;
+
+                case NeedSensorKind.Warden:
+                    if (m.CalmableMentalBreakCount > 0)
+                        return Math.Min(1.35f, 1.15f + (m.CalmableMentalBreakCount * 0.08f));
+                    if (m.HungryPrisonerCount > 0)
+                        return Math.Min(1.30f, 1.10f + (m.HungryPrisonerCount * 0.08f));
+                    if (m.PrisonerCount > 0) return 0.90f;
+                    if (m.SlaveCount > 0) return 0.75f;
+                    return 0.0f;
+
+                case NeedSensorKind.Handling:
+                    // Hunger does not count: handlers do not feed healthy animals.
+                    if (m.RoamingAnimalCount > 0)
+                        return Math.Min(1.30f, 1.05f + Clamp01(m.RoamingAnimalCount / 4f) * 0.25f);
+                    int handleOrders = m.SlaughterCount + (splits.Training ? 0 : m.TameCount);
+                    if (handleOrders > 0)
+                        return Math.Min(0.95f, 0.60f + Clamp01(handleOrders / 5f) * 0.35f);
+                    return m.ColonyAnimalCount > 0 ? 0.55f : 0.0f;
+
+                case NeedSensorKind.WorkTableBills:
+                    m.ActiveBenchesByWork.TryGetValue(workType, out int benches);
+                    m.ExtraTasksByWork.TryGetValue(workType, out int extraTasks);
+                    int billTotal = benches + m.UnspecifiedWorkBills + extraTasks;
+                    if (billTotal == 0) return 0.0f;
+                    return Math.Min(1.00f, 0.45f + Clamp01(billTotal / 4f) * 0.55f);
+
+                case NeedSensorKind.GeneralHauling:
+                    return GeneralHaulNeed(m, safePop);
+
+                case NeedSensorKind.Hauling:
+                    // With general hauling split off, this job keeps refueling, rearming and filling hoppers.
+                    float baseHaul = splits.GeneralHauling ? 0.30f : GeneralHaulNeed(m, safePop);
+                    if (!splits.Refueling)
+                    {
+                        if (m.CriticalRefuelCount > 0)
+                        {
+                            float refuelSpike = Math.Min(1.35f, 1.10f + (m.CriticalRefuelCount * 0.08f));
+                            if (refuelSpike > baseHaul) baseHaul = refuelSpike;
+                        }
+                        else if (m.RefuelNeededCount > 0)
+                        {
+                            float refFloor = Math.Min(0.85f, 0.45f + Clamp01(m.RefuelNeededCount / 4f) * 0.40f);
+                            if (refFloor > baseHaul) baseHaul = refFloor;
+                        }
+                    }
+                    if (!splits.Rearming)
+                    {
+                        if (m.CriticalRearmCount > 0)
+                        {
+                            float rearmSpike = Math.Min(1.35f, 1.10f + (m.CriticalRearmCount * 0.08f));
+                            if (rearmSpike > baseHaul) baseHaul = rearmSpike;
+                        }
+                        else if (m.RearmNeededCount > 0)
+                        {
+                            float rearmFloor = Math.Min(0.85f, 0.45f + Clamp01(m.RearmNeededCount / 3f) * 0.40f);
+                            if (rearmFloor > baseHaul) baseHaul = rearmFloor;
+                        }
+                    }
+                    return baseHaul;
+
+                case NeedSensorKind.Cleaning:
+                    int totalClean = m.FilthCount + (m.WeatheringRestoreCount * 3);
+                    float cleanCrunchThresh = Math.Max(25f, safePop * 5f);
+                    float cleanNeed = totalClean >= cleanCrunchThresh
+                        ? Math.Min(1.30f, 1.05f + Clamp01((totalClean - cleanCrunchThresh) / cleanCrunchThresh) * 0.25f)
+                        : Clamp01(totalClean / cleanCrunchThresh);
+                    return m.WeatheringRestoreCount > 0 ? Math.Max(0.35f, cleanNeed) : cleanNeed;
+
+                case NeedSensorKind.Research:
+                    if (m.HasResearchProject) return 0.42f;
+                    return (m.StudiableCount > 0 || (!splits.Scanning && m.ActiveScannerCount > 0)) ? 0.50f : 0.0f;
+
+                case NeedSensorKind.Scanning:
+                    return m.ActiveScannerCount > 0 ? 0.50f : 0.0f;
+
+                case NeedSensorKind.DarkStudy:
+                    return m.DarkStudiableCount > 0 ? Math.Min(1.0f, 0.65f + (m.DarkStudiableCount * 0.1f)) : 0.0f;
+
+                case NeedSensorKind.Fishing:
+                    if (m.ActiveFishingZoneCount == 0) return 0.0f;
+                    return m.EdibleNutrition <= safePop * 1.5f ? 1.0f : 0.50f;
+
+                case NeedSensorKind.AnimalTraining:
+                    if (m.TameCount > 0) return Math.Min(0.95f, 0.60f + Clamp01(m.TameCount / 5f) * 0.35f);
+                    return m.ColonyAnimalCount > 0 ? 0.55f : 0.0f;
+
+                case NeedSensorKind.Harvesting:
+                    return m.RipeCropCount > 0 ? HarvestNeed(m, safePop) : 0.0f;
+
+                case NeedSensorKind.Drilling:
+                    return m.ActiveDeepDrillCount > 0 ? Math.Min(1.0f, 0.45f + (m.ActiveDeepDrillCount * 0.15f)) : 0.0f;
+
+                case NeedSensorKind.ConstructionDelivery:
+                    int deliverSites = m.ConstructionTaskCount - m.SmoothAndRemoveFloorCount;
+                    return deliverSites > 0 ? Math.Min(1.0f, 0.45f + Clamp01(deliverSites / Math.Max(20f, safePop * 3f)) * 0.55f) : 0.0f;
+
+                case NeedSensorKind.Mortuary:
+                    m.ActiveBenchesByWork.TryGetValue(workType, out int mortuaryBenches);
+                    int bodies = m.CorpseCount + mortuaryBenches;
+                    return bodies > 0 ? Math.Min(0.90f, 0.45f + (bodies * 0.08f)) : 0.0f;
+
+                default:
+                    return workType.naturalPriority >= 1000 ? 0.65f : 0.4f;
+            }
+        }
+
+        private static float HarvestNeed(ColonyMapMetrics m, int safePop)
+        {
+            float denom = Math.Max(1f, Math.Min(ColonyMapMetrics.MaxRipeCropCap, safePop * 6f));
+            return m.ThreatenedRipeCropCount > 0
+                ? Math.Min(1.45f, 1.20f + Clamp01(m.ThreatenedRipeCropCount / denom) * 0.25f)
+                : Math.Min(1.30f, 0.90f + Clamp01(m.RipeCropCount / denom) * 0.40f);
+        }
+
+        private static float GeneralHaulNeed(ColonyMapMetrics m, int safePop)
+        {
+            float crunchThresh = Math.Max(35f, safePop * 7f);
+            float need = m.HaulableCount >= crunchThresh
+                ? Math.Min(1.30f, 1.05f + Clamp01((m.HaulableCount - crunchThresh) / crunchThresh) * 0.25f)
+                : Clamp01(m.HaulableCount / crunchThresh);
+
+            int urgentItems = m.SpoilingHaulCount + m.DeterioratingHaulCount;
+            return urgentItems > 0
+                ? Math.Max(need, Math.Min(1.35f, 1.05f + Clamp01(urgentItems / 8f) * 0.30f))
+                : need;
+        }
+
+        private static float Clamp01(float v) => v < 0f ? 0f : (v > 1f ? 1f : v);
+    }
+}

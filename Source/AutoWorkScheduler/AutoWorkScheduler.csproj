@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <OutputPath>..\..\Mod\1.7\Assemblies\</OutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <DebugType>portable</DebugType>
+    <!-- About.xml is the only place the version is written. -->
+    <Version>$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText('$(MSBuildProjectDirectory)\..\..\Mod\About\About.xml')), '(?&lt;=&lt;modVersion&gt;)[\d.]+'))</Version>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <!-- Keeps the local folder path out of the shipped DLL and PDB. -->
+    <PathMap>$(MSBuildProjectDirectory)=/AutoWorkScheduler</PathMap>
+    <EnableSourceLink>false</EnableSourceLink>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Krafs.Rimworld.Ref" Version="1.7.5041" />
+    <PackageReference Include="Lib.Harmony" Version="3.0.0-rc.12" ExcludeAssets="runtime" />
+  </ItemGroup>
+</Project>

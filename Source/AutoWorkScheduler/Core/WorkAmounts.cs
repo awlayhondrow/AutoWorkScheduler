@@ -1,0 +1,188 @@
+using System;
+using System.Collections.Generic;
+using Verse;
+
+namespace AutoWorkScheduler
+{
+    /// <summary>
+    /// Says how much work is waiting for a job, in numbers a player can check on the map.
+    /// Follows the same order as ColonyNeedFormulas, so the number shown is the one that set the need.
+    /// </summary>
+    public static class WorkAmounts
+    {
+        // What an adult colonist eats in a day.
+        private const float NutritionPerDay = 1.6f;
+
+        public static void Describe(ColonyMapMetrics m, WorkTypeDef work, NeedSensorKind sensor, int colonistCount, float need, List<Reason> reasons)
+        {
+            int pop = Math.Max(1, colonistCount);
+            int before = reasons.Count;
+
+            // Adds the count if there is any, and says whether it did.
+            bool Add(string key, int count, int limit = int.MaxValue)
+            {
+                if (count <= 0) return false;
+                reasons.Add(new Reason(key, ColonyMapMetrics.Shown(count, limit)));
+                return true;
+            }
+            void AddFood() => reasons.Add(new Reason("AWS_WorkFoodDays", PriorityExplainer.Number(m.EdibleNutrition / (pop * NutritionPerDay))));
+
+            bool AddRefuel() => Add("AWS_WorkFuelCritical", m.CriticalRefuelCount) || Add("AWS_WorkFuel", m.RefuelNeededCount);
+            bool AddRearm() => Add("AWS_WorkAmmoCritical", m.CriticalRearmCount) || Add("AWS_WorkAmmo", m.RearmNeededCount);
+            bool AddRepair() => Add("AWS_WorkRepairCritical", m.CriticalRepairCount, ColonyMapMetrics.MaxCriticalRepairs) || Add("AWS_WorkRepair", m.RepairableBuildingCount);
+            bool AddHarvest() => Add("AWS_WorkRipeAtRisk", m.ThreatenedRipeCropCount, ColonyMapMetrics.MaxRipeCropCap) || Add("AWS_WorkRipe", m.RipeCropCount, ColonyMapMetrics.MaxRipeCropCap);
+            void AddHaul()
+            {
+                Add("AWS_WorkHaul", m.HaulableCount);
+                Add("AWS_WorkSpoiling", m.SpoilingHaulCount, ColonyMapMetrics.MaxUrgentHaulScan);
+                Add("AWS_WorkWearing", m.DeterioratingHaulCount, ColonyMapMetrics.MaxUrgentHaulScan);
+            }
+
+            if (work.defName == "Flicker")
+            {
+                Add("AWS_WorkSwitches", m.FlickCount);
+            }
+            else if (work.defName == "Hunting")
+            {
+                if (Add("AWS_WorkHunt", m.HuntCount)) AddFood();
+            }
+            else if (work.defName == "PlantCutting" && Add("AWS_WorkBlight", m.BlightCount))
+            {
+            }
+            else
+            {
+                switch (sensor)
+                {
+                    case NeedSensorKind.Firefighting:
+                        Add("AWS_WorkFires", m.FireCount);
+                        break;
+                    case NeedSensorKind.FieldRescue:
+                        Add("AWS_WorkRescue", Math.Max(m.BleedingDownedCount, m.SarDesignationCount));
+                        break;
+                    case NeedSensorKind.Casevac:
+                        Add("AWS_WorkRescue", Math.Max(m.SarDesignationCount, m.RescueCount));
+                        break;
+                    case NeedSensorKind.MedicalEmergency:
+                        bool emergency = Add("AWS_WorkPatientsUrgent", Math.Max(m.UrgentMedicalCount, m.BleedingDownedCount))
+                            || Add("AWS_WorkRescue", m.RescueCount)
+                            || (!m.Splits.Nursing && Add("AWS_WorkPatientsHungry", m.HungryPatientCount));
+                        if (!emergency) Add("AWS_WorkPatients", m.RoutineMedicalCount);
+                        break;
+                    case NeedSensorKind.MedicalNursing:
+                        Add("AWS_WorkPatientsHungry", m.HungryPatientCount);
+                        Add("AWS_WorkPatients", m.UrgentMedicalCount + m.RoutineMedicalCount);
+                        break;
+                    case NeedSensorKind.MedicalSurgery:
+                        if (m.HasSurgeries) reasons.Add(new Reason("AWS_WorkSurgery"));
+                        break;
+                    case NeedSensorKind.Childcare:
+                        Add("AWS_WorkBabiesHungry", m.HungryBabyCount);
+                        Add("AWS_WorkBabies", m.BabyCount);
+                        Add("AWS_WorkChildren", m.ChildCount);
+                        break;
+                    case NeedSensorKind.UrgentHaul:
+                        Add("AWS_WorkHaulUrgent", m.UrgentHaulCount);
+                        break;
+
+                    case NeedSensorKind.Cooking:
+                        m.ActiveBenchesByWork.TryGetValue(work, out int stoves);
+                        if (m.HasActiveMealBill)
+                        {
+                            string meals = PriorityExplainer.Number(m.FreshMealCount);
+                            reasons.Add(new Reason(ColonyAlerts.MealsLow(m, pop) ? "AWS_WorkMealsLow" : "AWS_WorkMeals", meals, PriorityExplainer.Number(pop)));
+                        }
+                        AddFood();
+                        Add("AWS_WorkBenches", stoves, ColonyMapMetrics.MaxBenchesPerWork);
+                        break;
+
+                    case NeedSensorKind.Refueling: AddRefuel(); break;
+                    case NeedSensorKind.Rearming: AddRearm(); break;
+                    case NeedSensorKind.Repair: AddRepair(); break;
+                    case NeedSensorKind.Maintenance:
+                        AddRepair();
+                        AddRefuel();
+                        AddRearm();
+                        break;
+
+                    case NeedSensorKind.Construction:
+                        Add("AWS_WorkBuild", m.BuilderTaskCount);
+                        if (!m.Splits.Repair) AddRepair();
+                        break;
+                    case NeedSensorKind.Deconstruct: Add("AWS_WorkDeconstruct", m.DeconstructCount); break;
+                    case NeedSensorKind.ConstructionDelivery: Add("AWS_WorkDeliver", m.ConstructionTaskCount - m.SmoothAndRemoveFloorCount); break;
+                    case NeedSensorKind.Mining:
+                        Add("AWS_WorkMine", m.MineCount);
+                        Add("AWS_WorkDrills", m.DrillsForMiners, ColonyMapMetrics.MaxDrills);
+                        break;
+                    case NeedSensorKind.Drilling: Add("AWS_WorkDrills", m.ActiveDeepDrillCount, ColonyMapMetrics.MaxDrills); break;
+
+                    case NeedSensorKind.PlantCutting:
+                        if (!Add("AWS_WorkBlight", m.BlightCount)) Add("AWS_WorkCut", m.PlantCutCount);
+                        break;
+                    case NeedSensorKind.Growing:
+                        if (m.HasGrowingZone && (m.Splits.Harvesting || !AddHarvest()))
+                            Add("AWS_WorkSow", m.SowableCellCount, ColonyMapMetrics.MaxSowableCellCap);
+                        break;
+                    case NeedSensorKind.Harvesting: AddHarvest(); break;
+
+                    case NeedSensorKind.Warden:
+                        Add("AWS_WorkBreaks", m.CalmableMentalBreakCount);
+                        Add("AWS_WorkPrisonersHungry", m.HungryPrisonerCount);
+                        Add("AWS_WorkPrisoners", m.PrisonerCount);
+                        Add("AWS_WorkSlaves", m.SlaveCount);
+                        break;
+                    case NeedSensorKind.Handling:
+                        Add("AWS_WorkLoose", m.RoamingAnimalCount);
+                        Add("AWS_WorkAnimalOrders", m.SlaughterCount + (m.Splits.Training ? 0 : m.TameCount));
+                        Add("AWS_WorkAnimals", m.ColonyAnimalCount);
+                        break;
+                    case NeedSensorKind.AnimalTraining:
+                        Add("AWS_WorkAnimalOrders", m.TameCount);
+                        Add("AWS_WorkAnimals", m.ColonyAnimalCount);
+                        break;
+
+                    case NeedSensorKind.WorkTableBills:
+                        m.ActiveBenchesByWork.TryGetValue(work, out int benches);
+                        m.ExtraTasksByWork.TryGetValue(work, out int otherTasks);
+                        Add("AWS_WorkBenches", benches, ColonyMapMetrics.MaxBenchesPerWork);
+                        Add("AWS_WorkBenchesShared", m.UnspecifiedWorkBills, ColonyMapMetrics.MaxSharedBenches);
+                        Add("AWS_WorkOther", otherTasks);
+                        break;
+                    case NeedSensorKind.Mortuary:
+                        Add("AWS_WorkBodies", m.CorpseCount);
+                        m.ActiveBenchesByWork.TryGetValue(work, out int crematoriums);
+                        Add("AWS_WorkBenches", crematoriums, ColonyMapMetrics.MaxBenchesPerWork);
+                        break;
+
+                    case NeedSensorKind.GeneralHauling: AddHaul(); break;
+                    case NeedSensorKind.Hauling:
+                        if (!m.Splits.GeneralHauling) AddHaul();
+                        if (!m.Splits.Refueling) AddRefuel();
+                        if (!m.Splits.Rearming) AddRearm();
+                        break;
+                    case NeedSensorKind.Cleaning:
+                        Add("AWS_WorkFilth", m.FilthCount);
+                        Add("AWS_WorkRestore", m.WeatheringRestoreCount);
+                        break;
+
+                    case NeedSensorKind.Research:
+                        if (m.HasResearchProject) reasons.Add(new Reason("AWS_WorkResearch"));
+                        Add("AWS_WorkStudy", m.StudiableCount);
+                        if (!m.Splits.Scanning) Add("AWS_WorkScanners", m.ActiveScannerCount, ColonyMapMetrics.MaxScanners);
+                        break;
+                    case NeedSensorKind.Scanning: Add("AWS_WorkScanners", m.ActiveScannerCount, ColonyMapMetrics.MaxScanners); break;
+                    case NeedSensorKind.DarkStudy: Add("AWS_WorkStudy", m.DarkStudiableCount); break;
+                    case NeedSensorKind.Fishing:
+                        if (Add("AWS_WorkFishing", m.ActiveFishingZoneCount)) AddFood();
+                        break;
+
+                    default:
+                        reasons.Add(new Reason("AWS_WorkUnknown"));
+                        break;
+                }
+            }
+
+            if (reasons.Count == before) reasons.Add(new Reason(need >= 0.15f ? "AWS_WorkReady" : "AWS_WorkNone"));
+        }
+    }
+}

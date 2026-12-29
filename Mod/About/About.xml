@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ModMetaData>
+  <name>Automated Work Scheduler</name>
+  <author>alex</author>
+  <packageId>alex.AutoWorkScheduler</packageId>
+  <modVersion>1.7.0</modVersion>
+  <supportedVersions>
+    <li>1.7</li>
+  </supportedVersions>
+  <description>Automated Work Scheduler dynamically manages your colony's Work tab based on real-time colony needs—eliminating constant priority micromanagement.
+
+Key Features:
+- Live Colony Sensors: Reacts immediately to fires, bleeding colonists, spoiling perishables, loose animals, ripe harvests, low food or meal reserves, active workbench bills, repairs, refueling, and turret rearming.
+- Two-Pass Role Solver: Guarantees scarcity-first Priority 1 coverage for every active role, then scales extra helpers on demand—escalating to colony-wide Priority 1 crunches to save rotting meat, clear harvests, or rescue livestock.
+- Specialist Protection &amp; Child Profiles: Keeps high-skill specialists focused on their primary trades (Off / Balanced / Strict) while steering children toward safe chores and apprentice roles.
+- Manual Pins &amp; Pin Learning: Middle-click any cell to lock a priority; optionally learns your job weight and pawn affinity preferences over time.
+- Full Player Control: Exclude individual colonists from automation, use vanilla 1-4 or extended 1-9 priority scaling, and prevent priority flickering with built-in hysteresis.
+- Mod Support: Compatible with [FSF] Complex Jobs, Pick Up And Haul, Allow Tool, Search and Rescue, Weathering, and Snap Out!. Safe to add or remove mid-save.
+
+AI Disclosure:
+AI tools were used to assist with code development, optimization, documentation, and artwork. All features, balance tuning, and in-game testing were directed and verified by the author.</description>
+  <modDependencies>
+    <li>
+      <packageId>brrainz.harmony</packageId>
+      <displayName>Harmony</displayName>
+      <steamWorkshopUrl>steam://url/CommunityFilePage/2009463077</steamWorkshopUrl>
+      <downloadUrl>https://github.com/pardeike/HarmonyRimWorld/releases/latest</downloadUrl>
+    </li>
+  </modDependencies>
+  <loadAfter>
+    <li>brrainz.harmony</li>
+    <li>Ludeon.RimWorld</li>
+    <li>Ludeon.RimWorld.Royalty</li>
+    <li>Ludeon.RimWorld.Ideology</li>
+    <li>Ludeon.RimWorld.Biotech</li>
+    <li>Ludeon.RimWorld.Anomaly</li>
+    <li>Ludeon.RimWorld.Odyssey</li>
+    <li>FrozenSnowFox.ComplexJobs</li>
+    <li>UnlimitedHugs.AllowTool</li>
+    <li>ruarfff.AllowTool</li>
+    <li>CH4AcKO3.SearchAndRescue</li>
+  </loadAfter>
+  <incompatibleWith>
+    <li>FreeWill.Mod</li>
+  </incompatibleWith>
+</ModMetaData>

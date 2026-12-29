@@ -1,0 +1,727 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Runtime.CompilerServices;
+using System.Text.RegularExpressions;
+using System.Xml.Linq;
+using AutoWorkScheduler;
+using Verse;
+
+internal static class Program
+{
+    private const float CoverageThreshold = 0.15f;
+    private const float Crunch = 1.05f;
+
+    private static readonly List<WorkScheduleProfileDef> Profiles = LoadProfiles();
+    private static readonly Dictionary<string, WorkTypeDef> Works = new Dictionary<string, WorkTypeDef>();
+    private static int _failed;
+
+    private static int Main()
+    {
+        Test("every vanilla and Complex Jobs work type has a profile", EveryWorkTypeHasAProfile);
+        Test("profile names are unique", ProfileNamesAreUnique);
+        Test("every interface text is in the language file", InterfaceTextIsTranslatable);
+        Test("translations have the same texts and values as English", TranslationsMatchEnglish);
+        Test("clicking works for every alert", EveryAlertCanBeFound);
+        Test("changes are listed once per job, with names and amounts", ChangesAreGrouped);
+        Test("the list of changes keeps the newest and stays short", ChangesStayShort);
+        Test("weak spots are jobs that depend on one colonist", WeakSpotsAreFound);
+        Test("update speed recognizes its own values and custom ones", UpdateSpeedIsRecognized);
+        Test("alerts list what is wrong, urgent ones first", AlertsAreSorted);
+        Test("the meal alert follows fresh meals", MealAlertFollowsFreshMeals);
+        Test("every priority gets a reason that fits", EveryPriorityIsExplained);
+        Test("a colonist's skill and rank are given as numbers", SkillIsGivenAsNumbers);
+        Test("whatever raises a need is also named with its amount", EveryNeedIsExplained);
+        Test("amounts match what a player sees on the map", AmountsAreReal);
+        Test("job importance is only mentioned when it differs", ImportanceIsOnlyMentionedWhenItDiffers);
+        Test("color-blind friendly numbers get steadily darker", SafeColorsGetDarker);
+        Test("jobs with nothing to do report no need", IdleJobsReportNoNeed);
+        Test("loose animals raise Handling to a crunch", LooseAnimalsRaiseHandling);
+        Test("babies call childcarers, not doctors", BabiesDoNotCallDoctors);
+        Test("cooking follows fresh meals, not raw food or survival packs", CookingFollowsFreshMeals);
+        Test("bench jobs follow their own bills", BenchJobsFollowTheirBills);
+        Test("tasks a mod split off are counted once", SplitTasksAreCountedOnce);
+        Test("an idle job gets no owner", IdleJobGetsNoOwner);
+        Test("every active job gets one Priority 1 owner", EveryActiveJobGetsAnOwner);
+        Test("the only capable colonist gets the scarce job", ScarceJobGoesFirst);
+        Test("a pinned colonist counts as the owner", PinCountsAsOwner);
+        Test("an unavailable owner gets a backup", UnavailableOwnerGetsBackup);
+        Test("owners are kept when scores are close", OwnersAreKept);
+        Test("a preview does not change who is remembered as owner", PreviewIsForgotten);
+        Test("blight calls everyone", BlightCallsEveryone);
+        Test("a crunch never calls more helpers than there are tasks", CrunchIsCappedByTasks);
+
+        Console.WriteLine(_failed == 0 ? "All tests passed." : $"{_failed} test(s) FAILED.");
+        return _failed == 0 ? 0 : 1;
+    }
+
+    // --- Profiles ---
+
+    private static void EveryWorkTypeHasAProfile()
+    {
+        // Left out on purpose: the scheduler never touches Patient and PatientBedRest, and Hunting's rules
+        // are written in ColonyNeedFormulas and WorkRoleSolver by name.
+        string[] names =
+        {
+            "Firefighter", "Doctor", "Childcare", "BasicWorker", "Warden", "Handling", "Cooking",
+            "Construction", "Growing", "Mining", "PlantCutting", "Smithing", "Tailoring", "Art", "Crafting",
+            "Fishing", "Hauling", "Cleaning", "Research", "DarkStudy",
+            "FSFTraining", "FSFHarvesting", "FSFDrilling", "FSFDrugs", "FSFMachining", "FSFFabrication",
+            "FSFProduction", "FSFTransport", "FSFCremating", "FSFDeliver", "FSFHauling", "FSFScan",
+            "FSFDeconstruct", "FSFRefining", "FSFSmelt", "FSFStoneCut", "FSFNurse", "FSFSurgeon", "FSFRepair", "FSFRearming"
+        };
+        string missing = string.Join(", ", names.Where(name => Profile(name) == null));
+        Check(missing.Length == 0, "no profile for " + missing);
+    }
+
+    private static void ProfileNamesAreUnique()
+    {
+        string twice = string.Join(", ", Profiles.GroupBy(p => p.defName).Where(g => g.Count() > 1).Select(g => g.Key));
+        Check(twice.Length == 0, "used twice: " + twice);
+    }
+
+    // --- Language file ---
+
+    private static void InterfaceTextIsTranslatable()
+    {
+        string root = RepositoryRoot();
+        Dictionary<string, string> texts = LoadTexts();
+
+        var used = new HashSet<string>();
+        foreach (string file in Directory.GetFiles(Path.Combine(root, "Source", "AutoWorkScheduler"), "*.cs", SearchOption.AllDirectories))
+            foreach (Match match in Regex.Matches(File.ReadAllText(file), "\"(AWS_\\w+)\"(\\.Translate\\(\\))?"))
+            {
+                string key = match.Groups[1].Value;
+                used.Add(key);
+                Check(texts.ContainsKey(key), key + " is missing from the language file");
+                Check(!match.Groups[2].Success || !texts[key].Contains("{0}"), key + " expects a value but gets none");
+            }
+
+        string unused = string.Join(", ", texts.Keys.Where(k => k.StartsWith("AWS_") && !used.Contains(k)));
+        Check(used.Count > 0 && unused.Length == 0, "not used by the mod: " + unused);
+    }
+
+    private static void TranslationsMatchEnglish()
+    {
+        static string Values(string text) =>
+            string.Join(" ", Regex.Matches(text, "\\{\\d\\}").Select(m => m.Value).Distinct().OrderBy(v => v));
+
+        Dictionary<string, string> english = LoadTexts();
+        string[] languages = Directory.GetDirectories(LanguagesFolder()).Select(Path.GetFileName).Where(l => l != "English").ToArray();
+        Check(languages.Length == 3, "found " + languages.Length + " translations");
+        foreach (string language in languages)
+        {
+            Dictionary<string, string> texts = LoadTexts(language);
+            foreach (string key in english.Keys.Except(texts.Keys)) Check(false, language + " lacks " + key);
+            foreach (string key in texts.Keys.Except(english.Keys)) Check(false, language + " has the unknown " + key);
+            foreach (string key in english.Keys.Intersect(texts.Keys))
+            {
+                Check(!string.IsNullOrWhiteSpace(texts[key]), language + " leaves " + key + " empty");
+                Check(Values(texts[key]) == Values(english[key]), language + " uses other values in " + key);
+                Check(texts[key].Contains("\\n") == english[key].Contains("\\n"), language + " has other paragraphs in " + key);
+            }
+        }
+    }
+
+    private static void EveryAlertCanBeFound()
+    {
+        string core = Path.Combine(RepositoryRoot(), "Source", "AutoWorkScheduler", "Core");
+        HashSet<string> Keys(string file, string pattern) =>
+            Regex.Matches(File.ReadAllText(Path.Combine(core, file)), pattern).Select(m => m.Groups[1].Value).ToHashSet();
+
+        HashSet<string> alerts = Keys("ColonyAlerts.cs", "\"(AWS_Alert\\w+)\"");
+        HashSet<string> found = Keys("ColonyAlertFinder.cs", "case \"(AWS_Alert\\w+)\"");
+        Check(alerts.Count > 20 && alerts.SetEquals(found), "not in both files: " + string.Join(", ", alerts.Except(found).Union(found.Except(alerts))));
+    }
+
+    // --- What changed ---
+
+    private static PriorityChangeLog LogOf(params (int pawn, string job, int from, int to)[] changes)
+    {
+        var log = new PriorityChangeLog();
+        AddPass(log, 100, changes);
+        return log;
+    }
+
+    private static void AddPass(PriorityChangeLog log, int tick, params (int pawn, string job, int from, int to)[] changes)
+    {
+        foreach (var (pawn, job, from, to) in changes) log.Add(pawn, Work(job), from, to);
+        log.EndPass(tick, id => "P" + id, work => work.defName == "Art" ? new Reason("AWS_WorkNone") : new Reason("AWS_WorkRipe", "40+"));
+    }
+
+    private static void ChangesAreGrouped()
+    {
+        Check(LogOf().Entries.Count == 0, "a pass without changes is listed");
+        Check(LogOf((1, "Growing", 5, 6), (1, "Growing", 3, 3), (1, "Growing", 6, 2)).Entries.Count == 0, "small changes are listed");
+
+        IReadOnlyList<PriorityChange> entries = LogOf(
+            (1, "Art", 2, 0), (1, "Growing", 4, 1), (2, "Growing", 0, 1), (3, "Growing", 3, 1), (4, "Growing", 3, 1), (5, "Growing", 3, 1),
+            (6, "Growing", 0, 4), (7, "Growing", 1, 3), (8, "Art", 0, 1)).Entries;
+        Check(string.Join(" ", entries.Select(e => e.Work.defName + e.Kind)) == "GrowingFirst ArtFirst GrowingStarted GrowingNotFirst ArtStopped"
+            || string.Join(" ", entries.Select(e => e.Work.defName + e.Kind)) == "ArtFirst GrowingFirst GrowingStarted GrowingNotFirst ArtStopped",
+            "wrong entries: " + string.Join(" ", entries.Select(e => e.Work.defName + e.Kind)));
+
+        PriorityChange growing = entries.First(e => e.Work.defName == "Growing" && e.Kind == PriorityChangeKind.First);
+        Check(growing.Names == "P1, P2, P3" && growing.More == 2 && growing.Tick == 100, $"wrong names: {growing.Names} and {growing.More} more");
+        Check(growing.Amount?.Key == "AWS_WorkRipe", "the amount of work is missing");
+        Check(entries.First(e => e.Kind == PriorityChangeKind.Started).More == 0, "one colonist is counted as several");
+        Check(entries.First(e => e.Work.defName == "Art" && e.Kind == PriorityChangeKind.First).Amount == null, "someone starts because nothing is waiting");
+        Check(entries.First(e => e.Kind == PriorityChangeKind.Stopped).Amount?.Key == "AWS_WorkNone", "someone stops without a reason");
+
+        var log = new PriorityChangeLog();
+        log.Add(1, new WorkTypeDef { defName = "HiddenJob", visible = false }, 0, 1);
+        log.EndPass(100, id => "P" + id, work => null);
+        Check(log.Entries.Count == 0, "a job that is not in the Work tab is listed");
+    }
+
+    private static void ChangesStayShort()
+    {
+        var log = new PriorityChangeLog();
+        for (int pass = 1; pass <= 100; pass++) AddPass(log, pass, (pass, "Growing", 0, 1), (pass, "Mining", 1, 0));
+        Check(log.Entries.Count == PriorityChangeLog.MaxEntries, "keeps " + log.Entries.Count);
+        Check(log.Entries[0].Tick == 100 && log.Entries[0].Names == "P100", "the newest is not first");
+        Check(log.Entries[log.Entries.Count - 1].Tick == 100 - (PriorityChangeLog.MaxEntries / 2) + 1, "the oldest were not dropped");
+
+        AddPass(log, 101, Profiles.SelectMany(p => new[] { (1, p.defName, 0, 1), (2, p.defName, 0, 3) }).ToArray());
+        Check(log.Entries.Count == PriorityChangeLog.MaxEntries && log.Entries.All(e => e.Tick == 101), "a very large pass is not cut off");
+    }
+
+    // --- Weak spots ---
+
+    private static void WeakSpotsAreFound()
+    {
+        static JobStaffing Job(int capable, float best, float second, string skill = "Cooking", bool waiting = false, string name = "Cooking") => new JobStaffing
+        {
+            Work = Work(name), Capable = capable, SkillName = skill, BestName = "Ana", BestSkill = best, SecondName = "Bo", SecondSkill = second, WorkIsWaiting = waiting
+        };
+        string Text(JobStaffing job)
+        {
+            var reasons = new List<Reason>();
+            WeakSpots.Describe(job, reasons);
+            return Read(reasons);
+        }
+
+        Check(WeakSpots.Judge(Job(0, 0f, 0f)) == WeakSpotKind.Nobody, "a job nobody can do is fine");
+        Check(WeakSpots.Judge(Job(1, 15f, 0f)) == WeakSpotKind.OnlyOne, "one capable colonist is enough");
+        Check(WeakSpots.Judge(Job(1, 0f, 0f, null)) == WeakSpotKind.OnlyOne, "one hauler is enough");
+        Check(WeakSpots.Judge(Job(9, 14f, 3f)) == WeakSpotKind.FarAhead, "14 against 3 is not a weak spot");
+        Check(WeakSpots.Judge(Job(9, 4f, 4f)) == WeakSpotKind.LowSkill, "a best skill of 4 is fine");
+        Check(WeakSpots.Judge(Job(9, 14f, 8f)) == WeakSpotKind.None, "two good colonists are a weak spot");
+        Check(WeakSpots.Judge(Job(9, 20f, 9f)) == WeakSpotKind.None, "a good second colonist is a weak spot");
+        Check(WeakSpots.Judge(Job(9, 0f, 0f, null)) == WeakSpotKind.None, "hauling is a weak spot");
+
+        Check(Text(Job(1, 11f, 0f)) == "Only Ana can do this. Cooking 11.", Text(Job(1, 11f, 0f)));
+        Check(Text(Job(1, 0f, 0f, null)) == "Only Ana can do this.", Text(Job(1, 0f, 0f, null)));
+        JobStaffing learner = Job(9, 14f, 3f);
+        learner.Learner = "Cy";
+        learner.LearnerSkill = 2f;
+        Check(Text(learner) == "Only Ana is good at this, Cooking 14. Next is Bo with 3. Cy (2) has a passion for it and would learn fastest.", Text(learner));
+
+        var jobs = new List<JobStaffing> { Job(9, 4f, 4f, name: "Art"), Job(9, 14f, 8f), Job(0, 0f, 0f, name: "Mining"), Job(1, 5f, 0f, waiting: true, name: "Doctor") };
+        WeakSpots.KeepAndSort(jobs);
+        Check(string.Join(" ", jobs.Select(j => j.Work.defName)) == "Doctor Mining Art", "wrong order: " + string.Join(" ", jobs.Select(j => j.Work.defName)));
+    }
+
+    private static string LanguagesFolder() => Path.Combine(RepositoryRoot(), "Mod", "Common", "Languages");
+
+    private static Dictionary<string, string> LoadTexts() => LoadTexts("English");
+
+    private static Dictionary<string, string> LoadTexts(string language)
+    {
+        var texts = new Dictionary<string, string>();
+        foreach (string file in Directory.GetFiles(Path.Combine(LanguagesFolder(), language, "Keyed"), "*.xml"))
+            foreach (XElement entry in XDocument.Load(file).Root.Elements())
+                Check(texts.TryAdd(entry.Name.LocalName, entry.Value), entry.Name.LocalName + " is in the language file twice");
+        return texts;
+    }
+
+    // --- Work tab ---
+
+    private static List<ColonyAlert> Alerts(ColonyMapMetrics m, int colonists = 10)
+    {
+        var alerts = new List<ColonyAlert>();
+        ColonyAlerts.Fill(m, colonists, alerts);
+        return alerts;
+    }
+
+    private static void AlertsAreSorted()
+    {
+        Check(Alerts(new ColonyMapMetrics()).Count == 0, "a calm colony has alerts");
+        Check(Alerts(new ColonyMapMetrics { HaulableCount = 10, FilthCount = 5, MineCount = 3 }).Count == 0, "normal chores raise alerts");
+
+        // Every counter filled, so every alert shows up at least once here or below.
+        var busy = new ColonyMapMetrics();
+        foreach (var field in typeof(ColonyMapMetrics).GetFields().Where(f => f.FieldType == typeof(int))) field.SetValue(busy, 500);
+        var ripe = new ColonyMapMetrics { RipeCropCount = 5, HasActiveMealBill = true, FreshMealNutrition = 9f, FreshMealCount = 10 };
+        List<ColonyAlert> alerts = Alerts(busy);
+        Check(alerts[0].Key == "AWS_AlertFires", "fires are not first");
+        Check(alerts.FindLastIndex(a => a.Urgent) < alerts.FindIndex(a => !a.Urgent), "a normal alert is listed before an urgent one");
+
+        Dictionary<string, string> texts = LoadTexts();
+        var shown = alerts.Concat(Alerts(ripe)).Select(a => a.Key).ToHashSet();
+        foreach (string key in shown) Check(texts[key].Contains("{0}"), key + " does not show its count");
+        string never = string.Join(", ", texts.Keys.Where(k => k.StartsWith("AWS_Alert") && !k.StartsWith("AWS_Alerts") && !shown.Contains(k)));
+        Check(never.Length == 0, "never shown: " + never);
+    }
+
+    private static void MealAlertFollowsFreshMeals()
+    {
+        ColonyAlert? Meal(float fresh, bool bill = true)
+        {
+            var found = Alerts(new ColonyMapMetrics { FreshMealNutrition = fresh, FreshMealCount = 3, HasActiveMealBill = bill }).Where(a => a.Key == "AWS_AlertMealsLow").ToList();
+            Check(found.Count <= 1, "the meal alert is listed twice");
+            return found.Count == 0 ? null : found[0];
+        }
+        Check(Meal(3f)?.Urgent == true, "almost no meals is not urgent");
+        Check(Meal(9f)?.Urgent == false, "meals for less than a day should be a normal alert");
+        Check(Meal(30f) == null, "alert with plenty of meals");
+        Check(Meal(0f, bill: false) == null, "alert without a meal bill");
+    }
+
+    /// <summary>The sentences as the player reads them. Fails when a text is missing or does not fit its values.</summary>
+    private static string Read(List<Reason> reasons)
+    {
+        var sentences = new List<string>();
+        foreach (Reason reason in reasons)
+        {
+            Check(Texts.Value.TryGetValue(reason.Key, out string text), reason.Key + " is missing from the language file");
+            for (int i = 0; i < reason.Values.Length; i++)
+            {
+                Check(!string.IsNullOrEmpty(reason.Values[i]), reason.Key + " got an empty value");
+                text = text.Replace("{" + i + "}", reason.Values[i]);
+            }
+            Check(!text.Contains('{') && text.EndsWith('.'), "not a whole sentence: " + text);
+            sentences.Add(text);
+        }
+        Check(sentences.Distinct().Count() == sentences.Count, "the same sentence twice: " + string.Join(" ", sentences));
+        return string.Join(" ", sentences);
+    }
+
+    private static readonly Lazy<Dictionary<string, string>> Texts = new Lazy<Dictionary<string, string>>(LoadTexts);
+
+    private static string AboutColonist(PriorityFacts f)
+    {
+        var reasons = new List<Reason>();
+        PriorityExplainer.ExplainColonist(f, reasons);
+        return Read(reasons);
+    }
+
+    private static string AboutJob(PriorityFacts f, ColonyMapMetrics m, string job, int colonists = 16)
+    {
+        var reasons = new List<Reason>();
+        PriorityExplainer.ExplainJob(f, m, Work(job), Profile(job)?.sensor ?? NeedSensorKind.Generic, colonists, reasons);
+        return Read(reasons);
+    }
+
+    private static PriorityFacts Chosen(int priority, RoleAssignmentTag role = RoleAssignmentTag.None) => new PriorityFacts
+    {
+        AutoOn = true, JobIsManaged = true, Scored = true, Priority = priority, Role = role, Need = 0.6f, Worker = "cook", Learned = 1f
+    };
+
+    private static void EveryPriorityIsExplained()
+    {
+        bool[] both = { false, true };
+        foreach (bool auto in both) foreach (bool manual in both) foreach (bool pinned in both) foreach (bool managed in both) foreach (bool scored in both)
+        foreach (int priority in new[] { 0, 1, 4 }) foreach (RoleAssignmentTag role in Enum.GetValues<RoleAssignmentTag>())
+        foreach (bool flag in both) foreach (float learned in new[] { 0.5f, 1f, 1.5f })
+        {
+            var f = new PriorityFacts
+            {
+                AutoOn = auto, ColonistIsManual = manual, Pinned = pinned, JobIsManaged = managed, Scored = scored, Priority = priority, Role = role, Learned = learned,
+                Worker = "cook", OtherMainWorkers = flag ? "Hinton" : null, EarlierJobs = flag ? "mining" : null, EarlierMore = priority, FullListOf = flag ? 8 : 0,
+                UrgentJob = flag ? "cooking" : null, ProtectedJob = "art", ChildJob = flag, Importance = flag ? 2f : 1.5f, NormalImportance = 1.5f
+            };
+            string colonist = AboutColonist(f);
+            string job = AboutJob(f, new ColonyMapMetrics(), "Cooking");
+            Check(job.Length > 0 == managed, "the job line is wrong for: " + job);
+            // Without a skill or role, the job line has to be enough.
+            Check(colonist.Length > 0 || f.ChosenByAuto, "nothing said about the colonist");
+            Check(f.ChosenByAuto || !(colonist + job).Contains("Lower"), "Auto's reasons given for a number it did not choose");
+        }
+    }
+
+    private static void SkillIsGivenAsNumbers()
+    {
+        void Same(string actual, string expected) => Check(actual == expected, $"\"{actual}\" instead of \"{expected}\"");
+
+        PriorityFacts best = Chosen(1, RoleAssignmentTag.CoverageOwner);
+        best.SkillName = "Cooking"; best.Skill = 20f; best.SkillRank = 1; best.SkilledCount = 16;
+        Same(AboutColonist(best), "Main cook. Cooking 20, best of 16 colonists.");
+
+        PriorityFacts other = Chosen(3);
+        other.SkillName = "Cooking"; other.Skill = 7.5f; other.SkillRank = 4; other.SkilledCount = 16;
+        other.OtherMainWorkers = "Hinton"; other.BestName = "Hinton"; other.BestSkill = 20f;
+        other.EarlierJobs = "mining, hauling"; other.EarlierMore = 2;
+        Same(AboutColonist(other), "Main cook: Hinton. Cooking 7.5, number 4 of 16 colonists. Best is Hinton (20). Does these first: mining, hauling and 2 more.");
+
+        other.OtherMainWorkers = null; other.BestState = BestColonistState.MainElsewhere; other.BestJob = "doctor"; other.EarlierJobs = null;
+        Same(AboutColonist(other), "Cooking 7.5, number 4 of 16 colonists. Best is Hinton (20), who is the main doctor.");
+    }
+
+    private static void EveryNeedIsExplained()
+    {
+        // These only say that something exists. Nobody has to do anything about it.
+        string[] notWork = { "TotalRefuelableCount", "TotalTurretRefuelableCount", "ColonistBuildingCount" };
+        string[] jobs = Profiles.Where(p => p.workTypeDefName != null).Select(p => p.workTypeDefName).Append("Hunting").Distinct().ToArray();
+        var texts = new HashSet<string>();
+        foreach (bool split in new[] { false, true })
+        foreach (var field in typeof(ColonyMapMetrics).GetFields().Where(f => !f.IsLiteral && (f.FieldType == typeof(int) || f.FieldType == typeof(bool))))
+        {
+            ColonyMapMetrics Colony(bool filled)
+            {
+                var m = new ColonyMapMetrics { EdibleNutrition = 500f, HasGrowingZone = true };
+                if (split) m.Splits = WorkSplits.From(Profiles);
+                if (!filled) return m;
+                field.SetValue(m, field.FieldType == typeof(int) ? 9 : (object)true);
+                // The scan always fills both.
+                if (field.Name == "ThreatenedRipeCropCount") m.RipeCropCount = 9;
+                return m;
+            }
+            foreach (string job in jobs)
+            {
+                float idle = Need(Colony(false), job, 16);
+                float busy = Need(Colony(true), job, 16);
+                if (busy <= idle + 0.001f || notWork.Contains(field.Name)) continue;
+
+                PriorityFacts f = Chosen(1);
+                f.Need = busy;
+                string text = AboutJob(f, Colony(true), job);
+                Check(!text.StartsWith("Nothing") && !text.StartsWith("Auto cannot"), $"{field.Name} raises {job}, but the player reads: {text}");
+                Check(field.FieldType == typeof(bool) || text.Any(char.IsDigit), $"{field.Name} raises {job} without a number: {text}");
+                texts.Add(text);
+            }
+        }
+        Check(texts.Count > 40, $"only {texts.Count} different texts");
+    }
+
+    private static void AmountsAreReal()
+    {
+        void Same(string job, ColonyMapMetrics m, string expected)
+        {
+            PriorityFacts f = Chosen(1);
+            f.Need = Need(m, job, 16);
+            string actual = AboutJob(f, m, job);
+            Check(actual == expected, $"{job}: \"{actual}\" instead of \"{expected}\"");
+        }
+
+        var larder = new ColonyMapMetrics { EdibleNutrition = 51.2f, FreshMealNutrition = 9f, FreshMealCount = 10, HasActiveMealBill = true };
+        larder.ActiveBenchesByWork[Work("Cooking")] = 2;
+        Same("Cooking", larder, "Only 10 fresh meals left for 16 colonists. All food lasts 2 days. Work tables with bills to do: 2.");
+        larder.FreshMealNutrition = 45f; larder.FreshMealCount = 50;
+        Same("Cooking", larder, "Fresh meals: 50 for 16 colonists. All food lasts 2 days. Work tables with bills to do: 2.");
+
+        Same("Growing", new ColonyMapMetrics { HasGrowingZone = true, RipeCropCount = 24 }, "Ripe crops: 24.");
+        Same("Growing", new ColonyMapMetrics { HasGrowingZone = true, RipeCropCount = ColonyMapMetrics.MaxRipeCropCap }, "Ripe crops: 40+.");
+        Same("Mining", new ColonyMapMetrics(), "Nothing is waiting right now.");
+        Same("Firefighter", new ColonyMapMetrics(), "Nothing is waiting, but someone stays ready.");
+        Check(Alerts(new ColonyMapMetrics { RipeCropCount = 40 })[0].Shown == "40+", "the alert shows a limit as an exact number");
+    }
+
+    private static void ImportanceIsOnlyMentionedWhenItDiffers()
+    {
+        string Text(float importance)
+        {
+            PriorityFacts f = Chosen(4);
+            f.Importance = importance; f.NormalImportance = 1.7f;
+            return AboutJob(f, new ColonyMapMetrics { HasGrowingZone = true, RipeCropCount = 24 }, "Growing");
+        }
+        Check(Text(2f).Contains("2 (normally 1.7)"), "a changed importance is not mentioned: " + Text(2f));
+        foreach (float same in new[] { 1.7f, 1.7000001f, 1.699f })
+            Check(!Text(same).Contains("normally"), "an unchanged importance is mentioned: " + Text(same));
+    }
+
+    private static void SafeColorsGetDarker()
+    {
+        for (int lowest = 4; lowest <= 9; lowest++)
+        {
+            float previous = float.MaxValue;
+            for (int priority = 1; priority <= lowest; priority++)
+            {
+                (float r, float g, float b) = PriorityColors.ColorSafe(priority, lowest);
+                float light = (0.2126f * r) + (0.7152f * g) + (0.0722f * b);
+                Check(light < previous, $"{priority} of {lowest} is not darker than the number before it");
+                Check(light > 0.45f, $"{priority} of {lowest} is too dark to read");
+                previous = light;
+            }
+        }
+    }
+
+    // --- Settings ---
+
+    private static void UpdateSpeedIsRecognized()
+    {
+        foreach (UpdateSpeed speed in UpdateSpeed.All)
+            Check(UpdateSpeed.Find(speed.RecalcTicks, speed.EmergencyTicks, speed.Margin) == speed, speed.LabelKey + " is not recognized");
+        Check(UpdateSpeed.Find(750, 90, 1.25f) == null, "custom values shown as a preset");
+    }
+
+    private static string RepositoryRoot([CallerFilePath] string thisFile = null) =>
+        Path.GetFullPath(Path.Combine(Path.GetDirectoryName(thisFile), "..", ".."));
+
+    // --- Needs ---
+
+    private static void IdleJobsReportNoNeed()
+    {
+        var empty = new ColonyMapMetrics();
+        foreach (string name in new[]
+        {
+            "Handling", "Smithing", "Tailoring", "Art", "Crafting", "Fishing", "DarkStudy", "Mining", "Hunting", "Warden",
+            "FSFHarvesting", "FSFDrilling", "FSFDrugs", "FSFMachining", "FSFFabrication", "FSFCremating", "FSFDeliver", "FSFHauling", "FSFScan"
+        })
+        {
+            Check(Need(empty, name) < CoverageThreshold, $"{name} reports {Need(empty, name)}");
+        }
+    }
+
+    private static void LooseAnimalsRaiseHandling()
+    {
+        Check(Need(new ColonyMapMetrics { ColonyAnimalCount = 5 }, "Handling") < Crunch, "calm animals caused a crunch");
+        Check(Need(new ColonyMapMetrics { ColonyAnimalCount = 5, RoamingAnimalCount = 1 }, "Handling") >= Crunch, "loose animal ignored");
+    }
+
+    private static void BabiesDoNotCallDoctors()
+    {
+        var nursery = new ColonyMapMetrics { BabyCount = 3, HungryBabyCount = 2 };
+        foreach (string job in new[] { "Doctor", "FSFNurse" })
+            Check(Need(nursery, job) == Need(new ColonyMapMetrics(), job), "babies raise " + job);
+        Check(Need(nursery, "Childcare") >= Crunch, "hungry babies ignored");
+        Check(Need(new ColonyMapMetrics { RescueCount = 1 }, "Doctor") >= Crunch, "a downed colonist is ignored");
+    }
+
+    private static void CookingFollowsFreshMeals()
+    {
+        // 16 colonists with plenty of raw food, 16 survival packs and two stoves with bills waiting.
+        ColonyMapMetrics Larder(float freshMeals, bool mealBill = true)
+        {
+            var m = new ColonyMapMetrics { EdibleNutrition = 2000f, PackedMealNutrition = 14.4f, FreshMealNutrition = freshMeals, HasActiveMealBill = mealBill };
+            m.ActiveBenchesByWork[Work("Cooking")] = 2;
+            return m;
+        }
+        int Cooks(float freshMeals)
+        {
+            var c = new Colony(16, Larder(freshMeals)).Everyone("Cooking", 0.9f, Need(Larder(freshMeals), "Cooking", 16));
+            c.Solve();
+            return c.Workers("Cooking").Count;
+        }
+
+        Check(Need(Larder(3f), "Cooking", 16) >= Crunch, "almost no meals is not a crunch");
+        Check(Need(Larder(9f), "Cooking", 16) >= 0.90f, "ten meals for 16 colonists looks fine");
+        Check(Need(Larder(9f), "Cooking", 16) < Crunch, "ten meals is already a crunch");
+        Check(Cooks(9f) == 2 && Cooks(30f) == 2, "no second cook while meals are short");
+        Check(Cooks(60f) == 1, "a second cook with plenty of meals");
+        Check(Need(Larder(0f, mealBill: false), "Cooking", 16) < 0.65f, "a survival pack bill looks like a meal shortage");
+
+        var onlyPacks = new ColonyMapMetrics { EdibleNutrition = 60f, PackedMealNutrition = 60f, HasActiveMealBill = true };
+        Check(Need(onlyPacks, "Cooking", 16) < 0.65f, "survival packs were counted as raw food");
+    }
+
+    private static void BenchJobsFollowTheirBills()
+    {
+        var m = new ColonyMapMetrics();
+        m.ActiveBenchesByWork[Work("Smithing")] = 1;
+        m.AddExtraTask(Work("Art"));
+        Check(Need(m, "Smithing") >= CoverageThreshold, "smithing bill ignored");
+        Check(Need(m, "Art") >= CoverageThreshold, "painting order ignored");
+        Check(Need(m, "Tailoring") < CoverageThreshold, "tailoring has no bills");
+    }
+
+    private static void SplitTasksAreCountedOnce()
+    {
+        var m = new ColonyMapMetrics { HasGrowingZone = true, RipeCropCount = 30, ActiveDeepDrillCount = 2, HaulableCount = 200 };
+        Check(Need(m, "Growing") >= Crunch, "growers must harvest when nothing is split off");
+        Check(Need(m, "Mining") > 0f, "miners must drill when nothing is split off");
+        Check(Need(m, "Hauling") >= Crunch, "haulers must haul when nothing is split off");
+
+        m.Splits = WorkSplits.From(new[] { Profile("FSFHarvesting"), Profile("FSFDrilling"), Profile("FSFHauling") });
+        Check(Need(m, "Growing") < Crunch && Need(m, "FSFHarvesting") >= Crunch, "harvest belongs to FSFHarvesting");
+        Check(Need(m, "Mining") == 0f && Need(m, "FSFDrilling") > 0f, "drills belong to FSFDrilling");
+        Check(Need(m, "Hauling") < Crunch && Need(m, "FSFHauling") >= Crunch, "hauling belongs to FSFHauling");
+    }
+
+    // --- Solver ---
+
+    private static void IdleJobGetsNoOwner()
+    {
+        var c = new Colony(3).Everyone("Art", 1f, need: 0f);
+        c.Solve();
+        Check(c.Owners("Art").Count == 0, "someone was put on Art");
+    }
+
+    private static void EveryActiveJobGetsAnOwner()
+    {
+        string[] jobs = { "Cooking", "Mining", "Research", "Smithing", "Construction" };
+        var c = new Colony(3);
+        foreach (string job in jobs) c.Everyone(job, 0.8f, need: 0.5f);
+        c.Solve();
+        foreach (string job in jobs) Check(c.Owners(job).Count == 1, $"{job} has {c.Owners(job).Count} owners");
+    }
+
+    private static void ScarceJobGoesFirst()
+    {
+        // Colonist 1 is best at both, but is the only one who can do Research.
+        var c = new Colony(2).Everyone("Cooking", 0.8f, need: 0.5f);
+        c.Candidate("Cooking", 1, 0.9f).Candidate("Research", 1, 0.9f, need: 0.4f);
+        c.Solve();
+        Check(c.Owners("Research").SequenceEqual(new[] { 1 }), "Research has no owner");
+        Check(c.Owners("Cooking").SequenceEqual(new[] { 2 }), "Cooking should go to the free colonist");
+    }
+
+    private static void PinCountsAsOwner()
+    {
+        var c = new Colony(2).Everyone("Cooking", 0.8f, need: 0.5f);
+        c.Pins[new WorkCellKey(2, Work("Cooking"))] = 1;
+        c.Solve();
+        Check(c.Owners("Cooking").Count == 0, "a second owner was added next to the pin");
+        Check(c.Solver.GetRoleAssignmentTag(2, Work("Cooking")) == RoleAssignmentTag.Pinned, "pin not recorded");
+    }
+
+    private static void UnavailableOwnerGetsBackup()
+    {
+        var c = new Colony(2);
+        c.Candidate("Doctor", 1, 2.0f, need: 0.5f, available: false).Candidate("Doctor", 2, 0.2f, need: 0.5f);
+        c.Solve();
+        Check(c.Owners("Doctor").Count == 2, "no backup while the doctor is asleep");
+    }
+
+    private static void OwnersAreKept()
+    {
+        var c = new Colony(2).Candidate("Cooking", 1, 1.00f, need: 0.5f).Candidate("Cooking", 2, 0.98f, need: 0.5f);
+        c.Solve();
+        c.Candidate("Cooking", 1, 0.98f, need: 0.5f).Candidate("Cooking", 2, 1.00f, need: 0.5f);
+        c.Solve();
+        Check(c.Owners("Cooking").SequenceEqual(new[] { 1 }), "the job was swapped for a 2% difference");
+    }
+
+    private static void PreviewIsForgotten()
+    {
+        var c = new Colony(2).Candidate("Cooking", 1, 1.00f, need: 0.5f).Candidate("Cooking", 2, 0.98f, need: 0.5f);
+        c.Solve(remember: false);
+        c.Candidate("Cooking", 1, 0.98f, need: 0.5f).Candidate("Cooking", 2, 1.00f, need: 0.5f);
+        c.Solve();
+        Check(c.Owners("Cooking").SequenceEqual(new[] { 2 }), "the preview influenced a real pass");
+    }
+
+    private static void BlightCallsEveryone()
+    {
+        var c = new Colony(6);
+        c.Metrics.BlightCount = 10;
+        c.Everyone("PlantCutting", 0.05f, Need(c.Metrics, "PlantCutting", 6));
+        c.Solve();
+        Check(c.Owners("PlantCutting").Count == 6, $"{c.Owners("PlantCutting").Count} of 6");
+    }
+
+    private static void CrunchIsCappedByTasks()
+    {
+        var c = new Colony(12);
+        c.Metrics.ColonyAnimalCount = 20;
+        c.Metrics.RoamingAnimalCount = 2;
+        c.Everyone("Handling", 0.9f, Need(c.Metrics, "Handling", 12));
+        c.Solve();
+        Check(c.Owners("Handling").Count == 2, $"{c.Owners("Handling").Count} handlers for 2 animals");
+    }
+
+    // --- Helpers ---
+
+    private sealed class Colony
+    {
+        public readonly WorkRoleSolver Solver = new WorkRoleSolver();
+        public readonly ColonyMapMetrics Metrics;
+        public readonly Dictionary<WorkCellKey, int> Pins = new Dictionary<WorkCellKey, int>();
+        private readonly Dictionary<WorkTypeDef, List<WorkCandidate>> _candidates = new Dictionary<WorkTypeDef, List<WorkCandidate>>();
+        private readonly Dictionary<WorkTypeDef, float> _needs = new Dictionary<WorkTypeDef, float>();
+        private readonly int _size;
+
+        public Colony(int size, ColonyMapMetrics metrics = null)
+        {
+            _size = size;
+            Metrics = metrics ?? new ColonyMapMetrics();
+        }
+
+        public Colony Everyone(string job, float score, float need)
+        {
+            for (int id = 1; id <= _size; id++) Candidate(job, id, score, need);
+            return this;
+        }
+
+        public Colony Candidate(string job, int id, float score, float need = 0.5f, bool available = true)
+        {
+            WorkTypeDef work = Work(job);
+            if (!_candidates.TryGetValue(work, out List<WorkCandidate> list)) _candidates[work] = list = new List<WorkCandidate>();
+            list.RemoveAll(c => c.PawnId == id);
+            list.Add(new WorkCandidate(id, available, score, score));
+            _needs[work] = need;
+            return this;
+        }
+
+        public void Solve(bool remember = true)
+        {
+            Dictionary<WorkTypeDef, WorkScheduleProfileDef> profiles = _candidates.Keys
+                .Where(w => Profile(w.defName) != null).ToDictionary(w => w, w => Profile(w.defName));
+            Solver.ResetPass();
+            Solver.SolveTwoPass(_size, Pins, _candidates, _needs, profiles, Metrics, remember);
+            Solver.ApplyDeferredSpecialtyLocks(profiles);
+        }
+
+        /// <summary>Owners and helpers.</summary>
+        public List<int> Workers(string job) =>
+            Enumerable.Range(1, _size).Where(id => Solver.GetRoleAssignmentTag(id, Work(job)) != RoleAssignmentTag.None).ToList();
+
+        public List<int> Owners(string job) =>
+            Enumerable.Range(1, _size).Where(id => Solver.IsForcedP1(new WorkCellKey(id, Work(job)))).ToList();
+    }
+
+    private static float Need(ColonyMapMetrics m, string job, int colonists = 5) =>
+        ColonyNeedFormulas.EvaluateNeed(m, Work(job), Profile(job)?.sensor ?? NeedSensorKind.Generic, colonists);
+
+    private static WorkTypeDef Work(string name)
+    {
+        if (!Works.TryGetValue(name, out WorkTypeDef work))
+            Works[name] = work = new WorkTypeDef { defName = name, labelShort = name, gerundLabel = name, shortHash = (ushort)(Works.Count + 1) };
+        return work;
+    }
+
+    private static WorkScheduleProfileDef Profile(string job) =>
+        Profiles.Find(p => string.Equals(p.workTypeDefName, job, StringComparison.OrdinalIgnoreCase)) ?? Profiles.Find(p => p.Matches(Work(job)));
+
+    // Reads the shipped XML the way the game does: one element per field. Unknown fields or sensors fail here.
+    private static List<WorkScheduleProfileDef> LoadProfiles()
+    {
+        XElement root = XDocument.Load(Path.Combine(AppContext.BaseDirectory, "WorkScheduleProfileDefs.xml")).Root;
+        var result = new List<WorkScheduleProfileDef>();
+        foreach (XElement def in root.Elements())
+        {
+            var profile = new WorkScheduleProfileDef();
+            foreach (XElement value in def.Elements())
+            {
+                var field = typeof(WorkScheduleProfileDef).GetField(value.Name.LocalName)
+                    ?? throw new InvalidDataException($"{def.Element("defName")?.Value}: unknown field {value.Name.LocalName}");
+                field.SetValue(profile, field.FieldType.IsEnum
+                    ? Enum.Parse(field.FieldType, value.Value)
+                    : Convert.ChangeType(value.Value, field.FieldType, CultureInfo.InvariantCulture));
+            }
+            result.Add(profile);
+        }
+        return result;
+    }
+
+    private static void Check(bool ok, string problem)
+    {
+        if (!ok) throw new InvalidOperationException(problem);
+    }
+
+    private static void Test(string name, Action body)
+    {
+        try
+        {
+            body();
+            Console.WriteLine("PASS  " + name);
+        }
+        catch (Exception e)
+        {
+            _failed++;
+            Console.WriteLine($"FAIL  {name}: {e.Message}");
+        }
+    }
+}

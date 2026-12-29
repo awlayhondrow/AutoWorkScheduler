@@ -1,0 +1,304 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <!-- Draft translation, not yet checked by a native speaker. Corrections are welcome. -->
+
+  <!-- Work tab -->
+  <AWS_AutoOn>自动已开启</AWS_AutoOn>
+  <AWS_AutoOff>自动已关闭</AWS_AutoOff>
+  <AWS_AutoTip>为此存档开启或关闭自动优先级。\n\n开启后，殖民者会得到殖民地最需要且最适合他们的工作。</AWS_AutoTip>
+  <AWS_UpdateNow>立即更新</AWS_UpdateNow>
+  <AWS_UpdateNowTip>立即更新所有优先级。已固定的工作不会改变。</AWS_UpdateNowTip>
+  <AWS_Pins>固定：{0}</AWS_Pins>
+  <AWS_PinsTip>查看所有已固定的工作，并逐个取消固定。</AWS_PinsTip>
+  <AWS_Legend>图例</AWS_Legend>
+  <AWS_LegendTip>此界面中各图标的含义。点击查看更多。</AWS_LegendTip>
+  <AWS_Settings>设置</AWS_Settings>
+  <AWS_SettingsCount>设置（{0}）</AWS_SettingsCount>
+  <AWS_SettingsTip>打开设置：更新速度、工作重要性、学习和辅助功能。</AWS_SettingsTip>
+  <AWS_SettingsCountTip>打开设置。有 {0} 条工作重要性建议。</AWS_SettingsCountTip>
+  <AWS_CellPinned>已固定（中键点击取消固定）。</AWS_CellPinned>
+  <AWS_CellActive>正在做这项工作。</AWS_CellActive>
+  <AWS_CellActiveJob>正在做：{0}</AWS_CellActiveJob>
+  <AWS_PawnExcludedTip>此殖民者的优先级由你设置。点击可交给自动处理。</AWS_PawnExcludedTip>
+  <AWS_PawnIncludedTip>此殖民者的优先级由自动设置。点击可改为自己设置。</AWS_PawnIncludedTip>
+
+  <!-- Work tab: what needs attention -->
+  <AWS_AlertsTitle>需要注意：</AWS_AlertsTitle>
+  <AWS_AlertsNone>目前没有需要注意的事。</AWS_AlertsNone>
+  <AWS_AlertsMore>还有 {0} 项</AWS_AlertsMore>
+  <AWS_AlertsTip>上次更新时需要注意的事。紧急事项以“!”开头。</AWS_AlertsTip>
+  <AWS_AlertsClick>点击前往地图上的其中一处。之后再次点击会前往下一处。</AWS_AlertsClick>
+  <AWS_AlertsGone>没有可以显示的了，可能已经处理完毕。</AWS_AlertsGone>
+  <AWS_AlertFires>火灾：{0}</AWS_AlertFires>
+  <AWS_AlertRescue>需要救援：{0}</AWS_AlertRescue>
+  <AWS_AlertMedical>急需医生：{0}</AWS_AlertMedical>
+  <AWS_AlertBlight>枯萎病植物：{0}</AWS_AlertBlight>
+  <AWS_AlertMentalBreaks>精神崩溃：{0}</AWS_AlertMentalBreaks>
+  <AWS_AlertHungryBabies>饥饿的婴儿：{0}</AWS_AlertHungryBabies>
+  <AWS_AlertHungryPatients>饥饿的病人：{0}</AWS_AlertHungryPatients>
+  <AWS_AlertHungryPrisoners>饥饿的囚犯：{0}</AWS_AlertHungryPrisoners>
+  <AWS_AlertMealsLow>新鲜餐食不足：剩余 {0}</AWS_AlertMealsLow>
+  <AWS_AlertHuntingFoodLow>食物不足，待狩猎动物：{0}</AWS_AlertHuntingFoodLow>
+  <AWS_AlertSpoiling>即将腐坏：{0}</AWS_AlertSpoiling>
+  <AWS_AlertRipeCropsAtRisk>有风险的成熟作物：{0}</AWS_AlertRipeCropsAtRisk>
+  <AWS_AlertLooseAnimals>走失的动物：{0}</AWS_AlertLooseAnimals>
+  <AWS_AlertLowFuel>燃料或弹药不足：{0}</AWS_AlertLowFuel>
+  <AWS_AlertRepairs>急需修理：{0}</AWS_AlertRepairs>
+  <AWS_AlertRipeCrops>成熟作物：{0}</AWS_AlertRipeCrops>
+  <AWS_AlertExposedItems>在室外损耗的物品：{0}</AWS_AlertExposedItems>
+  <AWS_AlertSwitches>待切换的开关：{0}</AWS_AlertSwitches>
+  <AWS_AlertHauling>待搬运物品：{0}</AWS_AlertHauling>
+  <AWS_AlertConstruction>建造任务：{0}</AWS_AlertConstruction>
+  <AWS_AlertMining>待开采格子：{0}</AWS_AlertMining>
+  <AWS_AlertDrills>待操作的钻机：{0}</AWS_AlertDrills>
+  <AWS_AlertFilth>待清理污物：{0}</AWS_AlertFilth>
+  <AWS_AlertWeathering>待修复的风化物：{0}</AWS_AlertWeathering>
+
+  <!-- Work tab: the What changed list -->
+  <AWS_Changes>变更记录</AWS_Changes>
+  <AWS_ChangesTip>查看自动更改了哪些优先级、何时更改，以及当时有多少工作在等待。</AWS_ChangesTip>
+  <AWS_ChangesIntro>载入游戏以来，自动在此地图上所做的更改。较低优先级之间的小变动不会列出。</AWS_ChangesIntro>
+  <AWS_ChangesEmpty>载入游戏以来，自动还没有在此地图上更改过任何内容。</AWS_ChangesEmpty>
+  <AWS_ChangesJustNow>刚刚</AWS_ChangesJustNow>
+  <!-- {0} names, {1} how many more colonists -->
+  <AWS_ChangesMore>{0} 和另外 {1} 人</AWS_ChangesMore>
+  <!-- {0} job, {1} one or more names -->
+  <AWS_ChangeFirst>{0} 现在是优先级 1：{1}</AWS_ChangeFirst>
+  <AWS_ChangeStarted>{0} 已新增：{1}</AWS_ChangeStarted>
+  <AWS_ChangeNotFirst>{0} 不再是优先级 1：{1}</AWS_ChangeNotFirst>
+  <AWS_ChangeStopped>{0} 已移除：{1}</AWS_ChangeStopped>
+
+  <!-- Work tab: the Weak spots list. The sentences are shown in a row. -->
+  <AWS_Weak>薄弱环节</AWS_Weak>
+  <AWS_WeakTip>查看哪些工作只依赖一名殖民者，或者没有人擅长。</AWS_WeakTip>
+  <AWS_WeakIntro>如果失去一名殖民者，这些工作可能会停止或做不好。可供招募或培训时参考。</AWS_WeakIntro>
+  <AWS_WeakEmpty>没有薄弱环节。没有工作只依赖一名殖民者。</AWS_WeakEmpty>
+  <AWS_WeakWaiting>有工作在等待</AWS_WeakWaiting>
+  <AWS_WeakNobody>没有人能做这项工作。</AWS_WeakNobody>
+  <!-- {0} colonist, {1} skill name, {2} skill level -->
+  <AWS_WeakOnlyOne>只有 {0} 能做这项工作。</AWS_WeakOnlyOne>
+  <AWS_WeakOnlyOneSkill>只有 {0} 能做这项工作。{1} {2}。</AWS_WeakOnlyOneSkill>
+  <AWS_WeakLowSkill>没有人擅长这项工作。最好的是 {0}，{1} {2}。</AWS_WeakLowSkill>
+  <!-- {0} colonist, {1} skill name, {2} skill level, {3} second best colonist, {4} their level -->
+  <AWS_WeakFarAhead>只有 {0} 擅长这项工作，{1} {2}。其次是 {3}，等级 {4}。</AWS_WeakFarAhead>
+  <!-- {0} colonist, {1} skill level -->
+  <AWS_WeakLearner>{0}（{1}）对此有兴趣，学得最快。</AWS_WeakLearner>
+
+  <!-- Work tab: the line of icons under the table -->
+  <AWS_MarkMain>主要负责人</AWS_MarkMain>
+  <AWS_MarkHelper>帮手</AWS_MarkHelper>
+  <AWS_MarkPinned>已固定</AWS_MarkPinned>
+  <AWS_MarkAuto>自动</AWS_MarkAuto>
+  <AWS_MarkManual>由你设置</AWS_MarkManual>
+
+  <!-- Work tab: why this priority. Several are shown in a row, so each is a full sentence. -->
+  <AWS_WhyHint>将鼠标指向优先级方框，即可查看该数字的原因。</AWS_WhyHint>
+  <!-- {0} colonist, {1} job such as "cooking", {2} priority -->
+  <AWS_WhyTitle>{0}，{1}：优先级 {2}</AWS_WhyTitle>
+  <AWS_WhyTitleNone>{0}，{1}：未分配</AWS_WhyTitleNone>
+  <AWS_WhyIncapable>此殖民者无法做这项工作。</AWS_WhyIncapable>
+  <AWS_WhyNotManaged>自动从不更改这项工作。</AWS_WhyNotManaged>
+  <AWS_WhyPinned>你已将其固定为 {0}。中键点击取消固定。</AWS_WhyPinned>
+  <AWS_WhyPinnedOff>你已将其固定为未分配。中键点击取消固定。</AWS_WhyPinnedOff>
+  <AWS_WhyAutoOff>自动已关闭，因此只有你会更改它。</AWS_WhyAutoOff>
+  <AWS_WhyManual>此殖民者的优先级由你自己设置。点击其名字旁的手形图标可交给自动处理。</AWS_WhyManual>
+  <AWS_WhyNotYet>自动还没有评估过此殖民者。</AWS_WhyNotYet>
+  <!-- {0} is someone who does the job, such as "cook" -->
+  <AWS_WhyMain>主要负责人（{0}）。</AWS_WhyMain>
+  <AWS_WhyHelper>额外帮手（{0}）。</AWS_WhyHelper>
+  <!-- {0} such as "cook", {1} names -->
+  <AWS_WhyMainIs>主要负责人（{0}）：{1}。</AWS_WhyMainIs>
+  <AWS_WhyAlsoMain>与 {1} 一起。</AWS_WhyAlsoMain>
+  <AWS_WhyListFull>已有 {0} 项其他工作，这是自动分配的上限。</AWS_WhyListFull>
+  <!-- {0} skill, {1} level, then rank and number of colonists -->
+  <AWS_WhySkillOnly>{0} {1}，唯一能做这项工作的殖民者。</AWS_WhySkillOnly>
+  <AWS_WhySkillBest>{0} {1}，{2} 名殖民者中最高。</AWS_WhySkillBest>
+  <AWS_WhySkillRank>{0} {1}，在 {3} 名殖民者中排第 {2}。</AWS_WhySkillRank>
+  <!-- {0} colonist, {1} skill level, {2} such as "doctor" -->
+  <AWS_WhyBest>最好的是 {0}（{1}）。</AWS_WhyBest>
+  <AWS_WhyBestManual>最好的是 {0}（{1}），但其优先级由你设置。</AWS_WhyBestManual>
+  <AWS_WhyBestAway>最好的是 {0}（{1}），但正在睡觉、被征召或倒地。</AWS_WhyBestAway>
+  <AWS_WhyBestElsewhere>最好的是 {0}（{1}），但已是主要负责人（{2}）。</AWS_WhyBestElsewhere>
+  <!-- {0} jobs, {1} how many more -->
+  <AWS_WhyAfter>会先做：{0}。</AWS_WhyAfter>
+  <AWS_WhyAfterMore>会先做：{0} 和另外 {1} 项。</AWS_WhyAfterMore>
+  <AWS_WhyUrgentElsewhere>优先级较低，因为 {0} 很紧急。</AWS_WhyUrgentElsewhere>
+  <AWS_WhyProtected>优先级较低，以便专注于最擅长的工作：{0}。</AWS_WhyProtected>
+  <AWS_WhyChild>适合儿童的工作。</AWS_WhyChild>
+  <AWS_WhyLearnedUp>你之前的固定使其提高了 {0}%。</AWS_WhyLearnedUp>
+  <AWS_WhyLearnedDown>你之前的固定使其降低了 {0}%。</AWS_WhyLearnedDown>
+  <AWS_WhyImportance>你将这项工作的重要性设为 {0}（通常为 {1}）。</AWS_WhyImportance>
+
+  <!-- Work tab: how much work is waiting. {0} is a count, such as 24 or "40+". -->
+  <AWS_WorkNone>目前没有工作在等待。</AWS_WorkNone>
+  <AWS_WorkReady>没有工作在等待，但会有人随时待命。</AWS_WorkReady>
+  <AWS_WorkUnknown>自动无法统计这项工作的数量，因此始终会有人负责。</AWS_WorkUnknown>
+  <AWS_WorkFires>火灾：{0}。</AWS_WorkFires>
+  <AWS_WorkRescue>待救援：{0}。</AWS_WorkRescue>
+  <AWS_WorkPatientsUrgent>急需医生的病人：{0}。</AWS_WorkPatientsUrgent>
+  <AWS_WorkPatients>病人：{0}。</AWS_WorkPatients>
+  <AWS_WorkPatientsHungry>饥饿的病人：{0}。</AWS_WorkPatientsHungry>
+  <AWS_WorkSurgery>已安排手术。</AWS_WorkSurgery>
+  <AWS_WorkBabiesHungry>饥饿的婴儿：{0}。</AWS_WorkBabiesHungry>
+  <AWS_WorkBabies>婴儿：{0}。</AWS_WorkBabies>
+  <AWS_WorkChildren>儿童：{0}。</AWS_WorkChildren>
+  <AWS_WorkMeals>新鲜餐食：{0} 份，供 {1} 名殖民者食用。</AWS_WorkMeals>
+  <AWS_WorkMealsLow>只剩 {0} 份新鲜餐食，供 {1} 名殖民者食用。</AWS_WorkMealsLow>
+  <AWS_WorkFoodDays>所有食物可维持 {0} 天。</AWS_WorkFoodDays>
+  <AWS_WorkBenches>有待办清单的工作台：{0}。</AWS_WorkBenches>
+  <AWS_WorkBenchesShared>其他任何人都能做的工作台清单：{0}。</AWS_WorkBenchesShared>
+  <AWS_WorkOther>其他等待中的任务：{0}。</AWS_WorkOther>
+  <AWS_WorkFuel>燃料不足：{0}。</AWS_WorkFuel>
+  <AWS_WorkFuelCritical>燃料即将耗尽：{0}。</AWS_WorkFuelCritical>
+  <AWS_WorkAmmo>弹药不足的炮塔：{0}。</AWS_WorkAmmo>
+  <AWS_WorkAmmoCritical>弹药即将耗尽的炮塔：{0}。</AWS_WorkAmmoCritical>
+  <AWS_WorkRepair>受损建筑：{0}。</AWS_WorkRepair>
+  <AWS_WorkRepairCritical>严重受损建筑：{0}。</AWS_WorkRepairCritical>
+  <AWS_WorkBuild>建造任务：{0}。</AWS_WorkBuild>
+  <AWS_WorkDeconstruct>待拆除：{0}。</AWS_WorkDeconstruct>
+  <AWS_WorkDeliver>待供料的工地：{0}。</AWS_WorkDeliver>
+  <AWS_WorkMine>待开采格子：{0}。</AWS_WorkMine>
+  <AWS_WorkDrills>待操作的钻机：{0}。</AWS_WorkDrills>
+  <AWS_WorkBlight>枯萎病植物：{0}。</AWS_WorkBlight>
+  <AWS_WorkCut>待割除植物：{0}。</AWS_WorkCut>
+  <AWS_WorkRipe>成熟作物：{0}。</AWS_WorkRipe>
+  <AWS_WorkRipeAtRisk>有风险的成熟作物：{0}。</AWS_WorkRipeAtRisk>
+  <AWS_WorkSow>待播种格子：{0}。</AWS_WorkSow>
+  <AWS_WorkBreaks>待安抚的精神崩溃：{0}。</AWS_WorkBreaks>
+  <AWS_WorkPrisonersHungry>饥饿的囚犯：{0}。</AWS_WorkPrisonersHungry>
+  <AWS_WorkPrisoners>囚犯：{0}。</AWS_WorkPrisoners>
+  <AWS_WorkSlaves>奴隶：{0}。</AWS_WorkSlaves>
+  <AWS_WorkLoose>走失的动物：{0}。</AWS_WorkLoose>
+  <AWS_WorkAnimalOrders>待驯服或屠宰的动物：{0}。</AWS_WorkAnimalOrders>
+  <AWS_WorkAnimals>殖民地动物：{0}。</AWS_WorkAnimals>
+  <AWS_WorkHunt>待狩猎的动物：{0}。</AWS_WorkHunt>
+  <AWS_WorkFishing>钓鱼区：{0}。</AWS_WorkFishing>
+  <AWS_WorkHaul>待搬运物品：{0}。</AWS_WorkHaul>
+  <AWS_WorkHaulUrgent>紧急搬运物品：{0}。</AWS_WorkHaulUrgent>
+  <AWS_WorkSpoiling>即将腐坏：{0}。</AWS_WorkSpoiling>
+  <AWS_WorkWearing>在室外损耗：{0}。</AWS_WorkWearing>
+  <AWS_WorkFilth>待清理污物：{0}。</AWS_WorkFilth>
+  <AWS_WorkRestore>待修复的风化物：{0}。</AWS_WorkRestore>
+  <AWS_WorkResearch>有研究项目正在进行。</AWS_WorkResearch>
+  <AWS_WorkStudy>待研究的对象：{0}。</AWS_WorkStudy>
+  <AWS_WorkScanners>待操作的扫描仪：{0}。</AWS_WorkScanners>
+  <AWS_WorkSwitches>待切换的开关：{0}。</AWS_WorkSwitches>
+  <AWS_WorkBodies>待处理的尸体：{0}。</AWS_WorkBodies>
+
+  <!-- Work tab: pin list -->
+  <AWS_PinsTitle>已固定的工作</AWS_PinsTitle>
+  <AWS_PinsIntro>自动从不更改这些工作。此列表包含此存档的所有地图。</AWS_PinsIntro>
+  <AWS_PinsEmpty>没有固定任何工作。中键点击优先级方框即可固定，或在自动开启时更改其数字。之后自动不会再改动它。</AWS_PinsEmpty>
+  <AWS_PinsPriority>优先级 {0}</AWS_PinsPriority>
+  <AWS_PinsOff>未分配</AWS_PinsOff>
+  <AWS_PinsGone>已不在此处</AWS_PinsGone>
+  <AWS_UnpinOne>取消固定</AWS_UnpinOne>
+  <AWS_UnpinAll>全部取消固定</AWS_UnpinAll>
+  <AWS_UnpinConfirm>取消固定此存档所有地图上的全部 {0} 项工作？\n\n之后自动可以更改它们。此操作无法撤销。</AWS_UnpinConfirm>
+
+  <!-- Work tab: legend -->
+  <AWS_LegendNumbers>优先级。1 最先做，数字越大越靠后。空方框表示殖民者不做该工作。</AWS_LegendNumbers>
+  <AWS_LegendMain>主要负责人。自动选择此殖民者优先做这项工作。</AWS_LegendMain>
+  <AWS_LegendHelper>帮手。因工作量超出主要负责人的能力，自动添加了他们。</AWS_LegendHelper>
+  <AWS_LegendPin>已固定。自动从不更改此方框。中键点击任意方框可固定或取消固定。在自动开启时更改数字也会固定。</AWS_LegendPin>
+  <AWS_LegendActive>此殖民者当前正在做的工作。</AWS_LegendActive>
+  <AWS_LegendIncluded>此殖民者的优先级由自动设置。点击可改为自己设置。</AWS_LegendIncluded>
+  <AWS_LegendExcluded>此殖民者的优先级由你设置。点击可交给自动处理。</AWS_LegendExcluded>
+  <AWS_LegendWhy>将鼠标指向任意优先级方框，表格下方的面板会说明该数字的原因。数量后的加号（如 40+）表示可能更多。</AWS_LegendWhy>
+
+  <!-- Mod settings: sections -->
+  <AWS_SectionGeneral>常规</AWS_SectionGeneral>
+  <AWS_SectionJobs>工作重要性</AWS_SectionJobs>
+  <AWS_SectionJobsCount>工作重要性（{0} 条新建议）</AWS_SectionJobsCount>
+  <AWS_SectionLearning>学习</AWS_SectionLearning>
+  <AWS_SectionAccessibility>辅助功能</AWS_SectionAccessibility>
+  <AWS_SectionAdvanced>高级</AWS_SectionAdvanced>
+  <AWS_Close>关闭</AWS_Close>
+  <AWS_Cancel>取消</AWS_Cancel>
+  <AWS_On>开</AWS_On>
+  <AWS_Off>关</AWS_Off>
+  <AWS_NeedsColony>载入存档并打开殖民地地图后才能使用。</AWS_NeedsColony>
+
+  <!-- Mod settings: general -->
+  <AWS_Speed>更新速度</AWS_Speed>
+  <AWS_SpeedDesc>优先级多久可以变动一次。如果游戏变慢，请选择“大型殖民地”。</AWS_SpeedDesc>
+  <AWS_SpeedCustom>你在“高级”中设置了自己的时间。选择一种速度即可替换。</AWS_SpeedCustom>
+  <AWS_SpeedFast>快速</AWS_SpeedFast>
+  <AWS_SpeedBalanced>均衡</AWS_SpeedBalanced>
+  <AWS_SpeedLargeColony>大型殖民地</AWS_SpeedLargeColony>
+  <AWS_Numbers>优先级数字</AWS_Numbers>
+  <AWS_NumbersDesc>1 最先做。原版游戏使用 1-4。</AWS_NumbersDesc>
+  <AWS_Experts>让专家专注于最擅长的工作</AWS_Experts>
+  <AWS_ExpertsDesc>熟练的殖民者在自己的工作有活时，会减少搬运和清洁。</AWS_ExpertsDesc>
+  <AWS_ExpertsOff>关</AWS_ExpertsOff>
+  <AWS_ExpertsNormal>普通</AWS_ExpertsNormal>
+  <AWS_ExpertsStrict>严格</AWS_ExpertsStrict>
+  <AWS_MainWorker>为每项工作指定主要负责人</AWS_MainWorker>
+  <AWS_MainWorkerDesc>在任何工作得到额外帮手之前，每项有活的工作都会先有主要负责人。</AWS_MainWorkerDesc>
+  <AWS_Restore>恢复原来的优先级</AWS_Restore>
+  <AWS_RestoreDesc>关闭自动，并恢复本模组在此存档中首次更改前每名殖民者的优先级。对于 1.5.0 版之前创建的存档，则恢复为更新时的优先级。</AWS_RestoreDesc>
+  <AWS_RestoreNothing>没有可恢复的内容。本模组尚未在此存档中更改任何优先级。</AWS_RestoreNothing>
+  <AWS_RestoreButton>恢复</AWS_RestoreButton>
+  <AWS_RestoreConfirm>关闭自动，并将所有殖民者恢复为本模组首次更改前的优先级？\n\n这会替换他们当前的优先级。</AWS_RestoreConfirm>
+  <AWS_ResetSettings>重置所有设置</AWS_ResetSettings>
+  <AWS_ResetSettingsDesc>将此窗口中的所有设置恢复为默认值。适用于你的所有存档。</AWS_ResetSettingsDesc>
+  <AWS_ResetButton>重置</AWS_ResetButton>
+  <AWS_ResetSettingsConfirm>重置所有设置，包括你更改过的所有工作重要性？\n\n这适用于你的所有存档，且无法撤销。你的固定和从中学到的内容会保留。</AWS_ResetSettingsConfirm>
+
+  <!-- Mod settings: job importance -->
+  <AWS_JobsIntro>向右拖动可使某项工作对整个殖民地更重要，向左则更不重要。带有“撤销”按钮的工作不是正常值。</AWS_JobsIntro>
+  <AWS_Search>搜索</AWS_Search>
+  <AWS_JobsReset>重置所有工作</AWS_JobsReset>
+  <AWS_JobsResetConfirm>将全部 {0} 项已更改的工作恢复为正常重要性？\n\n这适用于你的所有存档，且无法撤销。</AWS_JobsResetConfirm>
+  <AWS_JobsNoMatch>没有符合搜索的工作。</AWS_JobsNoMatch>
+  <AWS_JobNormal>正常：{0}</AWS_JobNormal>
+  <AWS_JobUndo>撤销</AWS_JobUndo>
+  <AWS_JobUndoTip>恢复为正常值 {0}。</AWS_JobUndoTip>
+  <AWS_SuggestionsReady>根据你的固定，建议更改 {0} 项工作。</AWS_SuggestionsReady>
+  <AWS_SuggestionsUseAll>全部采用</AWS_SuggestionsUseAll>
+  <AWS_SuggestionsNotNow>暂时不要</AWS_SuggestionsNotNow>
+  <AWS_SuggestionsNever>不再建议</AWS_SuggestionsNever>
+  <AWS_SuggestionsDisabled>建议已关闭。你可以在模组设置的“学习”中重新开启。</AWS_SuggestionsDisabled>
+  <AWS_SuggestionsApplied>已更改 {0} 项工作的重要性。</AWS_SuggestionsApplied>
+  <AWS_SuggestionUse>使用 {0}</AWS_SuggestionUse>
+  <AWS_SuggestionUseTip>根据你固定的内容，将这项工作从 {0} 改为 {1}。</AWS_SuggestionUseTip>
+
+  <!-- Mod settings: learning -->
+  <AWS_Learn>从我的固定中学习</AWS_Learn>
+  <AWS_LearnDesc>当你固定一项工作时，本模组会慢慢适应你的选择。关闭后会保留已学到的内容，但不再使用。</AWS_LearnDesc>
+  <AWS_LearnStrength>学习强度</AWS_LearnStrength>
+  <AWS_LearnStrengthDesc>每次固定对本模组偏好的影响程度。</AWS_LearnStrengthDesc>
+  <AWS_Suggest>建议更改工作重要性</AWS_Suggest>
+  <AWS_SuggestDesc>当你的固定与工作重要性中的值不再相符时，会在那里显示建议。</AWS_SuggestDesc>
+  <AWS_Forget>忘记已学到的内容</AWS_Forget>
+  <AWS_ForgetDesc>清除此存档中 {0} 项已学到的偏好。你的固定会保留。</AWS_ForgetDesc>
+  <AWS_ForgetNothing>此存档中尚未学到任何内容。</AWS_ForgetNothing>
+  <AWS_ForgetButton>忘记</AWS_ForgetButton>
+  <AWS_ForgetConfirm>忘记此存档中全部 {0} 项已学到的偏好？\n\n此操作无法撤销。你的固定会保留。</AWS_ForgetConfirm>
+  <AWS_ForgetDone>已忘记在此存档中学到的内容。</AWS_ForgetDone>
+
+  <!-- Mod settings: accessibility -->
+  <AWS_ColorSafe>色盲友好数字</AWS_ColorSafe>
+  <AWS_ColorSafeDesc>优先级数字从亮黄色经蓝色变为灰色，而不是绿色、黄色和灰色。</AWS_ColorSafeDesc>
+  <AWS_LargerText>更大的文字</AWS_LargerText>
+  <AWS_LargerTextDesc>用于本模组的窗口及其在工作界面中的部分。游戏自身的文字有单独的大小设置。</AWS_LargerTextDesc>
+  <AWS_ModernFont>现代字体</AWS_ModernFont>
+  <AWS_ModernFontDesc>用于本模组的窗口及其在工作界面中的部分。使用你电脑上已有的字体。</AWS_ModernFontDesc>
+  <AWS_LessMotion>减少动画</AWS_LessMotion>
+  <AWS_LessMotionDesc>殖民者当前工作周围的边框保持静止。</AWS_LessMotionDesc>
+
+  <!-- Mod settings: advanced -->
+  <AWS_AdvancedIntro>大多数殖民地不需要这些。“常规”中的更新速度会同时设置全部三项。</AWS_AdvancedIntro>
+  <AWS_Seconds>每 {0} 秒</AWS_Seconds>
+  <AWS_Recalc>更新优先级</AWS_Recalc>
+  <AWS_RecalcDesc>按正常游戏速度计算。时间越短反应越快，但性能消耗越大。</AWS_RecalcDesc>
+  <AWS_Emergency>检查紧急情况</AWS_Emergency>
+  <AWS_EmergencyDesc>火灾、枯萎病、流血、需要救援的殖民者等。</AWS_EmergencyDesc>
+  <AWS_UpdateTime>每次更新用时</AWS_UpdateTime>
+  <!-- {0} and {1} milliseconds -->
+  <AWS_UpdateTimeDesc>上次更新用时 {0} 毫秒，平均 {1} 毫秒。更新按上方的时间间隔运行，而不是每帧运行。</AWS_UpdateTimeDesc>
+  <AWS_UpdateTimeNone>载入游戏以来尚未更新。</AWS_UpdateTimeNone>
+  <AWS_Steady>忽略小变动</AWS_Steady>
+  <AWS_SteadyDesc>数值越高，殖民者会越久地保持同样的工作。</AWS_SteadyDesc>
+
+</LanguageData>

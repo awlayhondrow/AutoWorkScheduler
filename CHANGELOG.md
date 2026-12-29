@@ -1,0 +1,78 @@
+# Changelog
+
+## 1.7.0
+
+- New What changed list: see who got or lost a job, when, and how much work was waiting at that moment.
+- New Weak spots list: see which jobs depend on one colonist or have nobody who is good at them,
+  and who has a passion for it and could learn it fastest.
+- Click something under Needs attention to go to it on the map. Click it again later for the next one.
+- The mod's windows and its parts of the Work tab use a more modern font that is already on your computer.
+  You can turn this off under Accessibility.
+- See how long an update takes, under Advanced.
+- Now also in Simplified Chinese, Russian and German. These are first drafts, so corrections are welcome.
+- After loading a save, updates no longer run at half speed for a while.
+- The panel under the Work tab no longer says you changed the importance of a job when it is at its normal value.
+
+## 1.6.0
+
+- New settings menu with a cleaner, modern look and five sections: General, Job importance, Learning, Accessibility and Advanced. Every option now has a short explanation.
+- Resetting settings, resetting job importance, forgetting what the scheduler learned and unpinning everything now ask first.
+- New Work tab bar with larger buttons that have icons.
+- The Work tab now shows what needs attention, such as fires, low meals, ripe crops or loose animals. Before, this was hidden in a tooltip.
+- Point at a priority box and a panel under the table says why it has that number, with real numbers from your colony:
+  the colonist's skill and rank, who the main worker is, and how much work is waiting.
+- Small icons in the priority boxes: a star for the main worker, a plus for helpers and a lock for pins.
+  A line under the table explains them.
+- The A and X next to each colonist are now a robot (Auto) and a hand (set by you).
+- New pin list: see every pinned job and unpin them one by one.
+- New legend that explains the icons in the Work tab. Click the line under the table to open it.
+- New accessibility settings: color-blind friendly numbers, larger text and less motion.
+- Healthy babies no longer count as someone to rescue or as hungry patients. Before, a baby out of bed could pull
+  several colonists into doctoring.
+
+## 1.5.0
+
+- Auto on/off, pins and excluded colonists now apply to the whole save instead of one map. Existing saves carry over.
+- Handling, Smithing, Tailoring, Art, Fishing and Dark Study now follow the work that is really waiting.
+  Before, someone was always kept on them, and loose animals did not raise Handling.
+- The same for Complex Jobs: harvesting, drilling, drugs, machining, fabrication, production, transport, cremating,
+  delivery, hauling and scanning.
+- Cooking follows how many fresh meals are left. Before, a big stock of raw food or survival packs hid a meal shortage.
+  It also gets a second cook while a meal bill is waiting and there are less than two days of meals.
+- "Mine vein" orders count as mining work.
+- Auto no longer switches itself off after loading a save that has manual priorities turned off.
+- Looking at the scores no longer changes priorities.
+- New button in the mod settings: Restore Original Priorities. It turns Auto off and undoes what the scheduler changed.
+- Pinning is middle-click only. The description also mentioned Alt+click, which never worked.
+- The interface can now be translated.
+- The colony tooltip no longer shows a drill count without its label.
+
+## 1.4.6
+
+- No release notes were recorded.
+
+## 1.4.5
+
+- Snap Out! support: wardens calm colonists having a mental break, and it shows in the Work tab tooltip.
+
+## 1.4.4
+
+- Reviewed all jobs, construction and warden work, for vanilla and expanded work tables.
+
+## 1.4.0 and 1.4.1
+
+- Weathering support, a spoilage warning 1.5 days ahead, adaptive update rate, and a fix for blight cutting emergencies.
+
+## 1.3.0
+
+- Every active job gets an owner first, then helpers. Smooth handoffs, specialist protection, mood-aware scoring,
+  new Work tab header, and a fix for Manual priorities reverting.
+
+## 1.2.0
+
+- Moved the per-colonist toggle so it no longer overlaps names.
+
+## 1.1.0
+
+- Haul+ and Field Rescue weighting, score inspector, in-game settings, pin learning, Work tab controls,
+  active job highlight, child work profiles, and practice weighting.

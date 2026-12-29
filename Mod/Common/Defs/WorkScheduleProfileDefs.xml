@@ -1,0 +1,409 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- Hard Emergencies, Doctor & Search and Rescue (matched weights) -->
+  <AutoWorkScheduler.WorkScheduleProfileDef>
+    <defName>AWS_Firefighter</defName>
+    <workTypeDefName>Firefighter</workTypeDefName>
+    <sensor>Firefighting</sensor>
+    <baseWeight>4.0</baseWeight>
+    <minCoverage>4</minCoverage>
+    <alwaysAssignOnEmergency>true</alwaysAssignOnEmergency>
+    <isReactiveJob>true</isReactiveJob>
+  </AutoWorkScheduler.WorkScheduleProfileDef>
+
+  <AutoWorkScheduler.WorkScheduleProfileDef>
+    <defName>AWS_Doctor</defName>
+    <workTypeDefName>Doctor</workTypeDefName>
+    <sensor>MedicalEmergency</sensor>
+    <baseWeight>3.4</baseWeight>
+    <minCoverage>2</minCoverage>
+    <preferMedicalSkill>true</preferMedicalSkill>
+    <alwaysAssignOnEmergency>true</alwaysAssignOnEmergency>
+    <isReactiveJob>true</isReactiveJob>
+  </AutoWorkScheduler.WorkScheduleProfileDef>
+
+  <AutoWorkScheduler.WorkScheduleProfileDef>
+    <defName>AWS_FieldRescue</defName>
+    <workTypeDefName>SAR_FieldRescue</workTypeDefName>
+    <packageIdMatch>ch4acko3.searchandrescue</packageIdMatch>
+    <labelContains>rescue</labelContains>
+    <sensor>FieldRescue</sensor>
+    <baseWeight>3.4</baseWeight>
+    <minCoverage>2</minCoverage>
+    <preferMedicalSkill>true</preferMedicalSkill>
+    <alwaysAssignOnEmergency>true</alwaysAssignOnEmergency>
+    <isReactiveJob>true</isReactiveJob>
+  </AutoWorkScheduler.WorkScheduleProfileDef>
+
+  <AutoWorkScheduler.WorkScheduleProfileDef>
+    <defName>AWS_Casevac</defName>
+    <workTypeDefName>SAR_CASEVAC</workTypeDefName>
+    <packageIdMatch>ch4acko3.searchandrescue</packageIdMatch>
+    <labelContains>casevac</labelContains>
+    <sensor>Casevac</sensor>
+    <baseWeight>3.0</baseWeight>
+    <minCoverage>2</minCoverage>
+    <isUnskilledCarrierRole>true</isUnskilledCarrierRole>
+    <isReactiveJob>true</isReactiveJob>
+  </AutoWorkScheduler.WorkScheduleProfileDef>
+
+  <!-- Haul+ (Allow Tool): always weighted high on standby -->
+  <AutoWorkScheduler.WorkScheduleProfileDef>
+    <defName>AWS_HaulingUrgent</defName>
+    <workTypeDefName>HaulingUrgent</workTypeDefName>
+    <sensor>UrgentHaul</sensor>
+    <baseWeight>3.2</baseWeight>
+    <minCoverage>4</minCoverage>
+    <isUnskilledCarrierRole>true</isUnskilledCarrierRole>
+    <isReactiveJob>true</isReactiveJob>
+    <isMenialChildWork>true</isMenialChildWork>
+  </AutoWorkScheduler.WorkScheduleProfileDef>
+
+  <!-- Complex Jobs Medical Split -->
+  <AutoWorkScheduler.WorkScheduleProfileDef>
+    <defName>AWS_FSFSurgeon</defName>
+    <workTypeDefName>FSFSurgeon</workTypeDefName>
+    <sensor>MedicalSurgery</sensor>
+    <baseWeight>2.4</baseWeight>
+    <minCoverage>1</minCoverage>
+    <preferMedicalSkill>true</preferMedicalSkill>
+  </AutoWorkScheduler.WorkScheduleProfileDef>
+
+  <AutoWorkScheduler.WorkScheduleProfileDef>
+    <defName>AWS_FSFNurse</defName>
+    <workTypeDefName>FSFNurse</workTypeDefName>
+    <sensor>MedicalNursing</sensor>
+    <baseWeight>2.1</baseWeight>
+    <minCoverage>1</minCoverage>
+  </AutoWorkScheduler.WorkScheduleProfileDef>
+  <!-- Survival & Colony Upkeep (Vanilla + Complex Jobs) -->
+  <AutoWorkScheduler.WorkScheduleProfileDef>
+    <defName>AWS_Cooking</defName>
+    <workTypeDefName>Cooking</workTypeDefName>
+    <sensor>Cooking</sensor>
+    <baseWeight>2.3</baseWeight>
+    <minCoverage>1</minCoverage>
+  </AutoWorkScheduler.WorkScheduleProfileDef>
+
+  <AutoWorkScheduler.WorkScheduleProfileDef>
+    <defName>AWS_FSFButcher</defName>
+    <workTypeDefName>FSFButcher</workTypeDefName>
+    <sensor>WorkTableBills</sensor>
+    <baseWeight>1.5</baseWeight>
+    <isChildApprenticeWork>true</isChildApprenticeWork>
+  </AutoWorkScheduler.WorkScheduleProfileDef>
+
+  <AutoWorkScheduler.WorkScheduleProfileDef>
+    <defName>AWS_FSFRefueling</defName>
+    <workTypeDefName>FSFRefueling</workTypeDefName>
+    <sensor>Refueling</sensor>
+    <baseWeight>2.0</baseWeight>
+    <minCoverage>1</minCoverage>
+    <isUnskilledCarrierRole>true</isUnskilledCarrierRole>
+    <isMenialChildWork>true</isMenialChildWork>
+  </AutoWorkScheduler.WorkScheduleProfileDef>
+
+  <AutoWorkScheduler.WorkScheduleProfileDef>
+    <defName>AWS_FSFRearming</defName>
+    <workTypeDefName>FSFRearming</workTypeDefName>
+    <sensor>Rearming</sensor>
+    <baseWeight>2.2</baseWeight>
+    <minCoverage>1</minCoverage>
+  </AutoWorkScheduler.WorkScheduleProfileDef>
+
+  <AutoWorkScheduler.WorkScheduleProfileDef>
+    <defName>AWS_FSFRepair</defName>
+    <workTypeDefName>FSFRepair</workTypeDefName>
+    <sensor>Repair</sensor>
+    <baseWeight>1.8</baseWeight>
+    <minCoverage>1</minCoverage>
+  </AutoWorkScheduler.WorkScheduleProfileDef>
+
+  <AutoWorkScheduler.WorkScheduleProfileDef>
+    <defName>AWS_Construction</defName>
+    <workTypeDefName>Construction</workTypeDefName>
+    <sensor>Construction</sensor>
+    <baseWeight>1.6</baseWeight>
+  </AutoWorkScheduler.WorkScheduleProfileDef>
+
+  <AutoWorkScheduler.WorkScheduleProfileDef>
+    <defName>AWS_FSFDeconstruct</defName>
+    <workTypeDefName>FSFDeconstruct</workTypeDefName>
+    <sensor>Deconstruct</sensor>
+    <baseWeight>1.3</baseWeight>
+  </AutoWorkScheduler.WorkScheduleProfileDef>
+
+  <AutoWorkScheduler.WorkScheduleProfileDef>
+    <defName>AWS_Growing</defName>
+    <workTypeDefName>Growing</workTypeDefName>
+    <sensor>Growing</sensor>
+    <baseWeight>1.7</baseWeight>
+    <isChildApprenticeWork>true</isChildApprenticeWork>
+  </AutoWorkScheduler.WorkScheduleProfileDef>
+
+  <AutoWorkScheduler.WorkScheduleProfileDef>
+    <defName>AWS_Warden</defName>
+    <workTypeDefName>Warden</workTypeDefName>
+    <sensor>Warden</sensor>
+    <baseWeight>1.7</baseWeight>
+  </AutoWorkScheduler.WorkScheduleProfileDef>
+
+  <AutoWorkScheduler.WorkScheduleProfileDef>
+    <defName>AWS_FSFTraining</defName>
+    <workTypeDefName>FSFTraining</workTypeDefName>
+    <sensor>AnimalTraining</sensor>
+    <baseWeight>1.2</baseWeight>
+  </AutoWorkScheduler.WorkScheduleProfileDef>
+
+  <AutoWorkScheduler.WorkScheduleProfileDef>
+    <defName>AWS_Mining</defName>
+    <workTypeDefName>Mining</workTypeDefName>
+    <sensor>Mining</sensor>
+    <baseWeight>1.2</baseWeight>
+  </AutoWorkScheduler.WorkScheduleProfileDef>
+
+  <AutoWorkScheduler.WorkScheduleProfileDef>
+    <defName>AWS_Crafting</defName>
+    <workTypeDefName>Crafting</workTypeDefName>
+    <sensor>WorkTableBills</sensor>
+    <baseWeight>1.3</baseWeight>
+  </AutoWorkScheduler.WorkScheduleProfileDef>
+
+  <AutoWorkScheduler.WorkScheduleProfileDef>
+    <defName>AWS_FSFBrewing</defName>
+    <workTypeDefName>FSFBrewing</workTypeDefName>
+    <sensor>WorkTableBills</sensor>
+    <baseWeight>1.1</baseWeight>
+  </AutoWorkScheduler.WorkScheduleProfileDef>
+
+  <AutoWorkScheduler.WorkScheduleProfileDef>
+    <defName>AWS_Hauling</defName>
+    <workTypeDefName>Hauling</workTypeDefName>
+    <sensor>Hauling</sensor>
+    <baseWeight>1.2</baseWeight>
+    <isUnskilledCarrierRole>true</isUnskilledCarrierRole>
+    <isMenialChildWork>true</isMenialChildWork>
+  </AutoWorkScheduler.WorkScheduleProfileDef>
+
+  <AutoWorkScheduler.WorkScheduleProfileDef>
+    <defName>AWS_Cleaning</defName>
+    <workTypeDefName>Cleaning</workTypeDefName>
+    <sensor>Cleaning</sensor>
+    <baseWeight>1.1</baseWeight>
+    <isUnskilledCarrierRole>true</isUnskilledCarrierRole>
+    <isMenialChildWork>true</isMenialChildWork>
+  </AutoWorkScheduler.WorkScheduleProfileDef>
+
+  <AutoWorkScheduler.WorkScheduleProfileDef>
+    <defName>AWS_Research</defName>
+    <workTypeDefName>Research</workTypeDefName>
+    <sensor>Research</sensor>
+    <baseWeight>1.0</baseWeight>
+  </AutoWorkScheduler.WorkScheduleProfileDef>
+  <!-- Childcare & Menial / Child-Prioritized Roles -->
+  <AutoWorkScheduler.WorkScheduleProfileDef>
+    <defName>AWS_Childcare</defName>
+    <workTypeDefName>Childcare</workTypeDefName>
+    <sensor>Childcare</sensor>
+    <baseWeight>2.1</baseWeight>
+    <minCoverage>1</minCoverage>
+    <isReactiveJob>true</isReactiveJob>
+  </AutoWorkScheduler.WorkScheduleProfileDef>
+
+  <AutoWorkScheduler.WorkScheduleProfileDef>
+    <defName>AWS_BasicWorker</defName>
+    <workTypeDefName>BasicWorker</workTypeDefName>
+    <sensor>Generic</sensor>
+    <baseWeight>1.35</baseWeight>
+    <isUnskilledCarrierRole>true</isUnskilledCarrierRole>
+    <isMenialChildWork>true</isMenialChildWork>
+  </AutoWorkScheduler.WorkScheduleProfileDef>
+
+  <AutoWorkScheduler.WorkScheduleProfileDef>
+    <defName>AWS_WA_Assisting</defName>
+    <workTypeDefName>WA_Assisting</workTypeDefName>
+    <sensor>Generic</sensor>
+    <baseWeight>1.25</baseWeight>
+    <isUnskilledCarrierRole>true</isUnskilledCarrierRole>
+    <isMenialChildWork>true</isMenialChildWork>
+  </AutoWorkScheduler.WorkScheduleProfileDef>
+
+  <AutoWorkScheduler.WorkScheduleProfileDef>
+    <defName>AWS_CombatTraining</defName>
+    <workTypeDefName>MiscTraining_CombatTraining</workTypeDefName>
+    <sensor>Generic</sensor>
+    <baseWeight>1.15</baseWeight>
+    <isUnskilledCarrierRole>true</isUnskilledCarrierRole>
+    <isMenialChildWork>true</isMenialChildWork>
+  </AutoWorkScheduler.WorkScheduleProfileDef>
+  <AutoWorkScheduler.WorkScheduleProfileDef>
+    <defName>AWS_Maintenance</defName>
+    <workTypeDefName>Maintenance</workTypeDefName>
+    <labelContains>maint</labelContains>
+    <sensor>Maintenance</sensor>
+    <baseWeight>1.9</baseWeight>
+    <minCoverage>1</minCoverage>
+    <isReactiveJob>true</isReactiveJob>
+  </AutoWorkScheduler.WorkScheduleProfileDef>
+
+  <!-- Child Apprentice Learning Roles (2nd priority after menial chores once unlocked) -->
+  <AutoWorkScheduler.WorkScheduleProfileDef>
+    <defName>AWS_FSFRefining</defName>
+    <labelContains>refin</labelContains>
+    <sensor>WorkTableBills</sensor>
+    <baseWeight>1.2</baseWeight>
+    <isChildApprenticeWork>true</isChildApprenticeWork>
+  </AutoWorkScheduler.WorkScheduleProfileDef>
+
+  <AutoWorkScheduler.WorkScheduleProfileDef>
+    <defName>AWS_FSFSmelting</defName>
+    <labelContains>smelt</labelContains>
+    <sensor>WorkTableBills</sensor>
+    <baseWeight>1.2</baseWeight>
+    <isChildApprenticeWork>true</isChildApprenticeWork>
+  </AutoWorkScheduler.WorkScheduleProfileDef>
+
+  <AutoWorkScheduler.WorkScheduleProfileDef>
+    <defName>AWS_PlantCutting</defName>
+    <workTypeDefName>PlantCutting</workTypeDefName>
+    <sensor>PlantCutting</sensor>
+    <baseWeight>1.3</baseWeight>
+    <isChildApprenticeWork>true</isChildApprenticeWork>
+  </AutoWorkScheduler.WorkScheduleProfileDef>
+
+  <AutoWorkScheduler.WorkScheduleProfileDef>
+    <defName>AWS_FSFStonecutting</defName>
+    <workTypeDefName>FSFStonecutting</workTypeDefName>
+    <labelContains>stonecut</labelContains>
+    <sensor>WorkTableBills</sensor>
+    <baseWeight>1.2</baseWeight>
+    <isChildApprenticeWork>true</isChildApprenticeWork>
+  </AutoWorkScheduler.WorkScheduleProfileDef>
+  <!-- Jobs added in 1.5.0: vanilla, Anomaly, Odyssey and Complex Jobs work that had no profile -->
+  <AutoWorkScheduler.WorkScheduleProfileDef>
+    <defName>AWS_Handling</defName>
+    <workTypeDefName>Handling</workTypeDefName>
+    <sensor>Handling</sensor>
+    <baseWeight>1.2</baseWeight>
+  </AutoWorkScheduler.WorkScheduleProfileDef>
+
+  <AutoWorkScheduler.WorkScheduleProfileDef>
+    <defName>AWS_Smithing</defName>
+    <workTypeDefName>Smithing</workTypeDefName>
+    <sensor>WorkTableBills</sensor>
+    <baseWeight>1.3</baseWeight>
+  </AutoWorkScheduler.WorkScheduleProfileDef>
+
+  <AutoWorkScheduler.WorkScheduleProfileDef>
+    <defName>AWS_Tailoring</defName>
+    <workTypeDefName>Tailoring</workTypeDefName>
+    <sensor>WorkTableBills</sensor>
+    <baseWeight>1.3</baseWeight>
+  </AutoWorkScheduler.WorkScheduleProfileDef>
+
+  <AutoWorkScheduler.WorkScheduleProfileDef>
+    <defName>AWS_Art</defName>
+    <workTypeDefName>Art</workTypeDefName>
+    <sensor>WorkTableBills</sensor>
+    <baseWeight>1.0</baseWeight>
+  </AutoWorkScheduler.WorkScheduleProfileDef>
+
+  <AutoWorkScheduler.WorkScheduleProfileDef>
+    <defName>AWS_DarkStudy</defName>
+    <workTypeDefName>DarkStudy</workTypeDefName>
+    <sensor>DarkStudy</sensor>
+    <baseWeight>1.1</baseWeight>
+  </AutoWorkScheduler.WorkScheduleProfileDef>
+
+  <AutoWorkScheduler.WorkScheduleProfileDef>
+    <defName>AWS_Fishing</defName>
+    <workTypeDefName>Fishing</workTypeDefName>
+    <sensor>Fishing</sensor>
+    <baseWeight>1.2</baseWeight>
+  </AutoWorkScheduler.WorkScheduleProfileDef>
+
+  <AutoWorkScheduler.WorkScheduleProfileDef>
+    <defName>AWS_FSFHarvesting</defName>
+    <workTypeDefName>FSFHarvesting</workTypeDefName>
+    <sensor>Harvesting</sensor>
+    <baseWeight>1.7</baseWeight>
+    <isChildApprenticeWork>true</isChildApprenticeWork>
+  </AutoWorkScheduler.WorkScheduleProfileDef>
+
+  <AutoWorkScheduler.WorkScheduleProfileDef>
+    <defName>AWS_FSFDrilling</defName>
+    <workTypeDefName>FSFDrilling</workTypeDefName>
+    <sensor>Drilling</sensor>
+    <baseWeight>1.2</baseWeight>
+  </AutoWorkScheduler.WorkScheduleProfileDef>
+
+  <AutoWorkScheduler.WorkScheduleProfileDef>
+    <defName>AWS_FSFDrugs</defName>
+    <workTypeDefName>FSFDrugs</workTypeDefName>
+    <sensor>WorkTableBills</sensor>
+    <baseWeight>1.2</baseWeight>
+  </AutoWorkScheduler.WorkScheduleProfileDef>
+
+  <AutoWorkScheduler.WorkScheduleProfileDef>
+    <defName>AWS_FSFMachining</defName>
+    <workTypeDefName>FSFMachining</workTypeDefName>
+    <sensor>WorkTableBills</sensor>
+    <baseWeight>1.3</baseWeight>
+  </AutoWorkScheduler.WorkScheduleProfileDef>
+
+  <AutoWorkScheduler.WorkScheduleProfileDef>
+    <defName>AWS_FSFFabrication</defName>
+    <workTypeDefName>FSFFabrication</workTypeDefName>
+    <sensor>WorkTableBills</sensor>
+    <baseWeight>1.3</baseWeight>
+  </AutoWorkScheduler.WorkScheduleProfileDef>
+
+  <AutoWorkScheduler.WorkScheduleProfileDef>
+    <defName>AWS_FSFProduction</defName>
+    <workTypeDefName>FSFProduction</workTypeDefName>
+    <sensor>WorkTableBills</sensor>
+    <baseWeight>1.1</baseWeight>
+    <minNeed>0.30</minNeed>
+  </AutoWorkScheduler.WorkScheduleProfileDef>
+
+  <AutoWorkScheduler.WorkScheduleProfileDef>
+    <defName>AWS_FSFDeliver</defName>
+    <workTypeDefName>FSFDeliver</workTypeDefName>
+    <sensor>ConstructionDelivery</sensor>
+    <baseWeight>1.4</baseWeight>
+    <isUnskilledCarrierRole>true</isUnskilledCarrierRole>
+  </AutoWorkScheduler.WorkScheduleProfileDef>
+
+  <AutoWorkScheduler.WorkScheduleProfileDef>
+    <defName>AWS_FSFHauling</defName>
+    <workTypeDefName>FSFHauling</workTypeDefName>
+    <sensor>GeneralHauling</sensor>
+    <baseWeight>1.2</baseWeight>
+    <isUnskilledCarrierRole>true</isUnskilledCarrierRole>
+    <isMenialChildWork>true</isMenialChildWork>
+  </AutoWorkScheduler.WorkScheduleProfileDef>
+
+  <AutoWorkScheduler.WorkScheduleProfileDef>
+    <defName>AWS_FSFTransport</defName>
+    <workTypeDefName>FSFTransport</workTypeDefName>
+    <sensor>Generic</sensor>
+    <baseWeight>1.2</baseWeight>
+    <minCoverage>1</minCoverage>
+    <isUnskilledCarrierRole>true</isUnskilledCarrierRole>
+    <isReactiveJob>true</isReactiveJob>
+  </AutoWorkScheduler.WorkScheduleProfileDef>
+
+  <AutoWorkScheduler.WorkScheduleProfileDef>
+    <defName>AWS_FSFCremating</defName>
+    <workTypeDefName>FSFCremating</workTypeDefName>
+    <sensor>Mortuary</sensor>
+    <baseWeight>1.0</baseWeight>
+  </AutoWorkScheduler.WorkScheduleProfileDef>
+
+  <AutoWorkScheduler.WorkScheduleProfileDef>
+    <defName>AWS_FSFScan</defName>
+    <workTypeDefName>FSFScan</workTypeDefName>
+    <sensor>Scanning</sensor>
+    <baseWeight>1.0</baseWeight>
+  </AutoWorkScheduler.WorkScheduleProfileDef>
+</Defs>

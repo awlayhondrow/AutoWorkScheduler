@@ -1,0 +1,304 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <!-- Draft translation, not yet checked by a native speaker. Corrections are welcome. -->
+
+  <!-- Work tab -->
+  <AWS_AutoOn>Авто включено</AWS_AutoOn>
+  <AWS_AutoOff>Авто выключено</AWS_AutoOff>
+  <AWS_AutoTip>Включить или выключить автоматические приоритеты для этого сохранения.\n\nКогда включено, поселенцы получают работу, которая нужнее всего поселению и лучше всего им подходит.</AWS_AutoTip>
+  <AWS_UpdateNow>Обновить сейчас</AWS_UpdateNow>
+  <AWS_UpdateNowTip>Обновить все приоритеты сейчас. Закреплённые работы не изменятся.</AWS_UpdateNowTip>
+  <AWS_Pins>Закреплено: {0}</AWS_Pins>
+  <AWS_PinsTip>Посмотреть все закреплённые работы и открепить их по одной.</AWS_PinsTip>
+  <AWS_Legend>Обозначения</AWS_Legend>
+  <AWS_LegendTip>Что означают значки на этой вкладке. Нажмите, чтобы узнать больше.</AWS_LegendTip>
+  <AWS_Settings>Настройки</AWS_Settings>
+  <AWS_SettingsCount>Настройки ({0})</AWS_SettingsCount>
+  <AWS_SettingsTip>Открыть настройки: скорость обновления, важность работ, обучение и доступность.</AWS_SettingsTip>
+  <AWS_SettingsCountTip>Открыть настройки. Готово предложений по важности работ: {0}.</AWS_SettingsCountTip>
+  <AWS_CellPinned>Закреплено (средняя кнопка мыши, чтобы открепить).</AWS_CellPinned>
+  <AWS_CellActive>Сейчас выполняет эту работу.</AWS_CellActive>
+  <AWS_CellActiveJob>Сейчас выполняет: {0}</AWS_CellActiveJob>
+  <AWS_PawnExcludedTip>Приоритеты этого поселенца задаёте вы. Нажмите, чтобы их задавал Авто.</AWS_PawnExcludedTip>
+  <AWS_PawnIncludedTip>Приоритеты этого поселенца задаёт Авто. Нажмите, чтобы задавать их самостоятельно.</AWS_PawnIncludedTip>
+
+  <!-- Work tab: what needs attention -->
+  <AWS_AlertsTitle>Требует внимания:</AWS_AlertsTitle>
+  <AWS_AlertsNone>Сейчас ничего не требует внимания.</AWS_AlertsNone>
+  <AWS_AlertsMore>ещё {0}</AWS_AlertsMore>
+  <AWS_AlertsTip>Что требовало внимания при последнем обновлении. Срочное начинается с «!».</AWS_AlertsTip>
+  <AWS_AlertsClick>Нажмите, чтобы перейти к одному из них на карте. Следующее нажатие покажет другое.</AWS_AlertsClick>
+  <AWS_AlertsGone>Показывать больше нечего. Возможно, всё уже сделано.</AWS_AlertsGone>
+  <AWS_AlertFires>Пожары: {0}</AWS_AlertFires>
+  <AWS_AlertRescue>Нужно спасти: {0}</AWS_AlertRescue>
+  <AWS_AlertMedical>Срочно нужен врач: {0}</AWS_AlertMedical>
+  <AWS_AlertBlight>Больные растения: {0}</AWS_AlertBlight>
+  <AWS_AlertMentalBreaks>Нервные срывы: {0}</AWS_AlertMentalBreaks>
+  <AWS_AlertHungryBabies>Голодные младенцы: {0}</AWS_AlertHungryBabies>
+  <AWS_AlertHungryPatients>Голодные пациенты: {0}</AWS_AlertHungryPatients>
+  <AWS_AlertHungryPrisoners>Голодные пленники: {0}</AWS_AlertHungryPrisoners>
+  <AWS_AlertMealsLow>Мало свежих блюд: осталось {0}</AWS_AlertMealsLow>
+  <AWS_AlertHuntingFoodLow>Мало пищи, животных для охоты: {0}</AWS_AlertHuntingFoodLow>
+  <AWS_AlertSpoiling>Скоро испортится: {0}</AWS_AlertSpoiling>
+  <AWS_AlertRipeCropsAtRisk>Урожай под угрозой: {0}</AWS_AlertRipeCropsAtRisk>
+  <AWS_AlertLooseAnimals>Разбежавшиеся животные: {0}</AWS_AlertLooseAnimals>
+  <AWS_AlertLowFuel>Мало топлива или боеприпасов: {0}</AWS_AlertLowFuel>
+  <AWS_AlertRepairs>Срочный ремонт: {0}</AWS_AlertRepairs>
+  <AWS_AlertRipeCrops>Созревший урожай: {0}</AWS_AlertRipeCrops>
+  <AWS_AlertExposedItems>Предметы портятся снаружи: {0}</AWS_AlertExposedItems>
+  <AWS_AlertSwitches>Переключить: {0}</AWS_AlertSwitches>
+  <AWS_AlertHauling>Предметы для переноски: {0}</AWS_AlertHauling>
+  <AWS_AlertConstruction>Строительные задачи: {0}</AWS_AlertConstruction>
+  <AWS_AlertMining>Клетки для добычи: {0}</AWS_AlertMining>
+  <AWS_AlertDrills>Буры без оператора: {0}</AWS_AlertDrills>
+  <AWS_AlertFilth>Грязь для уборки: {0}</AWS_AlertFilth>
+  <AWS_AlertWeathering>Восстановить после выветривания: {0}</AWS_AlertWeathering>
+
+  <!-- Work tab: the What changed list -->
+  <AWS_Changes>Изменения</AWS_Changes>
+  <AWS_ChangesTip>Посмотреть, какие приоритеты изменил Авто, когда и сколько работы ожидало.</AWS_ChangesTip>
+  <AWS_ChangesIntro>Что Авто изменил на этой карте с момента загрузки игры. Небольшие изменения между низкими приоритетами не показаны.</AWS_ChangesIntro>
+  <AWS_ChangesEmpty>Авто ничего не менял на этой карте с момента загрузки игры.</AWS_ChangesEmpty>
+  <AWS_ChangesJustNow>Только что</AWS_ChangesJustNow>
+  <!-- {0} names, {1} how many more colonists -->
+  <AWS_ChangesMore>{0} и ещё {1}</AWS_ChangesMore>
+  <!-- {0} job, {1} one or more names -->
+  <AWS_ChangeFirst>{0} — теперь приоритет 1: {1}</AWS_ChangeFirst>
+  <AWS_ChangeStarted>{0} — добавлено: {1}</AWS_ChangeStarted>
+  <AWS_ChangeNotFirst>{0} — больше не приоритет 1: {1}</AWS_ChangeNotFirst>
+  <AWS_ChangeStopped>{0} — убрано: {1}</AWS_ChangeStopped>
+
+  <!-- Work tab: the Weak spots list. The sentences are shown in a row. -->
+  <AWS_Weak>Слабые места</AWS_Weak>
+  <AWS_WeakTip>Посмотреть, какие работы зависят от одного поселенца или не даются никому.</AWS_WeakTip>
+  <AWS_WeakIntro>Работы, которые могут остановиться или пойти плохо, если вы потеряете одного поселенца. Поможет решить, кого вербовать или обучать.</AWS_WeakIntro>
+  <AWS_WeakEmpty>Слабых мест нет. Ни одна работа не зависит от одного поселенца.</AWS_WeakEmpty>
+  <AWS_WeakWaiting>Есть работа</AWS_WeakWaiting>
+  <AWS_WeakNobody>Никто не может это делать.</AWS_WeakNobody>
+  <!-- {0} colonist, {1} skill name, {2} skill level -->
+  <AWS_WeakOnlyOne>Это может делать только {0}.</AWS_WeakOnlyOne>
+  <AWS_WeakOnlyOneSkill>Это может делать только {0}. {1} {2}.</AWS_WeakOnlyOneSkill>
+  <AWS_WeakLowSkill>Никто не умеет делать это хорошо. Лучший результат: {0}, {1} {2}.</AWS_WeakLowSkill>
+  <!-- {0} colonist, {1} skill name, {2} skill level, {3} second best colonist, {4} their level -->
+  <AWS_WeakFarAhead>Хорошо это умеет только {0}, {1} {2}. Следом идёт {3}, уровень {4}.</AWS_WeakFarAhead>
+  <!-- {0} colonist, {1} skill level -->
+  <AWS_WeakLearner>Быстрее всех научится {0} ({1}): есть интерес к этому навыку.</AWS_WeakLearner>
+
+  <!-- Work tab: the line of icons under the table -->
+  <AWS_MarkMain>Основной работник</AWS_MarkMain>
+  <AWS_MarkHelper>Помощник</AWS_MarkHelper>
+  <AWS_MarkPinned>Закреплено</AWS_MarkPinned>
+  <AWS_MarkAuto>Авто</AWS_MarkAuto>
+  <AWS_MarkManual>Задано вами</AWS_MarkManual>
+
+  <!-- Work tab: why this priority. Several are shown in a row, so each is a full sentence. -->
+  <AWS_WhyHint>Наведите курсор на приоритет, чтобы узнать, почему он такой.</AWS_WhyHint>
+  <!-- {0} colonist, {1} job such as "cooking", {2} priority -->
+  <AWS_WhyTitle>{0}, {1}: приоритет {2}</AWS_WhyTitle>
+  <AWS_WhyTitleNone>{0}, {1}: не назначено</AWS_WhyTitleNone>
+  <AWS_WhyIncapable>Этот поселенец не может выполнять эту работу.</AWS_WhyIncapable>
+  <AWS_WhyNotManaged>Авто никогда не меняет эту работу.</AWS_WhyNotManaged>
+  <AWS_WhyPinned>Вы закрепили здесь {0}. Средняя кнопка мыши, чтобы открепить.</AWS_WhyPinned>
+  <AWS_WhyPinnedOff>Вы закрепили это как «не назначено». Средняя кнопка мыши, чтобы открепить.</AWS_WhyPinnedOff>
+  <AWS_WhyAutoOff>Авто выключено, поэтому меняете это только вы.</AWS_WhyAutoOff>
+  <AWS_WhyManual>Приоритеты этого поселенца вы задаёте самостоятельно. Нажмите на руку рядом с именем, чтобы их задавал Авто.</AWS_WhyManual>
+  <AWS_WhyNotYet>Авто ещё не оценивал этого поселенца.</AWS_WhyNotYet>
+  <!-- {0} is someone who does the job, such as "cook" -->
+  <AWS_WhyMain>Основной работник ({0}).</AWS_WhyMain>
+  <AWS_WhyHelper>Дополнительный работник ({0}).</AWS_WhyHelper>
+  <!-- {0} such as "cook", {1} names -->
+  <AWS_WhyMainIs>Основной работник ({0}): {1}.</AWS_WhyMainIs>
+  <AWS_WhyAlsoMain>Вместе с: {1}.</AWS_WhyAlsoMain>
+  <AWS_WhyListFull>Других работ уже {0}, больше Авто не назначает.</AWS_WhyListFull>
+  <!-- {0} skill, {1} level, then rank and number of colonists -->
+  <AWS_WhySkillOnly>{0} {1}, больше никто не может это делать.</AWS_WhySkillOnly>
+  <AWS_WhySkillBest>{0} {1}, лучший результат. Всего поселенцев: {2}.</AWS_WhySkillBest>
+  <AWS_WhySkillRank>{0} {1}, место {2} из {3}.</AWS_WhySkillRank>
+  <!-- {0} colonist, {1} skill level, {2} such as "doctor" -->
+  <AWS_WhyBest>Лучший результат: {0} ({1}).</AWS_WhyBest>
+  <AWS_WhyBestManual>Лучший результат: {0} ({1}), но эти приоритеты задаёте вы.</AWS_WhyBestManual>
+  <AWS_WhyBestAway>Лучший результат: {0} ({1}), но сейчас спит, призван или без сознания.</AWS_WhyBestAway>
+  <AWS_WhyBestElsewhere>Лучший результат: {0} ({1}), но уже занят как основной работник ({2}).</AWS_WhyBestElsewhere>
+  <!-- {0} jobs, {1} how many more -->
+  <AWS_WhyAfter>Сначала делает: {0}.</AWS_WhyAfter>
+  <AWS_WhyAfterMore>Сначала делает: {0} и ещё {1}.</AWS_WhyAfterMore>
+  <AWS_WhyUrgentElsewhere>Ниже, потому что срочнее другое: {0}.</AWS_WhyUrgentElsewhere>
+  <AWS_WhyProtected>Ниже, чтобы не отвлекать от лучшей работы: {0}.</AWS_WhyProtected>
+  <AWS_WhyChild>Подходящая работа для ребёнка.</AWS_WhyChild>
+  <AWS_WhyLearnedUp>Ваши прежние закрепления повышают это на {0}%.</AWS_WhyLearnedUp>
+  <AWS_WhyLearnedDown>Ваши прежние закрепления понижают это на {0}%.</AWS_WhyLearnedDown>
+  <AWS_WhyImportance>Вы задали важность этой работы {0} (обычно {1}).</AWS_WhyImportance>
+
+  <!-- Work tab: how much work is waiting. {0} is a count, such as 24 or "40+". -->
+  <AWS_WorkNone>Сейчас ничего не ожидает.</AWS_WorkNone>
+  <AWS_WorkReady>Сейчас ничего не ожидает, но кто-то всегда наготове.</AWS_WorkReady>
+  <AWS_WorkUnknown>Авто не может подсчитать эту работу, поэтому она всегда у кого-то есть.</AWS_WorkUnknown>
+  <AWS_WorkFires>Пожары: {0}.</AWS_WorkFires>
+  <AWS_WorkRescue>Нужно спасти: {0}.</AWS_WorkRescue>
+  <AWS_WorkPatientsUrgent>Пациенты, которым срочно нужен врач: {0}.</AWS_WorkPatientsUrgent>
+  <AWS_WorkPatients>Пациенты: {0}.</AWS_WorkPatients>
+  <AWS_WorkPatientsHungry>Голодные пациенты: {0}.</AWS_WorkPatientsHungry>
+  <AWS_WorkSurgery>Запланирована операция.</AWS_WorkSurgery>
+  <AWS_WorkBabiesHungry>Голодные младенцы: {0}.</AWS_WorkBabiesHungry>
+  <AWS_WorkBabies>Младенцы: {0}.</AWS_WorkBabies>
+  <AWS_WorkChildren>Дети: {0}.</AWS_WorkChildren>
+  <AWS_WorkMeals>Свежих блюд: {0}. Поселенцев: {1}.</AWS_WorkMeals>
+  <AWS_WorkMealsLow>Осталось свежих блюд: {0}. Поселенцев: {1}.</AWS_WorkMealsLow>
+  <AWS_WorkFoodDays>Всей пищи хватит на {0} дн.</AWS_WorkFoodDays>
+  <AWS_WorkBenches>Верстаки с заданиями: {0}.</AWS_WorkBenches>
+  <AWS_WorkBenchesShared>Другие верстаки с заданиями для всех: {0}.</AWS_WorkBenchesShared>
+  <AWS_WorkOther>Другие ожидающие задачи: {0}.</AWS_WorkOther>
+  <AWS_WorkFuel>Мало топлива: {0}.</AWS_WorkFuel>
+  <AWS_WorkFuelCritical>Топливо почти закончилось: {0}.</AWS_WorkFuelCritical>
+  <AWS_WorkAmmo>Турели, где мало боеприпасов: {0}.</AWS_WorkAmmo>
+  <AWS_WorkAmmoCritical>Турели почти без боеприпасов: {0}.</AWS_WorkAmmoCritical>
+  <AWS_WorkRepair>Повреждённые постройки: {0}.</AWS_WorkRepair>
+  <AWS_WorkRepairCritical>Сильно повреждённые постройки: {0}.</AWS_WorkRepairCritical>
+  <AWS_WorkBuild>Строительные задачи: {0}.</AWS_WorkBuild>
+  <AWS_WorkDeconstruct>Нужно разобрать: {0}.</AWS_WorkDeconstruct>
+  <AWS_WorkDeliver>Стройки, которым нужны материалы: {0}.</AWS_WorkDeliver>
+  <AWS_WorkMine>Клетки для добычи: {0}.</AWS_WorkMine>
+  <AWS_WorkDrills>Буры без оператора: {0}.</AWS_WorkDrills>
+  <AWS_WorkBlight>Больные растения: {0}.</AWS_WorkBlight>
+  <AWS_WorkCut>Растения для срезки: {0}.</AWS_WorkCut>
+  <AWS_WorkRipe>Созревший урожай: {0}.</AWS_WorkRipe>
+  <AWS_WorkRipeAtRisk>Урожай под угрозой: {0}.</AWS_WorkRipeAtRisk>
+  <AWS_WorkSow>Клетки для посева: {0}.</AWS_WorkSow>
+  <AWS_WorkBreaks>Нервные срывы, которые нужно успокоить: {0}.</AWS_WorkBreaks>
+  <AWS_WorkPrisonersHungry>Голодные пленники: {0}.</AWS_WorkPrisonersHungry>
+  <AWS_WorkPrisoners>Пленники: {0}.</AWS_WorkPrisoners>
+  <AWS_WorkSlaves>Рабы: {0}.</AWS_WorkSlaves>
+  <AWS_WorkLoose>Разбежавшиеся животные: {0}.</AWS_WorkLoose>
+  <AWS_WorkAnimalOrders>Приручить или забить: {0}.</AWS_WorkAnimalOrders>
+  <AWS_WorkAnimals>Животные поселения: {0}.</AWS_WorkAnimals>
+  <AWS_WorkHunt>Животные для охоты: {0}.</AWS_WorkHunt>
+  <AWS_WorkFishing>Зоны рыбалки: {0}.</AWS_WorkFishing>
+  <AWS_WorkHaul>Предметы для переноски: {0}.</AWS_WorkHaul>
+  <AWS_WorkHaulUrgent>Предметы для срочной переноски: {0}.</AWS_WorkHaulUrgent>
+  <AWS_WorkSpoiling>Скоро испортится: {0}.</AWS_WorkSpoiling>
+  <AWS_WorkWearing>Портится снаружи: {0}.</AWS_WorkWearing>
+  <AWS_WorkFilth>Грязь для уборки: {0}.</AWS_WorkFilth>
+  <AWS_WorkRestore>Восстановить после выветривания: {0}.</AWS_WorkRestore>
+  <AWS_WorkResearch>Идёт исследование.</AWS_WorkResearch>
+  <AWS_WorkStudy>Объекты для изучения: {0}.</AWS_WorkStudy>
+  <AWS_WorkScanners>Сканеры без оператора: {0}.</AWS_WorkScanners>
+  <AWS_WorkSwitches>Переключить: {0}.</AWS_WorkSwitches>
+  <AWS_WorkBodies>Тела, требующие внимания: {0}.</AWS_WorkBodies>
+
+  <!-- Work tab: pin list -->
+  <AWS_PinsTitle>Закреплённые работы</AWS_PinsTitle>
+  <AWS_PinsIntro>Авто никогда их не меняет. В списке все карты этого сохранения.</AWS_PinsIntro>
+  <AWS_PinsEmpty>Ничего не закреплено. Нажмите на приоритет средней кнопкой мыши, чтобы закрепить его, или измените число при включённом Авто. После этого Авто его не тронет.</AWS_PinsEmpty>
+  <AWS_PinsPriority>Приоритет {0}</AWS_PinsPriority>
+  <AWS_PinsOff>Не назначено</AWS_PinsOff>
+  <AWS_PinsGone>Больше не здесь</AWS_PinsGone>
+  <AWS_UnpinOne>Открепить</AWS_UnpinOne>
+  <AWS_UnpinAll>Открепить всё</AWS_UnpinAll>
+  <AWS_UnpinConfirm>Открепить все закреплённые работы ({0}) в этом сохранении, на всех картах?\n\nПосле этого Авто сможет их менять. Это нельзя отменить.</AWS_UnpinConfirm>
+
+  <!-- Work tab: legend -->
+  <AWS_LegendNumbers>Приоритет. 1 выполняется первым, большие числа позже. Пустая клетка значит, что поселенец не выполняет эту работу.</AWS_LegendNumbers>
+  <AWS_LegendMain>Основной работник. Авто назначил этого поселенца выполнять работу в первую очередь.</AWS_LegendMain>
+  <AWS_LegendHelper>Помощник. Авто добавил его, потому что основной работник не справится со всей работой.</AWS_LegendHelper>
+  <AWS_LegendPin>Закреплено. Авто никогда не меняет эту клетку. Средняя кнопка мыши закрепляет или открепляет любую клетку. Изменение числа при включённом Авто тоже закрепляет её.</AWS_LegendPin>
+  <AWS_LegendActive>Работа, которую поселенец выполняет прямо сейчас.</AWS_LegendActive>
+  <AWS_LegendIncluded>Приоритеты этого поселенца задаёт Авто. Нажмите, чтобы задавать их самостоятельно.</AWS_LegendIncluded>
+  <AWS_LegendExcluded>Приоритеты этого поселенца задаёте вы. Нажмите, чтобы их задавал Авто.</AWS_LegendExcluded>
+  <AWS_LegendWhy>Наведите курсор на любой приоритет, и панель под таблицей объяснит, почему он такой. Плюс после числа, например 40+, значит, что может быть больше.</AWS_LegendWhy>
+
+  <!-- Mod settings: sections -->
+  <AWS_SectionGeneral>Общие</AWS_SectionGeneral>
+  <AWS_SectionJobs>Важность работ</AWS_SectionJobs>
+  <AWS_SectionJobsCount>Важность работ (новых: {0})</AWS_SectionJobsCount>
+  <AWS_SectionLearning>Обучение</AWS_SectionLearning>
+  <AWS_SectionAccessibility>Доступность</AWS_SectionAccessibility>
+  <AWS_SectionAdvanced>Дополнительно</AWS_SectionAdvanced>
+  <AWS_Close>Закрыть</AWS_Close>
+  <AWS_Cancel>Отменить</AWS_Cancel>
+  <AWS_On>Вкл</AWS_On>
+  <AWS_Off>Выкл</AWS_Off>
+  <AWS_NeedsColony>Чтобы использовать это, загрузите сохранение и откройте карту поселения.</AWS_NeedsColony>
+
+  <!-- Mod settings: general -->
+  <AWS_Speed>Скорость обновления</AWS_Speed>
+  <AWS_SpeedDesc>Как часто могут меняться приоритеты. Для большого поселения или если игра тормозит, выберите «Большое».</AWS_SpeedDesc>
+  <AWS_SpeedCustom>Вы задали своё время в разделе «Дополнительно». Выберите скорость, чтобы заменить его.</AWS_SpeedCustom>
+  <AWS_SpeedFast>Быстро</AWS_SpeedFast>
+  <AWS_SpeedBalanced>Обычно</AWS_SpeedBalanced>
+  <AWS_SpeedLargeColony>Большое</AWS_SpeedLargeColony>
+  <AWS_Numbers>Числа приоритетов</AWS_Numbers>
+  <AWS_NumbersDesc>1 выполняется первым. В обычной игре используются 1-4.</AWS_NumbersDesc>
+  <AWS_Experts>Оставлять мастеров на лучшей работе</AWS_Experts>
+  <AWS_ExpertsDesc>Умелые поселенцы меньше носят и убирают, пока есть их собственная работа.</AWS_ExpertsDesc>
+  <AWS_ExpertsOff>Выкл</AWS_ExpertsOff>
+  <AWS_ExpertsNormal>Обычно</AWS_ExpertsNormal>
+  <AWS_ExpertsStrict>Строго</AWS_ExpertsStrict>
+  <AWS_MainWorker>Основной работник для каждой работы</AWS_MainWorker>
+  <AWS_MainWorkerDesc>Каждая работа, где есть что делать, получает основного работника раньше, чем какая-либо работа получит помощников.</AWS_MainWorkerDesc>
+  <AWS_Restore>Вернуть исходные приоритеты</AWS_Restore>
+  <AWS_RestoreDesc>Выключает Авто и возвращает приоритеты, которые были у каждого поселенца до первого изменения модом в этом сохранении. Для сохранений, созданных до версии 1.5.0, это приоритеты на момент обновления.</AWS_RestoreDesc>
+  <AWS_RestoreNothing>Возвращать нечего. Мод ещё не менял приоритеты в этом сохранении.</AWS_RestoreNothing>
+  <AWS_RestoreButton>Вернуть</AWS_RestoreButton>
+  <AWS_RestoreConfirm>Выключить Авто и вернуть всем поселенцам приоритеты, которые были до первого изменения модом?\n\nИх текущие приоритеты будут заменены.</AWS_RestoreConfirm>
+  <AWS_ResetSettings>Сбросить все настройки</AWS_ResetSettings>
+  <AWS_ResetSettingsDesc>Возвращает все настройки в этом окне к исходным. Действует на все ваши сохранения.</AWS_ResetSettingsDesc>
+  <AWS_ResetButton>Сбросить</AWS_ResetButton>
+  <AWS_ResetSettingsConfirm>Сбросить все настройки, включая всю изменённую вами важность работ?\n\nЭто действует на все ваши сохранения, и это нельзя отменить. Закрепления и то, чему мод на них научился, останутся.</AWS_ResetSettingsConfirm>
+
+  <!-- Mod settings: job importance -->
+  <AWS_JobsIntro>Перетащите вправо, чтобы работа стала важнее для всего поселения, или влево, чтобы менее важной. Работы с кнопкой «Вернуть» отличаются от обычного значения.</AWS_JobsIntro>
+  <AWS_Search>Поиск</AWS_Search>
+  <AWS_JobsReset>Сбросить все работы</AWS_JobsReset>
+  <AWS_JobsResetConfirm>Вернуть обычную важность всем изменённым работам ({0})?\n\nЭто действует на все ваши сохранения, и это нельзя отменить.</AWS_JobsResetConfirm>
+  <AWS_JobsNoMatch>Ни одна работа не подходит под запрос.</AWS_JobsNoMatch>
+  <AWS_JobNormal>Обычно: {0}</AWS_JobNormal>
+  <AWS_JobUndo>Вернуть</AWS_JobUndo>
+  <AWS_JobUndoTip>Вернуть обычное значение, {0}.</AWS_JobUndoTip>
+  <AWS_SuggestionsReady>Судя по закреплениям, стоит изменить работ: {0}.</AWS_SuggestionsReady>
+  <AWS_SuggestionsUseAll>Применить все</AWS_SuggestionsUseAll>
+  <AWS_SuggestionsNotNow>Не сейчас</AWS_SuggestionsNotNow>
+  <AWS_SuggestionsNever>Больше не предлагать</AWS_SuggestionsNever>
+  <AWS_SuggestionsDisabled>Предложения выключены. Их можно снова включить в настройках мода, в разделе «Обучение».</AWS_SuggestionsDisabled>
+  <AWS_SuggestionsApplied>Изменена важность работ: {0}.</AWS_SuggestionsApplied>
+  <AWS_SuggestionUse>Применить {0}</AWS_SuggestionUse>
+  <AWS_SuggestionUseTip>Изменить эту работу с {0} на {1} на основе ваших закреплений.</AWS_SuggestionUseTip>
+
+  <!-- Mod settings: learning -->
+  <AWS_Learn>Учиться на моих закреплениях</AWS_Learn>
+  <AWS_LearnDesc>Когда вы закрепляете работу, мод постепенно подстраивается под ваш выбор. Если выключить, изученное сохранится, но не будет использоваться.</AWS_LearnDesc>
+  <AWS_LearnStrength>Сила обучения</AWS_LearnStrength>
+  <AWS_LearnStrengthDesc>Насколько каждое закрепление меняет предпочтения мода.</AWS_LearnStrengthDesc>
+  <AWS_Suggest>Предлагать изменения важности работ</AWS_Suggest>
+  <AWS_SuggestDesc>Показывает предложение в разделе «Важность работ», когда ваши закрепления перестают совпадать со значениями там.</AWS_SuggestDesc>
+  <AWS_Forget>Забыть изученное</AWS_Forget>
+  <AWS_ForgetDesc>Удаляет изученные предпочтения в этом сохранении: {0}. Ваши закрепления останутся.</AWS_ForgetDesc>
+  <AWS_ForgetNothing>В этом сохранении пока ничего не изучено.</AWS_ForgetNothing>
+  <AWS_ForgetButton>Забыть</AWS_ForgetButton>
+  <AWS_ForgetConfirm>Забыть все изученные предпочтения ({0}) в этом сохранении?\n\nЭто нельзя отменить. Ваши закрепления останутся.</AWS_ForgetConfirm>
+  <AWS_ForgetDone>Мод забыл всё, что изучил в этом сохранении.</AWS_ForgetDone>
+
+  <!-- Mod settings: accessibility -->
+  <AWS_ColorSafe>Числа для дальтоников</AWS_ColorSafe>
+  <AWS_ColorSafeDesc>Цвета приоритетов идут от ярко-жёлтого через синий к серому вместо зелёного, жёлтого и серого.</AWS_ColorSafeDesc>
+  <AWS_LargerText>Крупный текст</AWS_LargerText>
+  <AWS_LargerTextDesc>Для окон этого мода и его частей вкладки работ. У текста самой игры своя настройка размера.</AWS_LargerTextDesc>
+  <AWS_ModernFont>Современный шрифт</AWS_ModernFont>
+  <AWS_ModernFontDesc>Для окон этого мода и его частей вкладки работ. Используется шрифт, который уже есть на вашем компьютере.</AWS_ModernFontDesc>
+  <AWS_LessMotion>Меньше движения</AWS_LessMotion>
+  <AWS_LessMotionDesc>Рамка вокруг текущей работы поселенца не движется.</AWS_LessMotionDesc>
+
+  <!-- Mod settings: advanced -->
+  <AWS_AdvancedIntro>Большинству поселений это не нужно. «Скорость обновления» в разделе «Общие» задаёт все три значения сразу.</AWS_AdvancedIntro>
+  <AWS_Seconds>Каждые {0} сек.</AWS_Seconds>
+  <AWS_Recalc>Обновлять приоритеты</AWS_Recalc>
+  <AWS_RecalcDesc>Считается для обычной скорости игры. Чем меньше, тем быстрее реакция, но тем выше нагрузка.</AWS_RecalcDesc>
+  <AWS_Emergency>Проверять чрезвычайные ситуации</AWS_Emergency>
+  <AWS_EmergencyDesc>Пожары, болезни растений, кровотечения, поселенцы, которых нужно спасти, и подобное.</AWS_EmergencyDesc>
+  <AWS_UpdateTime>Время обновления</AWS_UpdateTime>
+  <!-- {0} and {1} milliseconds -->
+  <AWS_UpdateTimeDesc>Последнее обновление заняло {0} мс. В среднем {1} мс. Обновления идут по таймеру выше, а не каждый кадр.</AWS_UpdateTimeDesc>
+  <AWS_UpdateTimeNone>С момента загрузки игры обновлений ещё не было.</AWS_UpdateTimeNone>
+  <AWS_Steady>Не учитывать мелкие изменения</AWS_Steady>
+  <AWS_SteadyDesc>Чем выше значение, тем дольше поселенцы остаются на тех же работах.</AWS_SteadyDesc>
+
+</LanguageData>

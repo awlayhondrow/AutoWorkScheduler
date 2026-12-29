@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Compiles the game-independent files directly, with small stand-ins for the few game types they
+       mention (GameStubs.cs). If one of these files starts to need more of the game, this stops building. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <Core>..\..\Source\AutoWorkScheduler\</Core>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="$(Core)Core\WorkAssignmentTypes.cs" />
+    <Compile Include="$(Core)Core\ColonyMapMetrics.cs" />
+    <Compile Include="$(Core)Core\ColonyNeedFormulas.cs" />
+    <Compile Include="$(Core)Core\WorkRoleSolver.cs" />
+    <Compile Include="$(Core)Core\ColonyAlerts.cs" />
+    <Compile Include="$(Core)Core\PriorityExplainer.cs" />
+    <Compile Include="$(Core)Core\WorkAmounts.cs" />
+    <Compile Include="$(Core)Core\PriorityChangeLog.cs" />
+    <Compile Include="$(Core)Core\WeakSpots.cs" />
+    <Compile Include="$(Core)UI\PriorityColors.cs" />
+    <Compile Include="$(Core)Defs\WorkScheduleProfileDef.cs" />
+    <Compile Include="$(Core)Settings\UpdateSpeed.cs" />
+    <None Include="..\..\Mod\Common\Defs\WorkScheduleProfileDefs.xml" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>
