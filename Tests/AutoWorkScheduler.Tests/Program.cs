@@ -604,9 +604,16 @@ internal static class Program
         Check(WorkSplits.IsSwitchedOff(off), "a hidden job without tasks counts as a job");
         Check(!WorkSplits.IsSwitchedOff(on) && !WorkSplits.IsSwitchedOff(hiddenWithTasks), "a real job is ignored");
 
+        // With Complex Jobs and Job Splitter together, one takes the other's tasks and leaves empty jobs in the Work tab.
+        var emptied = new WorkTypeDef { defName = "FSFHarvesting" };
+        Check(WorkSplits.IsSwitchedOff(emptied, Profile("FSFHarvesting")), "colonists get a job without tasks");
+        Check(!WorkSplits.IsSwitchedOff(hiddenWithTasks, Profile("Harvesting")), "a job with tasks is ignored");
+        // A job Auto cannot count may work without the usual tasks.
+        Check(!WorkSplits.IsSwitchedOff(new WorkTypeDef { defName = "SomeModJob" }), "an unknown job is ignored");
+
         WorkSplits Splits(WorkTypeDef work) => WorkSplits.From(new Dictionary<WorkTypeDef, WorkScheduleProfileDef> { [work] = Profile("Harvesting") });
         Check(!Splits(off).Harvesting, "nobody harvests");
-        Check(Splits(on).Harvesting && Splits(hiddenWithTasks).Harvesting, "the harvest is counted twice");
+        Check(!Splits(on).Harvesting && Splits(hiddenWithTasks).Harvesting, "the harvest is counted twice");
     }
 
     private static void ExtraTasksCount()

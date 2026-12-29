@@ -659,7 +659,7 @@ namespace AutoWorkScheduler
         private static bool IsAvailable(Pawn pawn) => pawn.Awake() && !pawn.Drafted && !pawn.Downed && !pawn.InMentalState;
 
         private static bool IsManaged(WorkTypeDef work) =>
-            work.defName != "Patient" && work.defName != "PatientBedRest" && !WorkSplits.IsSwitchedOff(work);
+            work.defName != "Patient" && work.defName != "PatientBedRest" && !WorkSplits.IsSwitchedOff(work, WorkProfileRegistry.GetProfile(work));
 
         /// <summary>Such as "cooking".</summary>
         internal static string JobName(WorkTypeDef work) => FirstText(work.gerundLabel, work.labelShort, work.defName);

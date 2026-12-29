@@ -196,12 +196,15 @@ namespace AutoWorkScheduler
 
         /// <summary>
         /// Job Splitter keeps the jobs a player switches off, but hides them and gives their tasks back to the
-        /// normal job. Hidden jobs that still have tasks are left alone: some mods use them.
+        /// normal job. It also empties Complex Jobs' matching jobs, which stay visible. A visible job without tasks
+        /// only counts as off when its work is known, because other mods may run theirs in their own way.
         /// </summary>
-        public static bool IsSwitchedOff(WorkTypeDef work) => !work.visible && work.workGiversByPriority.Count == 0;
+        public static bool IsSwitchedOff(WorkTypeDef work, WorkScheduleProfileDef profile = null) =>
+            work.workGiversByPriority.Count == 0
+            && (!work.visible || (profile != null && profile.sensor != NeedSensorKind.Generic));
 
         public static WorkSplits From(Dictionary<WorkTypeDef, WorkScheduleProfileDef> profiles) =>
-            From(profiles.Where(p => !IsSwitchedOff(p.Key)).Select(p => p.Value));
+            From(profiles.Where(p => !IsSwitchedOff(p.Key, p.Value)).Select(p => p.Value));
 
         public static WorkSplits From(IEnumerable<WorkScheduleProfileDef> profiles)
         {
