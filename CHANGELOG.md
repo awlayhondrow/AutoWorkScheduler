@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.8.1
+
+- Now also in Spanish and Korean. These are first drafts, so corrections are welcome.
+- With Larger text on, the values above the sliders in the settings are no longer cut off at the bottom.
+
 ## 1.8.0
 
 - Now supports Job Splitter. Each of its jobs follows its own work: tamers follow tame orders, butchers also slaughter,

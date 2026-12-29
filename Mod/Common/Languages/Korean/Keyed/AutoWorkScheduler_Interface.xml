@@ -1,0 +1,306 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <!-- Draft translation, not yet checked by a native speaker. Corrections are welcome. -->
+
+  <!-- Work tab -->
+  <AWS_AutoOn>자동 켜짐</AWS_AutoOn>
+  <AWS_AutoOff>자동 꺼짐</AWS_AutoOff>
+  <AWS_AutoTip>이 세이브의 자동 중요도를 켜거나 끕니다.\n\n켜면 정착지에 가장 필요하고 각자에게 잘 맞는 작업이 정착민에게 배정됩니다.</AWS_AutoTip>
+  <AWS_UpdateNow>지금 갱신</AWS_UpdateNow>
+  <AWS_UpdateNowTip>모든 중요도를 지금 갱신합니다. 고정한 작업은 바뀌지 않습니다.</AWS_UpdateNowTip>
+  <AWS_Pins>고정: {0}</AWS_Pins>
+  <AWS_PinsTip>고정한 작업을 모두 보고 하나씩 해제합니다.</AWS_PinsTip>
+  <AWS_Legend>범례</AWS_Legend>
+  <AWS_LegendTip>이 탭에 있는 아이콘의 뜻입니다. 클릭하면 더 볼 수 있습니다.</AWS_LegendTip>
+  <AWS_Settings>설정</AWS_Settings>
+  <AWS_SettingsCount>설정 ({0})</AWS_SettingsCount>
+  <AWS_SettingsTip>설정을 엽니다: 갱신 속도, 작업 비중, 학습, 접근성.</AWS_SettingsTip>
+  <AWS_SettingsCountTip>설정을 엽니다. 작업 비중 제안: {0}개.</AWS_SettingsCountTip>
+  <AWS_CellPinned>고정됨 (가운데 클릭으로 해제).</AWS_CellPinned>
+  <AWS_CellActive>지금 이 작업을 하고 있습니다.</AWS_CellActive>
+  <AWS_CellActiveJob>지금 하는 일: {0}</AWS_CellActiveJob>
+  <AWS_PawnExcludedTip>이 정착민의 중요도는 직접 정합니다. 클릭하면 자동에 맡깁니다.</AWS_PawnExcludedTip>
+  <AWS_PawnIncludedTip>이 정착민의 중요도는 자동으로 정해집니다. 클릭하면 직접 정합니다.</AWS_PawnIncludedTip>
+
+  <!-- Work tab: what needs attention -->
+  <AWS_AlertsTitle>확인 필요:</AWS_AlertsTitle>
+  <AWS_AlertsNone>지금은 확인할 것이 없습니다.</AWS_AlertsNone>
+  <AWS_AlertsMore>+{0}개 더</AWS_AlertsMore>
+  <AWS_AlertsTip>마지막 갱신 때 확인이 필요했던 것들입니다. 급한 것은 "!"로 시작합니다.</AWS_AlertsTip>
+  <AWS_AlertsClick>클릭하면 지도에서 해당 위치로 이동합니다. 나중에 다시 클릭하면 다음 위치로 이동합니다.</AWS_AlertsClick>
+  <AWS_AlertsGone>보여 줄 것이 없습니다. 이미 끝났을 수 있습니다.</AWS_AlertsGone>
+  <AWS_AlertFires>화재: {0}</AWS_AlertFires>
+  <AWS_AlertRescue>구조 필요: {0}</AWS_AlertRescue>
+  <AWS_AlertMedical>당장 치료 필요: {0}</AWS_AlertMedical>
+  <AWS_AlertBlight>병충해 입은 식물: {0}</AWS_AlertBlight>
+  <AWS_AlertMentalBreaks>정신이상: {0}</AWS_AlertMentalBreaks>
+  <AWS_AlertHungryBabies>배고픈 아기: {0}</AWS_AlertHungryBabies>
+  <AWS_AlertHungryPatients>배고픈 환자: {0}</AWS_AlertHungryPatients>
+  <AWS_AlertHungryPrisoners>배고픈 수감자: {0}</AWS_AlertHungryPrisoners>
+  <AWS_AlertMealsLow>신선한 식사 부족: {0}개 남음</AWS_AlertMealsLow>
+  <AWS_AlertHuntingFoodLow>식량 부족, 사냥할 동물: {0}</AWS_AlertHuntingFoodLow>
+  <AWS_AlertSpoiling>곧 상함: {0}</AWS_AlertSpoiling>
+  <AWS_AlertRipeCropsAtRisk>위험한 다 자란 작물: {0}</AWS_AlertRipeCropsAtRisk>
+  <AWS_AlertLooseAnimals>풀려난 동물: {0}</AWS_AlertLooseAnimals>
+  <AWS_AlertLowFuel>연료 또는 탄약 부족: {0}</AWS_AlertLowFuel>
+  <AWS_AlertRepairs>급한 수리: {0}</AWS_AlertRepairs>
+  <AWS_AlertRipeCrops>다 자란 작물: {0}</AWS_AlertRipeCrops>
+  <AWS_AlertExposedItems>밖에서 손상되는 물건: {0}</AWS_AlertExposedItems>
+  <AWS_AlertSwitches>조작할 스위치: {0}</AWS_AlertSwitches>
+  <AWS_AlertHauling>운반할 물건: {0}</AWS_AlertHauling>
+  <AWS_AlertConstruction>건설 작업: {0}</AWS_AlertConstruction>
+  <AWS_AlertMining>채굴할 칸: {0}</AWS_AlertMining>
+  <AWS_AlertDrills>가동할 드릴: {0}</AWS_AlertDrills>
+  <AWS_AlertFilth>청소할 오물: {0}</AWS_AlertFilth>
+  <AWS_AlertWeathering>복원할 낡은 것: {0}</AWS_AlertWeathering>
+
+  <!-- Work tab: the What changed list -->
+  <AWS_Changes>변경 내역</AWS_Changes>
+  <AWS_ChangesTip>자동으로 바뀐 중요도와 그 시각, 당시 밀려 있던 작업량을 봅니다.</AWS_ChangesTip>
+  <AWS_ChangesIntro>게임을 불러온 뒤 이 지도에서 자동으로 바뀐 내용입니다. 낮은 중요도 사이의 작은 변화는 빠져 있습니다.</AWS_ChangesIntro>
+  <AWS_ChangesEmpty>게임을 불러온 뒤 이 지도에서 자동으로 바뀐 것이 없습니다.</AWS_ChangesEmpty>
+  <AWS_ChangesJustNow>방금</AWS_ChangesJustNow>
+  <!-- {0} names, {1} how many more colonists -->
+  <AWS_ChangesMore>{0} 외 {1}명</AWS_ChangesMore>
+  <!-- {0} job, {1} one or more names -->
+  <AWS_ChangeFirst>{0} 중요도 1 지정: {1}</AWS_ChangeFirst>
+  <AWS_ChangeStarted>{0} 추가: {1}</AWS_ChangeStarted>
+  <AWS_ChangeNotFirst>{0} 중요도 1 해제: {1}</AWS_ChangeNotFirst>
+  <AWS_ChangeStopped>{0} 목록에서 제외: {1}</AWS_ChangeStopped>
+
+  <!-- Work tab: the Weak spots list. The sentences are shown in a row. -->
+  <AWS_Weak>취약점</AWS_Weak>
+  <AWS_WeakTip>정착민 한 명에게만 의존하거나 잘하는 사람이 없는 작업을 봅니다.</AWS_WeakTip>
+  <AWS_WeakIntro>정착민 한 명을 잃으면 멈추거나 잘못될 수 있는 작업입니다. 누구를 영입하거나 훈련할지 정할 때 유용합니다.</AWS_WeakIntro>
+  <AWS_WeakEmpty>취약점이 없습니다. 한 명에게만 의존하는 작업이 없습니다.</AWS_WeakEmpty>
+  <AWS_WeakWaiting>밀린 작업 있음</AWS_WeakWaiting>
+  <AWS_WeakNobody>아무도 할 수 없습니다.</AWS_WeakNobody>
+  <!-- {0} colonist, {1} skill name, {2} skill level -->
+  <AWS_WeakOnlyOne>할 수 있는 사람: {0}뿐.</AWS_WeakOnlyOne>
+  <AWS_WeakOnlyOneSkill>할 수 있는 사람: {0}뿐. {1} {2}.</AWS_WeakOnlyOneSkill>
+  <AWS_WeakLowSkill>잘하는 사람이 없습니다. 최고는 {0}, {1} {2}.</AWS_WeakLowSkill>
+  <!-- {0} colonist, {1} skill name, {2} skill level, {3} second best colonist, {4} their level -->
+  <AWS_WeakFarAhead>잘하는 사람: {0}뿐, {1} {2}. 다음은 {3}, {4}.</AWS_WeakFarAhead>
+  <!-- {0} colonist, {1} skill level -->
+  <AWS_WeakLearner>열정이 있어 가장 빨리 배울 사람: {0} ({1}).</AWS_WeakLearner>
+
+  <!-- Work tab: the line of icons under the table -->
+  <AWS_MarkMain>주 담당</AWS_MarkMain>
+  <AWS_MarkHelper>보조</AWS_MarkHelper>
+  <AWS_MarkPinned>고정</AWS_MarkPinned>
+  <AWS_MarkAuto>자동</AWS_MarkAuto>
+  <AWS_MarkManual>직접 설정</AWS_MarkManual>
+
+  <!-- Work tab: why this priority. Several are shown in a row, so each is a full sentence. -->
+  <AWS_WhyHint>중요도 칸에 마우스를 올리면 왜 그 숫자인지 볼 수 있습니다.</AWS_WhyHint>
+  <!-- {0} colonist, {1} job such as "cooking", {2} priority -->
+  <AWS_WhyTitle>{0}, {1}: 중요도 {2}</AWS_WhyTitle>
+  <AWS_WhyTitleNone>{0}, {1}: 할당되지 않음</AWS_WhyTitleNone>
+  <AWS_WhyIncapable>이 정착민은 이 작업을 할 수 없습니다.</AWS_WhyIncapable>
+  <AWS_WhyNotManaged>이 작업은 자동으로 바뀌지 않습니다.</AWS_WhyNotManaged>
+  <AWS_WhyPinned>직접 고정한 값: {0}. 가운데 클릭으로 해제합니다.</AWS_WhyPinned>
+  <AWS_WhyPinnedOff>할당하지 않도록 직접 고정했습니다. 가운데 클릭으로 해제합니다.</AWS_WhyPinnedOff>
+  <AWS_WhyAutoOff>자동이 꺼져 있어 직접 바꿀 때만 달라집니다.</AWS_WhyAutoOff>
+  <AWS_WhyManual>이 정착민의 중요도는 직접 정합니다. 이름 옆의 손을 클릭하면 자동에 맡깁니다.</AWS_WhyManual>
+  <AWS_WhyNotYet>아직 자동 배정이 이 정착민을 살펴보지 않았습니다.</AWS_WhyNotYet>
+  <!-- {0} is someone who does the job, such as "cook" -->
+  <AWS_WhyMain>{0} 주 담당입니다.</AWS_WhyMain>
+  <AWS_WhyHelper>{0} 보조입니다.</AWS_WhyHelper>
+  <!-- {0} such as "cook", {1} names -->
+  <AWS_WhyMainIs>{0} 주 담당: {1}.</AWS_WhyMainIs>
+  <AWS_WhyAlsoMain>함께 맡는 사람: {1}.</AWS_WhyAlsoMain>
+  <AWS_WhyListFull>이미 다른 작업이 {0}개 있습니다. 자동 배정의 최대치입니다.</AWS_WhyListFull>
+  <!-- {0} skill, {1} level, then rank and number of colonists -->
+  <AWS_WhySkillOnly>{0} {1}, 이 작업을 할 수 있는 유일한 정착민.</AWS_WhySkillOnly>
+  <AWS_WhySkillBest>{0} {1}, 정착민 {2}명 중 최고.</AWS_WhySkillBest>
+  <AWS_WhySkillRank>{0} {1}, 정착민 {3}명 중 {2}위.</AWS_WhySkillRank>
+  <!-- {0} colonist, {1} skill level, {2} such as "doctor" -->
+  <AWS_WhyBest>최고는 {0} ({1}).</AWS_WhyBest>
+  <AWS_WhyBestManual>최고는 {0} ({1}), 하지만 중요도를 직접 정하는 정착민입니다.</AWS_WhyBestManual>
+  <AWS_WhyBestAway>최고는 {0} ({1}), 하지만 자고 있거나 소집되었거나 쓰러져 있습니다.</AWS_WhyBestAway>
+  <AWS_WhyBestElsewhere>최고는 {0} ({1}), 하지만 {2} 주 담당입니다.</AWS_WhyBestElsewhere>
+  <!-- {0} jobs, {1} how many more -->
+  <AWS_WhyAfter>먼저 하는 작업: {0}.</AWS_WhyAfter>
+  <AWS_WhyAfterMore>먼저 하는 작업: {0} 외 {1}개.</AWS_WhyAfterMore>
+  <AWS_WhyUrgentElsewhere>더 급한 작업이 있어 낮췄습니다: {0}.</AWS_WhyUrgentElsewhere>
+  <AWS_WhyProtected>가장 잘하는 작업에 집중하도록 낮췄습니다: {0}.</AWS_WhyProtected>
+  <AWS_WhyChild>어린이에게 알맞은 작업입니다.</AWS_WhyChild>
+  <AWS_WhyLearnedUp>이전에 고정한 기록으로 {0}% 올라갑니다.</AWS_WhyLearnedUp>
+  <AWS_WhyLearnedDown>이전에 고정한 기록으로 {0}% 내려갑니다.</AWS_WhyLearnedDown>
+  <AWS_WhyImportance>직접 정한 이 작업의 비중: {0} (기본값 {1}).</AWS_WhyImportance>
+
+  <!-- Work tab: how much work is waiting. {0} is a count, such as 24 or "40+". -->
+  <AWS_WorkNone>지금은 밀린 일이 없습니다.</AWS_WorkNone>
+  <AWS_WorkReady>밀린 일은 없지만 누군가 대기합니다.</AWS_WorkReady>
+  <AWS_WorkUnknown>이 작업은 양을 셀 수 없어 항상 누군가에게 맡깁니다.</AWS_WorkUnknown>
+  <AWS_WorkFires>화재: {0}.</AWS_WorkFires>
+  <AWS_WorkRescue>구조할 사람: {0}.</AWS_WorkRescue>
+  <AWS_WorkPatientsUrgent>당장 치료가 필요한 환자: {0}.</AWS_WorkPatientsUrgent>
+  <AWS_WorkPatients>환자: {0}.</AWS_WorkPatients>
+  <AWS_WorkPatientsHungry>배고픈 환자: {0}.</AWS_WorkPatientsHungry>
+  <AWS_WorkSurgery>예정된 수술이 있습니다.</AWS_WorkSurgery>
+  <AWS_WorkBabiesHungry>배고픈 아기: {0}.</AWS_WorkBabiesHungry>
+  <AWS_WorkBabies>아기: {0}.</AWS_WorkBabies>
+  <AWS_WorkChildren>어린이: {0}.</AWS_WorkChildren>
+  <AWS_WorkMeals>신선한 식사: {0}개, 정착민 {1}명.</AWS_WorkMeals>
+  <AWS_WorkMealsLow>남은 신선한 식사: {0}개뿐, 정착민 {1}명.</AWS_WorkMealsLow>
+  <AWS_WorkFoodDays>전체 식량으로 버틸 수 있는 기간: {0}일.</AWS_WorkFoodDays>
+  <AWS_WorkBenches>할 계획서가 있는 작업대: {0}.</AWS_WorkBenches>
+  <AWS_WorkBenchesShared>누구나 할 수 있는 계획서가 있는 다른 작업대: {0}.</AWS_WorkBenchesShared>
+  <AWS_WorkOther>밀린 다른 일: {0}.</AWS_WorkOther>
+  <AWS_WorkFuel>연료 부족: {0}.</AWS_WorkFuel>
+  <AWS_WorkFuelCritical>연료 거의 없음: {0}.</AWS_WorkFuelCritical>
+  <AWS_WorkAmmo>탄약이 부족한 포탑: {0}.</AWS_WorkAmmo>
+  <AWS_WorkAmmoCritical>탄약이 거의 없는 포탑: {0}.</AWS_WorkAmmoCritical>
+  <AWS_WorkRepair>손상된 건물: {0}.</AWS_WorkRepair>
+  <AWS_WorkRepairCritical>심하게 손상된 건물: {0}.</AWS_WorkRepairCritical>
+  <AWS_WorkBuild>건설 작업: {0}.</AWS_WorkBuild>
+  <AWS_WorkDeconstruct>해체할 것: {0}.</AWS_WorkDeconstruct>
+  <AWS_WorkDeliver>자재가 필요한 건설 현장: {0}.</AWS_WorkDeliver>
+  <AWS_WorkMine>채굴할 칸: {0}.</AWS_WorkMine>
+  <AWS_WorkDrills>가동할 드릴: {0}.</AWS_WorkDrills>
+  <AWS_WorkBlight>병충해 입은 식물: {0}.</AWS_WorkBlight>
+  <AWS_WorkCut>벨 식물: {0}.</AWS_WorkCut>
+  <AWS_WorkRipe>다 자란 작물: {0}.</AWS_WorkRipe>
+  <AWS_WorkRipeAtRisk>위험한 다 자란 작물: {0}.</AWS_WorkRipeAtRisk>
+  <AWS_WorkSow>파종할 칸: {0}.</AWS_WorkSow>
+  <AWS_WorkBreaks>진정시킬 정신이상: {0}.</AWS_WorkBreaks>
+  <AWS_WorkPrisonersHungry>배고픈 수감자: {0}.</AWS_WorkPrisonersHungry>
+  <AWS_WorkPrisoners>수감자: {0}.</AWS_WorkPrisoners>
+  <AWS_WorkSlaves>노예: {0}.</AWS_WorkSlaves>
+  <AWS_WorkGuests>대화할 손님: {0}.</AWS_WorkGuests>
+  <AWS_WorkLoose>풀려난 동물: {0}.</AWS_WorkLoose>
+  <AWS_WorkAnimalOrders>길들이거나 도축할 동물: {0}.</AWS_WorkAnimalOrders>
+  <AWS_WorkTame>길들일 동물: {0}.</AWS_WorkTame>
+  <AWS_WorkAnimals>정착지 동물: {0}.</AWS_WorkAnimals>
+  <AWS_WorkHunt>사냥할 동물: {0}.</AWS_WorkHunt>
+  <AWS_WorkFishing>낚시 구역: {0}.</AWS_WorkFishing>
+  <AWS_WorkHaul>운반할 물건: {0}.</AWS_WorkHaul>
+  <AWS_WorkHaulUrgent>급히 운반할 물건: {0}.</AWS_WorkHaulUrgent>
+  <AWS_WorkSpoiling>곧 상함: {0}.</AWS_WorkSpoiling>
+  <AWS_WorkWearing>밖에서 손상되는 중: {0}.</AWS_WorkWearing>
+  <AWS_WorkFilth>청소할 오물: {0}.</AWS_WorkFilth>
+  <AWS_WorkRestore>복원할 낡은 것: {0}.</AWS_WorkRestore>
+  <AWS_WorkResearch>연구가 진행 중입니다.</AWS_WorkResearch>
+  <AWS_WorkStudy>연구할 대상: {0}.</AWS_WorkStudy>
+  <AWS_WorkScanners>가동할 탐색기: {0}.</AWS_WorkScanners>
+  <AWS_WorkSwitches>조작할 스위치: {0}.</AWS_WorkSwitches>
+  <AWS_WorkBodies>처리할 시체: {0}.</AWS_WorkBodies>
+
+  <!-- Work tab: pin list -->
+  <AWS_PinsTitle>고정한 작업</AWS_PinsTitle>
+  <AWS_PinsIntro>자동으로 바뀌지 않는 작업입니다. 이 세이브의 모든 지도가 포함됩니다.</AWS_PinsIntro>
+  <AWS_PinsEmpty>고정한 작업이 없습니다. 중요도 칸을 가운데 클릭하거나, 자동이 켜진 상태에서 숫자를 바꾸면 고정됩니다. 그 뒤로는 자동으로 바뀌지 않습니다.</AWS_PinsEmpty>
+  <AWS_PinsPriority>중요도 {0}</AWS_PinsPriority>
+  <AWS_PinsOff>할당되지 않음</AWS_PinsOff>
+  <AWS_PinsGone>더 이상 없음</AWS_PinsGone>
+  <AWS_UnpinOne>해제</AWS_UnpinOne>
+  <AWS_UnpinAll>모두 해제</AWS_UnpinAll>
+  <AWS_UnpinConfirm>이 세이브의 모든 지도에서 고정한 작업 {0}개를 모두 해제할까요?\n\n이후 자동으로 바뀔 수 있습니다. 되돌릴 수 없습니다.</AWS_UnpinConfirm>
+
+  <!-- Work tab: legend -->
+  <AWS_LegendNumbers>중요도. 1을 먼저 하고 숫자가 클수록 나중에 합니다. 빈칸은 그 작업을 하지 않는다는 뜻입니다.</AWS_LegendNumbers>
+  <AWS_LegendMain>주 담당. 이 작업을 먼저 하도록 자동으로 뽑힌 정착민입니다.</AWS_LegendMain>
+  <AWS_LegendHelper>보조. 주 담당 혼자 하기에는 일이 많아 자동으로 추가되었습니다.</AWS_LegendHelper>
+  <AWS_LegendPin>고정. 이 칸은 자동으로 바뀌지 않습니다. 아무 칸이나 가운데 클릭하면 고정하거나 해제합니다. 자동이 켜진 상태에서 숫자를 바꿔도 고정됩니다.</AWS_LegendPin>
+  <AWS_LegendActive>이 정착민이 지금 하고 있는 작업입니다.</AWS_LegendActive>
+  <AWS_LegendIncluded>이 정착민의 중요도는 자동으로 정해집니다. 클릭하면 직접 정합니다.</AWS_LegendIncluded>
+  <AWS_LegendExcluded>이 정착민의 중요도는 직접 정합니다. 클릭하면 자동에 맡깁니다.</AWS_LegendExcluded>
+  <AWS_LegendWhy>중요도 칸에 마우스를 올리면 표 아래 패널에 왜 그 숫자인지 나옵니다. 40+처럼 수 뒤에 더하기가 있으면 더 있을 수 있다는 뜻입니다.</AWS_LegendWhy>
+
+  <!-- Mod settings: sections -->
+  <AWS_SectionGeneral>일반</AWS_SectionGeneral>
+  <AWS_SectionJobs>작업 비중</AWS_SectionJobs>
+  <AWS_SectionJobsCount>작업 비중 (새 제안 {0})</AWS_SectionJobsCount>
+  <AWS_SectionLearning>학습</AWS_SectionLearning>
+  <AWS_SectionAccessibility>접근성</AWS_SectionAccessibility>
+  <AWS_SectionAdvanced>고급</AWS_SectionAdvanced>
+  <AWS_Close>닫기</AWS_Close>
+  <AWS_Cancel>취소</AWS_Cancel>
+  <AWS_On>켜기</AWS_On>
+  <AWS_Off>끄기</AWS_Off>
+  <AWS_NeedsColony>세이브를 불러오고 정착지 지도를 열어야 사용할 수 있습니다.</AWS_NeedsColony>
+
+  <!-- Mod settings: general -->
+  <AWS_Speed>갱신 속도</AWS_Speed>
+  <AWS_SpeedDesc>중요도가 얼마나 자주 바뀔 수 있는지 정합니다. 게임이 느리면 대규모 정착지를 고르세요.</AWS_SpeedDesc>
+  <AWS_SpeedCustom>고급에서 직접 시간을 정했습니다. 속도를 고르면 그 값을 대신합니다.</AWS_SpeedCustom>
+  <AWS_SpeedFast>빠름</AWS_SpeedFast>
+  <AWS_SpeedBalanced>균형</AWS_SpeedBalanced>
+  <AWS_SpeedLargeColony>대규모 정착지</AWS_SpeedLargeColony>
+  <AWS_Numbers>중요도 숫자</AWS_Numbers>
+  <AWS_NumbersDesc>1을 먼저 합니다. 기본 게임은 1-4를 씁니다.</AWS_NumbersDesc>
+  <AWS_Experts>전문가를 가장 잘하는 작업에 유지</AWS_Experts>
+  <AWS_ExpertsDesc>숙련된 정착민은 자기 일이 남아 있는 동안 운반과 청소를 덜 합니다.</AWS_ExpertsDesc>
+  <AWS_ExpertsOff>끄기</AWS_ExpertsOff>
+  <AWS_ExpertsNormal>보통</AWS_ExpertsNormal>
+  <AWS_ExpertsStrict>엄격</AWS_ExpertsStrict>
+  <AWS_MainWorker>모든 작업에 주 담당 배정</AWS_MainWorker>
+  <AWS_MainWorkerDesc>밀린 일이 있는 작업마다 주 담당을 먼저 정한 뒤에 보조를 추가합니다.</AWS_MainWorkerDesc>
+  <AWS_Restore>원래 중요도로 복원</AWS_Restore>
+  <AWS_RestoreDesc>자동을 끄고, 이 세이브에서 모드가 처음 바꾸기 전의 중요도로 각 정착민을 되돌립니다. 1.5.0 이전 버전에서 만든 세이브는 업데이트 당시의 중요도로 돌아갑니다.</AWS_RestoreDesc>
+  <AWS_RestoreNothing>복원할 것이 없습니다. 이 세이브에서 모드가 바꾼 중요도가 없습니다.</AWS_RestoreNothing>
+  <AWS_RestoreButton>복원</AWS_RestoreButton>
+  <AWS_RestoreConfirm>자동을 끄고 모든 정착민을 모드가 처음 바꾸기 전의 중요도로 되돌릴까요?\n\n현재 중요도를 대신합니다.</AWS_RestoreConfirm>
+  <AWS_ResetSettings>모든 설정 초기화</AWS_ResetSettings>
+  <AWS_ResetSettingsDesc>이 창의 모든 설정을 모드의 기본값으로 되돌립니다. 모든 세이브에 적용됩니다.</AWS_ResetSettingsDesc>
+  <AWS_ResetButton>초기화</AWS_ResetButton>
+  <AWS_ResetSettingsConfirm>바꾼 작업 비중을 포함해 모든 설정을 초기화할까요?\n\n모든 세이브에 적용되며 되돌릴 수 없습니다. 고정한 작업과 거기서 학습한 내용은 유지됩니다.</AWS_ResetSettingsConfirm>
+
+  <!-- Mod settings: job importance -->
+  <AWS_JobsIntro>오른쪽으로 끌면 그 작업이 정착지 전체에서 더 중요해지고, 왼쪽으로 끌면 덜 중요해집니다. 되돌리기 버튼이 있는 작업은 기본값이 아닙니다.</AWS_JobsIntro>
+  <AWS_Search>검색</AWS_Search>
+  <AWS_JobsReset>모든 작업 초기화</AWS_JobsReset>
+  <AWS_JobsResetConfirm>바꾼 작업 {0}개를 모두 기본 비중으로 되돌릴까요?\n\n모든 세이브에 적용되며 되돌릴 수 없습니다.</AWS_JobsResetConfirm>
+  <AWS_JobsNoMatch>검색과 일치하는 작업이 없습니다.</AWS_JobsNoMatch>
+  <AWS_JobNormal>기본값: {0}</AWS_JobNormal>
+  <AWS_JobUndo>되돌리기</AWS_JobUndo>
+  <AWS_JobUndoTip>기본값으로 되돌립니다: {0}.</AWS_JobUndoTip>
+  <AWS_SuggestionsReady>고정한 기록에 따라 작업 {0}개의 변경을 제안합니다.</AWS_SuggestionsReady>
+  <AWS_SuggestionsUseAll>모두 적용</AWS_SuggestionsUseAll>
+  <AWS_SuggestionsNotNow>나중에</AWS_SuggestionsNotNow>
+  <AWS_SuggestionsNever>제안 끄기</AWS_SuggestionsNever>
+  <AWS_SuggestionsDisabled>제안을 껐습니다. 모드 설정의 학습에서 다시 켤 수 있습니다.</AWS_SuggestionsDisabled>
+  <AWS_SuggestionsApplied>작업 {0}개의 비중을 바꿨습니다.</AWS_SuggestionsApplied>
+  <AWS_SuggestionUse>{0} 적용</AWS_SuggestionUse>
+  <AWS_SuggestionUseTip>고정한 기록에 따라 이 작업의 비중을 바꿉니다: {0} → {1}.</AWS_SuggestionUseTip>
+
+  <!-- Mod settings: learning -->
+  <AWS_Learn>고정한 작업에서 학습</AWS_Learn>
+  <AWS_LearnDesc>작업을 고정하면 모드가 그 선택에 조금씩 맞춰 갑니다. 끄면 학습한 내용은 남지만 사용하지 않습니다.</AWS_LearnDesc>
+  <AWS_LearnStrength>학습 강도</AWS_LearnStrength>
+  <AWS_LearnStrengthDesc>고정할 때마다 모드의 선호가 얼마나 바뀌는지 정합니다.</AWS_LearnStrengthDesc>
+  <AWS_Suggest>작업 비중 변경 제안</AWS_Suggest>
+  <AWS_SuggestDesc>고정한 작업이 작업 비중의 값과 더 이상 맞지 않으면 그곳에 제안을 보여 줍니다.</AWS_SuggestDesc>
+  <AWS_Forget>학습한 내용 지우기</AWS_Forget>
+  <AWS_ForgetDesc>이 세이브에서 학습한 선호 {0}개를 지웁니다. 고정한 작업은 유지됩니다.</AWS_ForgetDesc>
+  <AWS_ForgetNothing>이 세이브에서 아직 학습한 것이 없습니다.</AWS_ForgetNothing>
+  <AWS_ForgetButton>지우기</AWS_ForgetButton>
+  <AWS_ForgetConfirm>이 세이브에서 학습한 선호 {0}개를 모두 지울까요?\n\n되돌릴 수 없습니다. 고정한 작업은 유지됩니다.</AWS_ForgetConfirm>
+  <AWS_ForgetDone>이 세이브에서 학습한 내용을 지웠습니다.</AWS_ForgetDone>
+
+  <!-- Mod settings: accessibility -->
+  <AWS_ColorSafe>색각 이상용 숫자 색</AWS_ColorSafe>
+  <AWS_ColorSafeDesc>중요도 숫자를 초록, 노랑, 회색 대신 밝은 노랑에서 파랑, 회색 순으로 표시합니다.</AWS_ColorSafeDesc>
+  <AWS_LargerText>큰 글자</AWS_LargerText>
+  <AWS_LargerTextDesc>이 모드의 창과 작업 탭에서 이 모드가 그리는 부분에 적용됩니다. 게임 자체의 글자 크기는 따로 설정합니다.</AWS_LargerTextDesc>
+  <AWS_ModernFont>현대적인 글꼴</AWS_ModernFont>
+  <AWS_ModernFontDesc>이 모드의 창과 작업 탭에서 이 모드가 그리는 부분에 적용됩니다. 컴퓨터에 이미 있는 글꼴을 사용합니다.</AWS_ModernFontDesc>
+  <AWS_LessMotion>움직임 줄이기</AWS_LessMotion>
+  <AWS_LessMotionDesc>정착민이 지금 하는 작업의 테두리가 움직이지 않습니다.</AWS_LessMotionDesc>
+
+  <!-- Mod settings: advanced -->
+  <AWS_AdvancedIntro>대부분의 정착지에는 필요 없습니다. 일반의 갱신 속도가 세 가지를 한꺼번에 정합니다.</AWS_AdvancedIntro>
+  <AWS_Seconds>{0}초마다</AWS_Seconds>
+  <AWS_Recalc>중요도 갱신</AWS_Recalc>
+  <AWS_RecalcDesc>보통 게임 속도 기준입니다. 짧을수록 빨리 반응하지만 성능을 더 씁니다.</AWS_RecalcDesc>
+  <AWS_Emergency>긴급 상황 확인</AWS_Emergency>
+  <AWS_EmergencyDesc>화재, 병충해, 출혈, 구조가 필요한 정착민 등입니다.</AWS_EmergencyDesc>
+  <AWS_UpdateTime>갱신에 걸리는 시간</AWS_UpdateTime>
+  <!-- {0} and {1} milliseconds -->
+  <AWS_UpdateTimeDesc>마지막 갱신은 {0} ms 걸렸습니다. 평균은 {1} ms입니다. 매 프레임이 아니라 위의 간격마다 실행됩니다.</AWS_UpdateTimeDesc>
+  <AWS_UpdateTimeNone>게임을 불러온 뒤 아직 갱신하지 않았습니다.</AWS_UpdateTimeNone>
+  <AWS_Steady>작은 변화 무시</AWS_Steady>
+  <AWS_SteadyDesc>값이 높을수록 정착민이 같은 작업을 더 오래 유지합니다.</AWS_SteadyDesc>
+
+</LanguageData>

@@ -267,7 +267,7 @@
 
   <!-- Mod settings: learning -->
   <AWS_Learn>从我的固定中学习</AWS_Learn>
-  <AWS_LearnDesc>当你固定一项工作时，本模组会慢慢适应你的选择。关闭后会保留已学到的内容，但不再使用。</AWS_LearnDesc>
+  <AWS_LearnDesc>当你固定一项工作时，本模组会慢慢适应你的选择。关闭后保留所学，但不再使用。</AWS_LearnDesc>
   <AWS_LearnStrength>学习强度</AWS_LearnStrength>
   <AWS_LearnStrengthDesc>每次固定对本模组偏好的影响程度。</AWS_LearnStrengthDesc>
   <AWS_Suggest>建议更改工作重要性</AWS_Suggest>

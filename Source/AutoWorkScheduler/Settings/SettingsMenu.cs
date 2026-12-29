@@ -453,7 +453,8 @@ namespace AutoWorkScheduler
         {
             float textHeight = Text.LineHeight;
             Rect control = Row(width, ref y, title, description, FlatUi.Scaled(300f), textHeight + 24f);
-            FlatUi.Label(new Rect(control.x, control.y, control.width, textHeight), shownValue, FlatUi.MainText, TextAnchor.UpperCenter);
+            // Larger text is a little taller than a line, so it may reach into the space around it.
+            FlatUi.Label(new Rect(control.x, control.y - 4f, control.width, textHeight + 6f), shownValue, FlatUi.MainText, TextAnchor.UpperCenter);
             float next = FlatUi.Slider(new Rect(control.x, control.y + textHeight + 2f, control.width, 20f), value, min, max, FlatUi.Window);
             if (Math.Abs(next - value) > 0.0001f) changed(next);
         }

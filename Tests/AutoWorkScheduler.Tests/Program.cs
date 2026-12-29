@@ -118,7 +118,8 @@ internal static class Program
 
         Dictionary<string, string> english = LoadTexts();
         string[] languages = Directory.GetDirectories(LanguagesFolder()).Select(Path.GetFileName).Where(l => l != "English").ToArray();
-        Check(languages.Length == 3, "found " + languages.Length + " translations");
+        string[] expected = { "ChineseSimplified", "German", "Korean", "Russian", "Spanish", "SpanishLatin" };
+        Check(languages.OrderBy(l => l).SequenceEqual(expected), "found " + string.Join(", ", languages));
         foreach (string language in languages)
         {
             Dictionary<string, string> texts = LoadTexts(language);
