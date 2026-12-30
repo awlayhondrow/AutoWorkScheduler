@@ -233,7 +233,9 @@ namespace AutoWorkScheduler
             AutoWorkSchedulerSettings s = _settings;
             float y = 0f;
             GUI.BeginGroup(rect);
-            Paragraph(rect.width, ref y, "AWS_JobsIntro".Translate());
+            string intro = "AWS_JobsIntro".Translate();
+            if (s.guaranteeRoleCoverage) intro += " " + "AWS_JobsZero".Translate();
+            Paragraph(rect.width, ref y, intro);
 
             string searchLabel = "AWS_Search".Translate();
             string resetLabel = "AWS_JobsReset".Translate();

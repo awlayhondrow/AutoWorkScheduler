@@ -41,6 +41,7 @@
   <AWS_AlertHuntingFoodLow>食物不足，待狩猎动物：{0}</AWS_AlertHuntingFoodLow>
   <AWS_AlertSpoiling>即将腐坏：{0}</AWS_AlertSpoiling>
   <AWS_AlertRipeCropsAtRisk>有风险的成熟作物：{0}</AWS_AlertRipeCropsAtRisk>
+  <AWS_AlertUnfinishedCrops>有风险的未成熟作物：{0}</AWS_AlertUnfinishedCrops>
   <AWS_AlertLooseAnimals>走失的动物：{0}</AWS_AlertLooseAnimals>
   <AWS_AlertLowFuel>燃料或弹药不足：{0}</AWS_AlertLowFuel>
   <AWS_AlertRepairs>急需修理：{0}</AWS_AlertRepairs>
@@ -53,6 +54,7 @@
   <AWS_AlertDrills>待操作的钻机：{0}</AWS_AlertDrills>
   <AWS_AlertFilth>待清理污物：{0}</AWS_AlertFilth>
   <AWS_AlertWeathering>待修复的风化物：{0}</AWS_AlertWeathering>
+  <AWS_EarlyHarvestTip>严寒或有毒尘埃可能会使这些作物死亡，而种植者在作物完全成熟前不会收获。使用游戏自带的“收获”命令可以保住一部分收成。</AWS_EarlyHarvestTip>
 
   <!-- Work tab: the What changed list -->
   <AWS_Changes>变更记录</AWS_Changes>
@@ -108,29 +110,43 @@
   <!-- {0} is someone who does the job, such as "cook" -->
   <AWS_WhyMain>主要负责人（{0}）。</AWS_WhyMain>
   <AWS_WhyHelper>额外帮手（{0}）。</AWS_WhyHelper>
+  <!-- {0} is the name of an inspiration, such as "Inspired surgery" -->
+  <AWS_WhyInspired>{0}对这项工作有帮助，因此优先由该殖民者来做。</AWS_WhyInspired>
   <AWS_WhyOwnTend>已开启自我治疗，因此可以给自己治疗。</AWS_WhyOwnTend>
   <AWS_WhyOwnTree>与一棵高兰树相连，只有该殖民者能修剪它。</AWS_WhyOwnTree>
+  <AWS_WhyOwnBill>有一份等待中的清单只指定给了该殖民者。</AWS_WhyOwnBill>
+  <AWS_WhySlaveBill>有一份等待中的清单只指定给了奴隶。</AWS_WhySlaveBill>
+  <AWS_WhyMechanitorWork>有待处理的工作，只有机械师才能完成。</AWS_WhyMechanitorWork>
+  <!-- {0} skill, {1} lowest and {2} highest level -->
+  <AWS_WhyCannotStart>等待中的工作需要{0}等级 {1} 到 {2}。</AWS_WhyCannotStart>
   <!-- {0} such as "cook", {1} names -->
   <AWS_WhyMainIs>主要负责人（{0}）：{1}。</AWS_WhyMainIs>
   <AWS_WhyAlsoMain>与 {1} 一起。</AWS_WhyAlsoMain>
   <AWS_WhyListFull>已有 {0} 项其他工作，这是自动分配的上限。</AWS_WhyListFull>
+  <AWS_WhyWaitsForSkill>这项工作会等待技能高得多的殖民者来做。</AWS_WhyWaitsForSkill>
+  <AWS_WhyLeftToInspired>目前由一名获得灵感的殖民者负责，其他人暂时不做。</AWS_WhyLeftToInspired>
   <!-- {0} skill, {1} level, then rank and number of colonists -->
   <AWS_WhySkillOnly>{0} {1}，唯一能做这项工作的殖民者。</AWS_WhySkillOnly>
   <AWS_WhySkillBest>{0} {1}，{2} 名殖民者中最高。</AWS_WhySkillBest>
   <AWS_WhySkillRank>{0} {1}，在 {3} 名殖民者中排第 {2}。</AWS_WhySkillRank>
+  <AWS_WhySight>视觉能力只有 {0}%，因此做这项工作的效果较差。</AWS_WhySight>
   <!-- {0} colonist, {1} skill level, {2} such as "doctor" -->
   <AWS_WhyBest>最好的是 {0}（{1}）。</AWS_WhyBest>
   <AWS_WhyBestManual>最好的是 {0}（{1}），但其优先级由你设置。</AWS_WhyBestManual>
-  <AWS_WhyBestAway>最好的是 {0}（{1}），但正在睡觉、被征召或倒地。</AWS_WhyBestAway>
+  <AWS_WhyBestAway>最好的是 {0}（{1}），但目前无法工作。</AWS_WhyBestAway>
+  <AWS_WhyBestSight>最好的是 {0}（{1}），但视觉能力只有 {2}%。</AWS_WhyBestSight>
   <AWS_WhyBestElsewhere>最好的是 {0}（{1}），但已是主要负责人（{2}）。</AWS_WhyBestElsewhere>
   <!-- {0} jobs, {1} how many more -->
   <AWS_WhyAfter>会先做：{0}。</AWS_WhyAfter>
   <AWS_WhyAfterMore>会先做：{0} 和另外 {1} 项。</AWS_WhyAfterMore>
   <AWS_WhyUrgentElsewhere>优先级较低，因为 {0} 很紧急。</AWS_WhyUrgentElsewhere>
+  <AWS_WhyUrgentIsOver>紧急工作刚刚结束，因此优先级还会保持在 2，最多一小时。</AWS_WhyUrgentIsOver>
   <AWS_WhyProtected>优先级较低，以便专注于最擅长的工作：{0}。</AWS_WhyProtected>
   <AWS_WhyChild>适合儿童的工作。</AWS_WhyChild>
   <AWS_WhyMechs>从事此工作的机械体：{0}。</AWS_WhyMechs>
   <AWS_WhyMechsCover>从事此工作的机械体：{0}，足以应付。</AWS_WhyMechsCover>
+  <AWS_WhyRobots>从事此工作的机械体和机器人：{0}。</AWS_WhyRobots>
+  <AWS_WhyRobotsCover>从事此工作的机械体和机器人：{0}，足以应付。</AWS_WhyRobotsCover>
   <AWS_WhyLearnedUp>你之前的固定使其提高了 {0}%。</AWS_WhyLearnedUp>
   <AWS_WhyLearnedDown>你之前的固定使其降低了 {0}%。</AWS_WhyLearnedDown>
   <AWS_WhyImportance>你将这项工作的重要性设为 {0}（通常为 {1}）。</AWS_WhyImportance>
@@ -151,7 +167,7 @@
   <AWS_WorkMeals>新鲜餐食：{0} 份，供 {1} 名殖民者食用。</AWS_WorkMeals>
   <AWS_WorkMealsLow>只剩 {0} 份新鲜餐食，供 {1} 名殖民者食用。</AWS_WorkMealsLow>
   <AWS_WorkFoodDays>所有食物可维持 {0} 天。</AWS_WorkFoodDays>
-  <AWS_WorkBenches>有待办清单的工作台：{0}。</AWS_WorkBenches>
+  <AWS_WorkBenches>有待完成清单的工作台：{0}。</AWS_WorkBenches>
   <AWS_WorkBenchesShared>其他有通用清单的工作台：{0}。</AWS_WorkBenchesShared>
   <AWS_WorkOther>其他等待中的任务：{0}。</AWS_WorkOther>
   <AWS_WorkModTask>其他模组的任务正在等待：{0}。</AWS_WorkModTask>
@@ -160,7 +176,9 @@
   <AWS_WorkCells>待清理的格子：{0}。</AWS_WorkCells>
   <AWS_WorkVehicles>等待处理的载具：{0}。</AWS_WorkVehicles>
   <AWS_WorkTraps>待重新布置的陷阱：{0}。</AWS_WorkTraps>
+  <AWS_WorkEntities>待抑制的实体：{0}。</AWS_WorkEntities>
   <AWS_WorkOwn>只有特定的殖民者能做这项工作，因此没有主要负责人。</AWS_WorkOwn>
+  <AWS_WorkSpareTime>练习靶：{0}。能战斗的殖民者会在空闲时来这里练习。</AWS_WorkSpareTime>
   <AWS_WorkFuel>燃料不足：{0}。</AWS_WorkFuel>
   <AWS_WorkFuelCritical>燃料即将耗尽：{0}。</AWS_WorkFuelCritical>
   <AWS_WorkAmmo>弹药不足的炮塔：{0}。</AWS_WorkAmmo>
@@ -174,6 +192,7 @@
   <AWS_WorkDrills>待操作的钻机：{0}。</AWS_WorkDrills>
   <AWS_WorkBlight>枯萎病植物：{0}。</AWS_WorkBlight>
   <AWS_WorkCut>待割除植物：{0}。</AWS_WorkCut>
+  <AWS_WorkEarlyHarvest>待提前收获的作物：{0}。</AWS_WorkEarlyHarvest>
   <AWS_WorkRipe>成熟作物：{0}。</AWS_WorkRipe>
   <AWS_WorkRipeAtRisk>有风险的成熟作物：{0}。</AWS_WorkRipeAtRisk>
   <AWS_WorkSow>待播种格子：{0}。</AWS_WorkSow>
@@ -262,6 +281,7 @@
 
   <!-- Mod settings: job importance -->
   <AWS_JobsIntro>向右拖动可使某项工作对整个殖民地更重要，向左则更不重要。带有“撤销”按钮的工作不是默认值。</AWS_JobsIntro>
+  <AWS_JobsZero>重要性为 0 的工作不会有帮手，但等着做的活足够多时，仍会有人去做。</AWS_JobsZero>
   <AWS_Search>搜索</AWS_Search>
   <AWS_JobsReset>重置所有工作</AWS_JobsReset>
   <AWS_JobsResetConfirm>将全部 {0} 项已更改的工作恢复为默认重要性？\n\n这适用于你的所有存档，且无法撤销。</AWS_JobsResetConfirm>

@@ -58,7 +58,9 @@ namespace AutoWorkScheduler
         /// <summary>A job that is only about vehicles.</summary>
         VehiclesOnly,
         /// <summary>Tasks that only one certain colonist can do. They get the job, and it has no main worker.</summary>
-        OwnTasks
+        OwnTasks,
+        /// <summary>Practice that never runs out. Everyone gets it at the lowest number, and it has no main worker.</summary>
+        SpareTime
     }
 
     public class WorkScheduleProfileDef : Def
@@ -77,6 +79,8 @@ namespace AutoWorkScheduler
         public bool isReactiveJob = false;
         public bool isMenialChildWork = false;
         public bool isChildApprenticeWork = false;
+        // Results depend on skill, so a poor colonist does not stand in while a much better one is only asleep.
+        public bool waitsForSkill = false;
 
         public bool Matches(WorkTypeDef workType)
         {
@@ -111,4 +115,4 @@ namespace AutoWorkScheduler
             return false;
         }
     }
-}
+}

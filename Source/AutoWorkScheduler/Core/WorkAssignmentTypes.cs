@@ -32,17 +32,49 @@ namespace AutoWorkScheduler
     internal readonly struct WorkCandidate
     {
         public readonly int PawnId;
-        /// <summary>Awake, not drafted, not downed and not in a mental break.</summary>
+        /// <summary>Can work now: not asleep, drafted, downed, sick in bed or the like.</summary>
         public readonly bool Available;
         public readonly float Fitness;
         public readonly float Score;
+        /// <summary>Away now but expected back soon, such as asleep.</summary>
+        public readonly bool BackSoon;
+        /// <summary>Below 0 when this job does not wait for a skilled colonist.</summary>
+        public readonly float Skill;
+        /// <summary>Has an inspiration that helps with the work that is waiting.</summary>
+        public readonly bool Inspired;
+        /// <summary>Someone more skilled than this may not do all the work that is open to this colonist, so there is no point in waiting for them.</summary>
+        public readonly float WaitsUpTo;
 
-        public WorkCandidate(int pawnId, bool available, float fitness, float score)
+        public WorkCandidate(int pawnId, bool available, float fitness, float score, bool backSoon = false, float skill = -1f, bool inspired = false, float waitsUpTo = float.MaxValue)
         {
             PawnId = pawnId;
             Available = available;
             Fitness = fitness;
             Score = score;
+            BackSoon = backSoon;
+            Skill = skill;
+            Inspired = inspired;
+            WaitsUpTo = waitsUpTo;
+        }
+    }
+
+    /// <summary>A job at 1 of a colonist whose priorities the player sets.</summary>
+    internal readonly struct HandSetJob
+    {
+        public readonly int PawnId;
+        public readonly WorkTypeDef Work;
+        /// <summary>These three mean the same as for a WorkCandidate.</summary>
+        public readonly bool Available;
+        public readonly bool BackSoon;
+        public readonly float Skill;
+
+        public HandSetJob(int pawnId, WorkTypeDef work, bool available, bool backSoon = false, float skill = -1f)
+        {
+            PawnId = pawnId;
+            Work = work;
+            Available = available;
+            BackSoon = backSoon;
+            Skill = skill;
         }
     }
 }

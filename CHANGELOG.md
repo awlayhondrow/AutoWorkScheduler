@@ -1,5 +1,76 @@
 # Changelog
 
+## 1.11.0
+
+- Crops now count as ripe only when they are fully grown, because growers leave them alone until then. Before, colonists
+  were moved to Growing too early and found nothing to pick.
+- Empty tiles in your fields now call growers even while a few crops are ripe. Before, sowing waited until the last ripe
+  crop was picked.
+- New alert: Unripe crops at risk. It warns you when frost or toxic fallout is about to kill crops that are not fully
+  grown but can already be harvested. The game's own Harvest order saves part of the crop, and plant cutting becomes urgent
+  once you give it. Nothing is harvested early unless you order it.
+- Colonists who are sick in bed, in labor, exhausted after giving birth or packing a caravan now count as away, so someone
+  else does their jobs. Getting up to eat does not give a patient their jobs back. Before, a cook with the flu could stay the
+  only cook.
+- Cooking, smithing, tailoring and art now wait for your skilled colonist. While they sleep or are away for less than half a
+  day, colonists with a skill below 6 who are much worse no longer waste materials. When food is short, anyone may cook. A
+  beginner with a bill that your skilled colonist may not do, such as one for skill 0 to 7, does not wait.
+- As many doctors are called as your patients need. One or two bruises call two doctors, where before half the colony
+  stopped working. Colonists who are poor at medicine are called only when somebody is in danger.
+- Doctors who are asleep no longer count as called, so an emergency at night gets more doctors who are up.
+- Poor eyesight counts for doctors, hunters, miners and researchers. A half-blind doctor is no longer chosen over someone
+  nearly as skilled who sees well. The panel under the Work tab tells you.
+- Downed mechs no longer call doctors, because nobody can carry them to a bed.
+- Colonists whose priorities you set yourself now count. When yours has cooking at 1, Auto no longer picks another main cook
+  next to them. While yours sleeps or is away, someone may stand in. Only the first two jobs at 1 that have enough work
+  count for each colonist, so setting everything to 1 does not leave your colony short of workers.
+- Whoever stands in for a main worker who sleeps or is away now goes back to their own work soon after that colonist is up
+  again. A second cook goes on while meals are short. Before, they could keep the job at 1 for good.
+- A colonist whose best job you pinned to 0 is now used for their second-best job. Before, the pinned job still counted as
+  their speciality.
+- A job whose importance you set to 0 now goes to your best colonist for it, without helpers. Before, it went to whoever
+  came first in the list, however bad they were at it.
+- Inspirations for surgery, recruiting and taming no longer go to waste. While an operation, a prisoner to recruit or an
+  animal to tame is waiting, the inspired colonist becomes the main worker for it, and everyone else leaves it to them. When
+  patients need care, other doctors still help, but only after their other work, or at once when somebody is in danger. Once it
+  is done, all is as before. An inspired doctor with less than half the Medicine level of your best one does not take over
+  operations.
+- Bills to cremate bodies or burn clothes now call a hauler as soon as there is something to burn. Before, a single body
+  could lie there for days, because nobody had hauling.
+- Someone now suppresses entities that are more active than you allow, also when you have no prisoners or slaves.
+- A job now goes to someone who may do what is waiting. With a bill limited to skill 0 to 8, your level 4 cook cooks instead
+  of the master. Devilstrand calls a grower with a high enough skill, a bill set to one colonist goes to that colonist, and
+  a bill set to any slave goes to your best slave for it. The panel under the Work tab says which skill is needed.
+- Building mechs, making subcores and repairing mechs now goes to your mechanitor. Before, it could go to your best
+  crafter, who cannot do it.
+- Combat Extended: turrets now call someone to bring ammo once they are half empty, and urgently when one that fires on its
+  own is out. Before, they could stay empty while everyone did other work. A turret is left out while the ammo it wants is
+  not on the map.
+- An empty turret or generator that nobody can reach no longer calls haulers and no longer keeps an alert on.
+- Forbidden turrets and buildings with automatic refueling switched off no longer call haulers and no longer keep an alert on.
+- Empty generators and turrets no longer call haulers while there is no fuel for them on the map. The
+  low fuel alert stays on, except for Combat Extended turrets.
+- Fermenting barrels only count as work when there is wort to fill them with or beer to take out.
+- Colonists no longer drop what they carry because Auto turned their job off on the way.
+- Misc. Robots: hauling and cleaning robots now count like mechs, also without Biotech. Colonists leave those jobs to them
+  while they keep up, and one colonist stays ready. Robots with many jobs count only while they have nothing else to do.
+- Misc. Training: colonists who can fight now practise in their spare time. The job gets the last number once you have built
+  a target, and stays empty without one. Before, someone always had it as a main job.
+- Jobs from other mods that Auto cannot count no longer keep their worker from getting other jobs.
+- Complex Jobs: with the option "Anomaly Tasks In Dark Study", someone now questions prisoners and moves, executes or
+  releases entities. Before, nobody had Dark Study while there was nothing to study.
+- Pins keep their number when you switch single jobs on or off in Complex Jobs, or add or remove another mod with its own
+  jobs. Before, a pinned job could end up at 0 or at the number of another job. It works for games saved with this version.
+- Scanners for minerals now count. Before, nobody had the scanning job of Job Splitter, and nobody went to a scanner while no
+  research project was chosen.
+- Search and Rescue: a rescue point no longer keeps the whole colony on rescue duty while nobody is hurt.
+- When an urgent job is over, a colonist's other main jobs stay at 2 for up to an hour of game time before they go back to 1,
+  in case the next urgent job comes soon. Doctors who are not needed for a patient keep their number.
+- Colonies of about 4 cook more and research less than before. In colonies of fewer than 8, others haul and clean first, so
+  your best researcher keeps some time for the bench.
+- A colonist with a job pinned to 0 is no longer kept free of hauling and cleaning for that job.
+- Updates are faster.
+
 ## 1.10.0
 
 - Now supports Vehicle Framework and Vanilla Vehicles Expanded. Damaged vehicles get repaired, empty ones refueled,

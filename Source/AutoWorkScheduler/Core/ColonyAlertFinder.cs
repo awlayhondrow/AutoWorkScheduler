@@ -16,6 +16,7 @@ namespace AutoWorkScheduler
         private const int MaxTargets = 60;
 
         private static readonly List<GlobalTargetInfo> Targets = new List<GlobalTargetInfo>(MaxTargets);
+        private static readonly List<Plant> UnfinishedCrops = new List<Plant>();
         private static string _lastKey;
         private static Map _lastMap;
         private static GlobalTargetInfo _lastTarget;
@@ -107,7 +108,8 @@ namespace AutoWorkScheduler
                         && bench.BillStack.Bills.Exists(bill => !bill.suspended && ColonyMapScanner.IsFreshMealDef(bill.recipe?.ProducedThingDef)));
                     break;
                 case "AWS_AlertLowFuel":
-                    AddBuildings(b => b.GetComp<CompRefuelable>() is CompRefuelable refuel && ColonyMapScanner.IsAlmostEmpty(refuel));
+                    AddBuildings(b => (b.GetComp<CompRefuelable>() is CompRefuelable refuel && ColonyMapScanner.IsAlmostEmpty(refuel))
+                        || CombatExtendedBridge.IsOutOfAmmo(b, map));
                     break;
                 case "AWS_AlertDrills":
                     AddBuildings(b => !b.IsForbidden(Faction.OfPlayer) && b.GetComp<CompDeepDrill>() is CompDeepDrill drill && drill.CanDrillNow());
@@ -133,6 +135,17 @@ namespace AutoWorkScheduler
 
                 case "AWS_AlertRipeCrops": AddRipeCrops(onlyUnroofed: false); break;
                 case "AWS_AlertRipeCropsAtRisk": AddRipeCrops(onlyUnroofed: true); break;
+                case "AWS_AlertUnfinishedCrops":
+                    ColonyMapScanner.FindUnfinishedCropsAtRisk(map, UnfinishedCrops);
+                    Zone shown = null;
+                    foreach (Plant plant in UnfinishedCrops)
+                    {
+                        Zone field = plant.Position.GetZone(map);
+                        if (field != shown) Add(plant);
+                        shown = field;
+                    }
+                    UnfinishedCrops.Clear();
+                    break;
             }
 
             // One plant per field or basin: they are next to each other, so clicking through each plant would not help.
@@ -142,7 +155,7 @@ namespace AutoWorkScheduler
                     if (zone is Zone_Growing field) AddFirstRipe(field.Cells, field.GetPlantDefToGrow());
                 if (onlyUnroofed) return;
                 foreach (Building building in map.listerBuildings.allBuildingsColonist)
-                    if (building is Building_PlantGrower basin && ColonyMapScanner.DefIsCropGrower(basin.def))
+                    if (building is Building_PlantGrower basin && ColonyMapScanner.DefIsCropGrower(basin.def) && !basin.IsForbidden(Faction.OfPlayer))
                         AddFirstRipe(basin.OccupiedRect().Cells, basin.GetPlantDefToGrow());
 
                 void AddFirstRipe(IEnumerable<IntVec3> cells, ThingDef wanted)
@@ -150,7 +163,7 @@ namespace AutoWorkScheduler
                     foreach (IntVec3 cell in cells)
                     {
                         Plant plant = cell.GetPlant(map);
-                        if (plant == null || !plant.HarvestableNow || (wanted != null && plant.def != wanted)) continue;
+                        if (plant == null || !ColonyMapScanner.IsRipe(plant) || (wanted != null && plant.def != wanted)) continue;
                         if (onlyUnroofed && cell.Roofed(map)) continue;
                         Add(plant);
                         return;

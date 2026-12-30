@@ -185,7 +185,9 @@ namespace AutoWorkScheduler
                     break;
                 }
                 var spot = new Rect(x, row.y + 2f, chip.Width, row.height - 4f);
-                TooltipHandler.TipRegion(spot, "AWS_AlertsClick".Translate());
+                string tip = "AWS_AlertsClick".Translate();
+                if (chip.Key == "AWS_AlertUnfinishedCrops") tip = "AWS_EarlyHarvestTip".Translate() + "\n\n" + tip;
+                TooltipHandler.TipRegion(spot, tip);
                 if (FlatUi.Chip(spot, chip.Text, chip.Urgent))
                 {
                     GoTo(comp.map, chip.Key);

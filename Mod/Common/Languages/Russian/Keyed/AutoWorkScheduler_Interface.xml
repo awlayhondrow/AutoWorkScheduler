@@ -41,6 +41,7 @@
   <AWS_AlertHuntingFoodLow>Мало пищи, животных для охоты: {0}</AWS_AlertHuntingFoodLow>
   <AWS_AlertSpoiling>Скоро испортится: {0}</AWS_AlertSpoiling>
   <AWS_AlertRipeCropsAtRisk>Урожай под угрозой: {0}</AWS_AlertRipeCropsAtRisk>
+  <AWS_AlertUnfinishedCrops>Незрелый урожай под угрозой: {0}</AWS_AlertUnfinishedCrops>
   <AWS_AlertLooseAnimals>Разбежавшиеся животные: {0}</AWS_AlertLooseAnimals>
   <AWS_AlertLowFuel>Мало топлива или боеприпасов: {0}</AWS_AlertLowFuel>
   <AWS_AlertRepairs>Срочный ремонт: {0}</AWS_AlertRepairs>
@@ -53,6 +54,7 @@
   <AWS_AlertDrills>Буры без оператора: {0}</AWS_AlertDrills>
   <AWS_AlertFilth>Грязь для уборки: {0}</AWS_AlertFilth>
   <AWS_AlertWeathering>Восстановить после выветривания: {0}</AWS_AlertWeathering>
+  <AWS_EarlyHarvestTip>Мороз или токсичные осадки могут погубить эти растения, а растениеводы не собирают их, пока они не созреют полностью. Обычный приказ игры «Собрать» спасёт часть урожая.</AWS_EarlyHarvestTip>
 
   <!-- Work tab: the What changed list -->
   <AWS_Changes>Изменения</AWS_Changes>
@@ -82,7 +84,7 @@
   <!-- {0} colonist, {1} skill name, {2} skill level, {3} second best colonist, {4} their level -->
   <AWS_WeakFarAhead>Хорошо это умеет только {0}, {1} {2}. Следом идёт {3}, уровень {4}.</AWS_WeakFarAhead>
   <!-- {0} colonist, {1} skill level -->
-  <AWS_WeakLearner>Быстрее всех научится {0} ({1}): есть интерес к этому навыку.</AWS_WeakLearner>
+  <AWS_WeakLearner>Быстрее всех научится {0} ({1}), потому что есть интерес к этому навыку.</AWS_WeakLearner>
 
   <!-- Work tab: the line of icons under the table -->
   <AWS_MarkMain>Основной работник</AWS_MarkMain>
@@ -108,29 +110,43 @@
   <!-- {0} is someone who does the job, such as "cook" -->
   <AWS_WhyMain>Основной работник ({0}).</AWS_WhyMain>
   <AWS_WhyHelper>Дополнительный работник ({0}).</AWS_WhyHelper>
+  <!-- {0} is the name of an inspiration, such as "Inspired surgery" -->
+  <AWS_WhyInspired>Помогает воодушевление ({0}), поэтому берётся за это в первую очередь.</AWS_WhyInspired>
   <AWS_WhyOwnTend>Самолечение включено, поэтому можно лечить себя.</AWS_WhyOwnTend>
   <AWS_WhyOwnTree>Есть связь с деревом гауранлен, и больше никто не может его подрезать.</AWS_WhyOwnTree>
+  <AWS_WhyOwnBill>Есть ожидающее задание, назначенное только этому поселенцу.</AWS_WhyOwnBill>
+  <AWS_WhySlaveBill>Есть ожидающее задание, назначенное только рабам.</AWS_WhySlaveBill>
+  <AWS_WhyMechanitorWork>Есть работа, которую может выполнить только механитор.</AWS_WhyMechanitorWork>
+  <!-- {0} skill, {1} lowest and {2} highest level -->
+  <AWS_WhyCannotStart>Для ожидающей работы нужен навык: {0}, уровень от {1} до {2}.</AWS_WhyCannotStart>
   <!-- {0} such as "cook", {1} names -->
   <AWS_WhyMainIs>Основной работник ({0}): {1}.</AWS_WhyMainIs>
   <AWS_WhyAlsoMain>Вместе с: {1}.</AWS_WhyAlsoMain>
   <AWS_WhyListFull>Других работ уже {0}, больше Авто не назначает.</AWS_WhyListFull>
+  <AWS_WhyWaitsForSkill>Эта работа ждёт поселенца, который справляется с ней намного лучше.</AWS_WhyWaitsForSkill>
+  <AWS_WhyLeftToInspired>Сейчас этим занимается поселенец с подходящим воодушевлением, остальные оставляют это ему.</AWS_WhyLeftToInspired>
   <!-- {0} skill, {1} level, then rank and number of colonists -->
   <AWS_WhySkillOnly>{0} {1}, больше никто не может это делать.</AWS_WhySkillOnly>
   <AWS_WhySkillBest>{0} {1}, лучший результат. Всего поселенцев: {2}.</AWS_WhySkillBest>
   <AWS_WhySkillRank>{0} {1}, место {2} из {3}.</AWS_WhySkillRank>
+  <AWS_WhySight>Зрение всего {0}%, поэтому справляется с этим хуже.</AWS_WhySight>
   <!-- {0} colonist, {1} skill level, {2} such as "doctor" -->
   <AWS_WhyBest>Лучший результат: {0} ({1}).</AWS_WhyBest>
   <AWS_WhyBestManual>Лучший результат: {0} ({1}), но эти приоритеты задаёте вы.</AWS_WhyBestManual>
-  <AWS_WhyBestAway>Лучший поселенец: {0} ({1}), но сейчас спит, призван или без сознания.</AWS_WhyBestAway>
+  <AWS_WhyBestAway>Лучший поселенец: {0} ({1}), но сейчас не может работать.</AWS_WhyBestAway>
+  <AWS_WhyBestSight>Лучший поселенец: {0} ({1}), но зрение всего {2}%.</AWS_WhyBestSight>
   <AWS_WhyBestElsewhere>Лучший поселенец: {0} ({1}), но уже занят как основной работник ({2}).</AWS_WhyBestElsewhere>
   <!-- {0} jobs, {1} how many more -->
   <AWS_WhyAfter>Сначала делает: {0}.</AWS_WhyAfter>
   <AWS_WhyAfterMore>Сначала делает: {0} и ещё {1}.</AWS_WhyAfterMore>
   <AWS_WhyUrgentElsewhere>Ниже, потому что срочнее другое: {0}.</AWS_WhyUrgentElsewhere>
+  <AWS_WhyUrgentIsOver>Остаётся на 2 не дольше часа, потому что срочная работа только что закончилась.</AWS_WhyUrgentIsOver>
   <AWS_WhyProtected>Ниже, чтобы не отвлекать от лучшей работы: {0}.</AWS_WhyProtected>
   <AWS_WhyChild>Подходящая работа для ребёнка.</AWS_WhyChild>
   <AWS_WhyMechs>Мехи на этой работе: {0}.</AWS_WhyMechs>
   <AWS_WhyMechsCover>Мехи на этой работе: {0}, они справляются.</AWS_WhyMechsCover>
+  <AWS_WhyRobots>Мехи и роботы на этой работе: {0}.</AWS_WhyRobots>
+  <AWS_WhyRobotsCover>Мехи и роботы на этой работе: {0}, они справляются.</AWS_WhyRobotsCover>
   <AWS_WhyLearnedUp>Ваши прежние закрепления повышают это на {0}%.</AWS_WhyLearnedUp>
   <AWS_WhyLearnedDown>Ваши прежние закрепления понижают это на {0}%.</AWS_WhyLearnedDown>
   <AWS_WhyImportance>Вы задали важность этой работы {0} (обычно {1}).</AWS_WhyImportance>
@@ -160,7 +176,9 @@
   <AWS_WorkCells>Клеток для расчистки: {0}.</AWS_WorkCells>
   <AWS_WorkVehicles>Транспорт ждёт работы: {0}.</AWS_WorkVehicles>
   <AWS_WorkTraps>Ловушки для перезарядки: {0}.</AWS_WorkTraps>
+  <AWS_WorkEntities>Твари, которых нужно подавить: {0}.</AWS_WorkEntities>
   <AWS_WorkOwn>Это могут делать только определённые поселенцы, поэтому основного работника нет.</AWS_WorkOwn>
+  <AWS_WorkSpareTime>Мишени для тренировки: {0}. Поселенцы, способные сражаться, тренируются здесь в свободное время.</AWS_WorkSpareTime>
   <AWS_WorkFuel>Мало топлива: {0}.</AWS_WorkFuel>
   <AWS_WorkFuelCritical>Топливо почти закончилось: {0}.</AWS_WorkFuelCritical>
   <AWS_WorkAmmo>Турели, где мало боеприпасов: {0}.</AWS_WorkAmmo>
@@ -174,6 +192,7 @@
   <AWS_WorkDrills>Буры без оператора: {0}.</AWS_WorkDrills>
   <AWS_WorkBlight>Больные растения: {0}.</AWS_WorkBlight>
   <AWS_WorkCut>Растения для срезки: {0}.</AWS_WorkCut>
+  <AWS_WorkEarlyHarvest>Урожай, который нужно собрать раньше срока: {0}.</AWS_WorkEarlyHarvest>
   <AWS_WorkRipe>Созревший урожай: {0}.</AWS_WorkRipe>
   <AWS_WorkRipeAtRisk>Урожай под угрозой: {0}.</AWS_WorkRipeAtRisk>
   <AWS_WorkSow>Клетки для посева: {0}.</AWS_WorkSow>
@@ -262,6 +281,7 @@
 
   <!-- Mod settings: job importance -->
   <AWS_JobsIntro>Перетащите вправо, чтобы работа стала важнее для всего поселения, или влево, чтобы менее важной. Работы с кнопкой «Вернуть» отличаются от обычного значения.</AWS_JobsIntro>
+  <AWS_JobsZero>Работа с важностью 0 не получает помощников, но, когда дел набирается достаточно, её всё равно кто-то выполняет.</AWS_JobsZero>
   <AWS_Search>Поиск</AWS_Search>
   <AWS_JobsReset>Сбросить все работы</AWS_JobsReset>
   <AWS_JobsResetConfirm>Вернуть обычную важность всем изменённым работам ({0})?\n\nЭто действует на все ваши сохранения, и это нельзя отменить.</AWS_JobsResetConfirm>

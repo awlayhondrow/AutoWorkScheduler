@@ -41,6 +41,7 @@
   <AWS_AlertHuntingFoodLow>식량 부족, 사냥할 동물: {0}</AWS_AlertHuntingFoodLow>
   <AWS_AlertSpoiling>곧 상함: {0}</AWS_AlertSpoiling>
   <AWS_AlertRipeCropsAtRisk>위험에 처한 다 자란 작물: {0}</AWS_AlertRipeCropsAtRisk>
+  <AWS_AlertUnfinishedCrops>위험에 처한 덜 자란 작물: {0}</AWS_AlertUnfinishedCrops>
   <AWS_AlertLooseAnimals>풀려난 동물: {0}</AWS_AlertLooseAnimals>
   <AWS_AlertLowFuel>연료 또는 탄약 부족: {0}</AWS_AlertLowFuel>
   <AWS_AlertRepairs>급한 수리: {0}</AWS_AlertRepairs>
@@ -53,6 +54,7 @@
   <AWS_AlertDrills>가동할 드릴: {0}</AWS_AlertDrills>
   <AWS_AlertFilth>청소할 오물: {0}</AWS_AlertFilth>
   <AWS_AlertWeathering>복원할 낡은 것: {0}</AWS_AlertWeathering>
+  <AWS_EarlyHarvestTip>추위나 유독성 낙진으로 이 작물들이 죽을 수 있는데, 재배 담당은 다 자라기 전에는 수확하지 않습니다. 게임의 기본 '수확' 명령을 내리면 일부는 건질 수 있습니다.</AWS_EarlyHarvestTip>
 
   <!-- Work tab: the What changed list -->
   <AWS_Changes>변경 내역</AWS_Changes>
@@ -108,29 +110,43 @@
   <!-- {0} is someone who does the job, such as "cook" -->
   <AWS_WhyMain>{0} 주 담당입니다.</AWS_WhyMain>
   <AWS_WhyHelper>{0} 보조입니다.</AWS_WhyHelper>
+  <!-- {0} is the name of an inspiration, such as "Inspired surgery" -->
+  <AWS_WhyInspired>{0} 덕분에 이 작업을 더 잘할 수 있어 먼저 맡습니다.</AWS_WhyInspired>
   <AWS_WhyOwnTend>자가 치료가 켜져 있어 스스로 치료할 수 있습니다.</AWS_WhyOwnTend>
   <AWS_WhyOwnTree>가우란렌 나무와 연결되어 있어 본인만 가지치기를 할 수 있습니다.</AWS_WhyOwnTree>
+  <AWS_WhyOwnBill>이 정착민에게만 지정된 계획서가 대기 중입니다.</AWS_WhyOwnBill>
+  <AWS_WhySlaveBill>노예에게만 지정된 계획서가 대기 중입니다.</AWS_WhySlaveBill>
+  <AWS_WhyMechanitorWork>메카나이터만 할 수 있는 작업이 기다리고 있습니다.</AWS_WhyMechanitorWork>
+  <!-- {0} skill, {1} lowest and {2} highest level -->
+  <AWS_WhyCannotStart>밀린 일에 필요한 {0} 레벨: {1}~{2}.</AWS_WhyCannotStart>
   <!-- {0} such as "cook", {1} names -->
   <AWS_WhyMainIs>{0} 주 담당: {1}.</AWS_WhyMainIs>
   <AWS_WhyAlsoMain>함께 맡는 사람: {1}.</AWS_WhyAlsoMain>
   <AWS_WhyListFull>이미 다른 작업이 {0}개 있습니다. 자동 배정의 최대치입니다.</AWS_WhyListFull>
+  <AWS_WhyWaitsForSkill>이 작업은 훨씬 더 잘하는 정착민을 기다립니다.</AWS_WhyWaitsForSkill>
+  <AWS_WhyLeftToInspired>지금은 영감을 받은 정착민이 맡고 있어 다른 정착민은 하지 않습니다.</AWS_WhyLeftToInspired>
   <!-- {0} skill, {1} level, then rank and number of colonists -->
   <AWS_WhySkillOnly>{0} {1}, 이 작업을 할 수 있는 유일한 정착민.</AWS_WhySkillOnly>
   <AWS_WhySkillBest>{0} {1}, 정착민 {2}명 중 최고.</AWS_WhySkillBest>
   <AWS_WhySkillRank>{0} {1}, 정착민 {3}명 중 {2}위.</AWS_WhySkillRank>
+  <AWS_WhySight>시력이 {0}%뿐이라 이 작업의 능률이 떨어집니다.</AWS_WhySight>
   <!-- {0} colonist, {1} skill level, {2} such as "doctor" -->
   <AWS_WhyBest>최고는 {0} ({1}).</AWS_WhyBest>
   <AWS_WhyBestManual>최고는 {0} ({1})이지만 중요도를 직접 정하는 정착민입니다.</AWS_WhyBestManual>
-  <AWS_WhyBestAway>최고는 {0} ({1})이지만 자고 있거나 소집되었거나 쓰러져 있습니다.</AWS_WhyBestAway>
+  <AWS_WhyBestAway>최고는 {0} ({1})이지만 지금은 일할 수 없습니다.</AWS_WhyBestAway>
+  <AWS_WhyBestSight>최고는 {0} ({1})이지만 시력이 {2}%뿐입니다.</AWS_WhyBestSight>
   <AWS_WhyBestElsewhere>최고는 {0} ({1})이지만 {2} 주 담당입니다.</AWS_WhyBestElsewhere>
   <!-- {0} jobs, {1} how many more -->
   <AWS_WhyAfter>먼저 하는 작업: {0}.</AWS_WhyAfter>
   <AWS_WhyAfterMore>먼저 하는 작업: {0} 외 {1}개.</AWS_WhyAfterMore>
   <AWS_WhyUrgentElsewhere>더 급한 작업이 있어 낮췄습니다: {0}.</AWS_WhyUrgentElsewhere>
+  <AWS_WhyUrgentIsOver>급한 작업이 막 끝나서 최대 1시간 동안 2로 유지됩니다.</AWS_WhyUrgentIsOver>
   <AWS_WhyProtected>가장 잘하는 작업에 집중하도록 낮췄습니다: {0}.</AWS_WhyProtected>
   <AWS_WhyChild>어린이에게 알맞은 작업입니다.</AWS_WhyChild>
   <AWS_WhyMechs>이 작업을 하는 메카노이드: {0}.</AWS_WhyMechs>
   <AWS_WhyMechsCover>이 작업을 하는 메카노이드: {0}, 충분히 감당합니다.</AWS_WhyMechsCover>
+  <AWS_WhyRobots>이 작업을 하는 메카노이드와 로봇: {0}.</AWS_WhyRobots>
+  <AWS_WhyRobotsCover>이 작업을 하는 메카노이드와 로봇: {0}, 충분히 감당합니다.</AWS_WhyRobotsCover>
   <AWS_WhyLearnedUp>이전에 고정한 기록으로 {0}% 올라갑니다.</AWS_WhyLearnedUp>
   <AWS_WhyLearnedDown>이전에 고정한 기록으로 {0}% 내려갑니다.</AWS_WhyLearnedDown>
   <AWS_WhyImportance>직접 정한 이 작업의 비중: {0} (기본값 {1}).</AWS_WhyImportance>
@@ -160,7 +176,9 @@
   <AWS_WorkCells>치울 칸: {0}.</AWS_WorkCells>
   <AWS_WorkVehicles>작업이 필요한 차량: {0}.</AWS_WorkVehicles>
   <AWS_WorkTraps>재장전이 필요한 함정: {0}.</AWS_WorkTraps>
+  <AWS_WorkEntities>억제할 실체: {0}.</AWS_WorkEntities>
   <AWS_WorkOwn>특정 정착민만 할 수 있는 일이라 주 담당이 없습니다.</AWS_WorkOwn>
+  <AWS_WorkSpareTime>훈련용 표적: {0}. 싸울 수 있는 정착민이 한가할 때 여기서 훈련합니다.</AWS_WorkSpareTime>
   <AWS_WorkFuel>연료 부족: {0}.</AWS_WorkFuel>
   <AWS_WorkFuelCritical>연료 거의 없음: {0}.</AWS_WorkFuelCritical>
   <AWS_WorkAmmo>탄약이 부족한 포탑: {0}.</AWS_WorkAmmo>
@@ -174,6 +192,7 @@
   <AWS_WorkDrills>가동할 드릴: {0}.</AWS_WorkDrills>
   <AWS_WorkBlight>병충해 입은 식물: {0}.</AWS_WorkBlight>
   <AWS_WorkCut>벨 식물: {0}.</AWS_WorkCut>
+  <AWS_WorkEarlyHarvest>일찍 수확할 작물: {0}.</AWS_WorkEarlyHarvest>
   <AWS_WorkRipe>다 자란 작물: {0}.</AWS_WorkRipe>
   <AWS_WorkRipeAtRisk>위험에 처한 다 자란 작물: {0}.</AWS_WorkRipeAtRisk>
   <AWS_WorkSow>파종할 칸: {0}.</AWS_WorkSow>
@@ -262,6 +281,7 @@
 
   <!-- Mod settings: job importance -->
   <AWS_JobsIntro>오른쪽으로 끌면 그 작업이 정착지 전체에서 더 중요해지고, 왼쪽으로 끌면 덜 중요해집니다. 되돌리기 버튼이 있는 작업은 기본값이 아닙니다.</AWS_JobsIntro>
+  <AWS_JobsZero>비중을 0으로 설정한 작업에는 보조가 붙지 않지만, 할 일이 충분히 쌓이면 누군가는 맡습니다.</AWS_JobsZero>
   <AWS_Search>검색</AWS_Search>
   <AWS_JobsReset>모든 작업 초기화</AWS_JobsReset>
   <AWS_JobsResetConfirm>바꾼 작업 {0}개를 모두 기본 비중으로 되돌릴까요?\n\n모든 세이브에 적용되며 되돌릴 수 없습니다.</AWS_JobsResetConfirm>

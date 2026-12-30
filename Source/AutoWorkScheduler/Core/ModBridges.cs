@@ -28,6 +28,8 @@ namespace AutoWorkScheduler
         private static AccessTools.FieldRef<object, bool> _guestArrived;
         private static Type _fishingZoneType;
         private static Func<object, bool> _fishingAllowed;
+        private static Type _shootingRangeType;
+        private static Type _martialArtsType;
 
         public static DesignationDef HaulUrgently { get; private set; }
         public static readonly HashSet<DesignationDef> SearchAndRescueOrders = new HashSet<DesignationDef>();
@@ -47,7 +49,10 @@ namespace AutoWorkScheduler
                 if (string.IsNullOrEmpty(pkg)) continue;
 
                 if (string.Equals(pkg, SearchAndRescuePackageId, StringComparison.OrdinalIgnoreCase))
-                    SearchAndRescueOrders.Add(dd);
+                {
+                    // The others are about a colonist. A rescue point is only a place.
+                    if (dd.targetType == TargetType.Thing) SearchAndRescueOrders.Add(dd);
+                }
                 else if (string.Equals(pkg, WeatheringPackageId, StringComparison.OrdinalIgnoreCase))
                     WeatheringOrders.Add(dd);
             }
@@ -110,6 +115,18 @@ namespace AutoWorkScheduler
         public static bool IsOpenFishingZone(Zone zone) =>
             _fishingZoneType != null && zone.GetType() == _fishingZoneType && zone.cells.Count > 0
             && (_fishingAllowed == null || _fishingAllowed(zone));
+
+        /// <summary>For Misc. Training.</summary>
+        public static void ResolvePracticeTargets()
+        {
+            _shootingRangeType = AccessTools.TypeByName("TrainingFacility.Building_ShootingRange");
+            _martialArtsType = AccessTools.TypeByName("TrainingFacility.Building_MartialArtsTarget");
+            if (_shootingRangeType == null || _martialArtsType == null)
+                Log.Warning("[AutoWorkScheduler] Misc. Training has changed, so some of its targets are not counted.");
+        }
+
+        public static bool IsPracticeTarget(Building building) =>
+            _shootingRangeType?.IsInstanceOfType(building) == true || _martialArtsType?.IsInstanceOfType(building) == true;
 
         private static bool WantsCompany(Pawn guest)
         {

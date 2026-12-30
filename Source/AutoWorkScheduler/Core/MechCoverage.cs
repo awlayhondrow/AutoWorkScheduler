@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Verse;
 
 namespace AutoWorkScheduler
@@ -20,7 +21,45 @@ namespace AutoWorkScheduler
             return IsSimple(sensor) ? 1 : 0;
         }
 
-        private static bool IsSimple(NeedSensorKind sensor) =>
+        /// <summary>The job a mech or robot is busy with: the first in its own order that has work left for one more. Null when it has none.</summary>
+        public static WorkTypeDef BestJob<T>(ColonyMapMetrics m, T worker, List<WorkTypeDef> jobs, Func<T, WorkTypeDef, int> priorityOf, Func<WorkTypeDef, WorkScheduleProfileDef> profileOf)
+        {
+            WorkTypeDef chosen = null;
+            int chosenRank = 0;
+            int chosenPriority = 0;
+            for (int i = 0; i < jobs.Count; i++)
+            {
+                WorkTypeDef job = jobs[i];
+                int priority = priorityOf(worker, job);
+                if (priority <= 0) continue;
+                WorkScheduleProfileDef profile = profileOf(job);
+                if (!CanStandIn(profile)) continue;
+
+                int rank = Rank(m, job, profile?.sensor ?? NeedSensorKind.Generic);
+                // Between equals, the order in which the game lets it do them.
+                bool better = chosen == null || rank > chosenRank
+                    || (rank == chosenRank && (priority < chosenPriority || (priority == chosenPriority && job.naturalPriority > chosen.naturalPriority)));
+                if (!better) continue;
+                chosen = job;
+                chosenRank = rank;
+                chosenPriority = priority;
+            }
+            return chosen;
+        }
+
+        /// <summary>
+        /// Call while only robots are counted. One that builds or cooks was counted there so that the next one finds
+        /// other work, but colonists keep those jobs.
+        /// </summary>
+        public static void KeepSimpleRobots(ColonyMapMetrics m, Func<WorkTypeDef, WorkScheduleProfileDef> profileOf)
+        {
+            foreach (WorkTypeDef work in m.MechsByWork.Keys)
+                if (!IsSimple(profileOf(work)?.sensor ?? NeedSensorKind.Generic)) m.MechsByWork.Remove(work);
+            m.RobotWork.UnionWith(m.MechsByWork.Keys);
+        }
+
+        /// <summary>Hauling and cleaning, which need no skill.</summary>
+        public static bool IsSimple(NeedSensorKind sensor) =>
             sensor == NeedSensorKind.Hauling || sensor == NeedSensorKind.GeneralHauling || sensor == NeedSensorKind.Cleaning;
 
         // How many mechs the waiting tasks can keep busy. Leaves out what mechs cannot do, such as drilling.
@@ -31,9 +70,9 @@ namespace AutoWorkScheduler
             {
                 case NeedSensorKind.Hauling:
                 case NeedSensorKind.GeneralHauling:
-                    int room = 0;
+                    int room = benches;
                     if (sensor == NeedSensorKind.GeneralHauling || !m.Splits.GeneralHauling)
-                        room = Math.Max(PerWorker(m.HaulableCount, 12), PerWorker(m.SpoilingHaulCount + m.DeterioratingHaulCount, UrgentItemsPerMech));
+                        room += Math.Max(PerWorker(m.HaulableCount, 12), PerWorker(m.SpoilingHaulCount + m.DeterioratingHaulCount, UrgentItemsPerMech));
                     if (sensor == NeedSensorKind.Hauling)
                     {
                         if (!m.Splits.Refueling) room += m.RefuelNeededCount;
@@ -83,6 +122,7 @@ namespace AutoWorkScheduler
                 && !m.ExtraTasksByWork.ContainsKey(work)
                 && !m.VehicleTasksByWork.ContainsKey(work)
                 && !m.TrapsByWork.ContainsKey(work)
+                && !m.EntitiesByWork.ContainsKey(work)
                 && !(m.ModTasksByWork.TryGetValue(work, out WaitingModTask modTask) && !modTask.MechsCanDoIt)
                 && WorkersLeft(m, sensor, enoughFor, 0) <= 0;
         }

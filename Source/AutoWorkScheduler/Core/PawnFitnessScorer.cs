@@ -20,6 +20,7 @@ namespace AutoWorkScheduler
             List<Pawn> colonists,
             List<WorkTypeDef> workTypes,
             Dictionary<WorkTypeDef, WorkScheduleProfileDef> profiles,
+            SkillSheet sheet,
             Dictionary<WorkTypeDef, float> best)
         {
             best.Clear();
@@ -35,10 +36,10 @@ namespace AutoWorkScheduler
                     for (int p = 0; p < colonists.Count; p++)
                     {
                         Pawn pawn = colonists[p];
-                        if (pawn.Downed || pawn.InMentalState || pawn.WorkTypeIsDisabled(work) || pawn.skills == null) continue;
+                        if (sheet.Disabled(p, w) || pawn.skills == null || pawn.Downed || pawn.InMentalState) continue;
                         float avg = useMed
                             ? (pawn.skills.GetSkill(SkillDefOf.Medicine)?.Level ?? 0)
-                            : pawn.skills.AverageOfRelevantSkillsFor(work);
+                            : sheet.Average(p, w);
                         if (avg > maxSkill) maxSkill = avg;
                     }
                 }
@@ -50,6 +51,7 @@ namespace AutoWorkScheduler
             List<Pawn> colonists,
             List<WorkTypeDef> workTypes,
             Dictionary<WorkTypeDef, WorkScheduleProfileDef> profiles,
+            SkillSheet sheet,
             Dictionary<Pawn, float> result)
         {
             result.Clear();
@@ -62,11 +64,11 @@ namespace AutoWorkScheduler
                     for (int w = 0; w < workTypes.Count; w++)
                     {
                         WorkTypeDef work = workTypes[w];
-                        if (work.relevantSkills.NullOrEmpty() || pawn.WorkTypeIsDisabled(work)) continue;
+                        if (work.relevantSkills.NullOrEmpty() || sheet.Disabled(p, w)) continue;
                         profiles.TryGetValue(work, out WorkScheduleProfileDef prof);
                         if (prof != null && prof.isUnskilledCarrierRole) continue;
 
-                        float avg = pawn.skills.AverageOfRelevantSkillsFor(work);
+                        float avg = sheet.Average(p, w);
                         if (avg > personalMax) personalMax = avg;
                     }
                 }
@@ -74,12 +76,18 @@ namespace AutoWorkScheduler
             }
         }
 
-        public static float ComputeSpecialistValue(
+        internal static float ComputeSpecialistValue(
             Pawn pawn,
+            int index,
+            SkillSheet sheet,
             List<WorkTypeDef> workTypes,
             Dictionary<WorkTypeDef, WorkScheduleProfileDef> profiles,
             Dictionary<WorkTypeDef, float> colonyBest,
-            Dictionary<WorkTypeDef, float> activeNeeds)
+            Dictionary<WorkTypeDef, float> activeNeeds,
+            ColonyMapMetrics metrics,
+            int colonists,
+            AutoWorkSchedulerSettings settings,
+            PinLearningState pins)
         {
             if (pawn.skills == null || IsGrowingChild(pawn)) return 0f;
 
@@ -87,26 +95,46 @@ namespace AutoWorkScheduler
             for (int i = 0; i < workTypes.Count; i++)
             {
                 WorkTypeDef w = workTypes[i];
+                float avg = sheet.Average(index, i);
+                if (avg < 6f || w.relevantSkills.NullOrEmpty() || sheet.Disabled(index, i)) continue;
                 profiles.TryGetValue(w, out WorkScheduleProfileDef profile);
                 if (profile != null && (profile.isReactiveJob || profile.isUnskilledCarrierRole)) continue;
-                if (w.relevantSkills.NullOrEmpty() || pawn.WorkTypeIsDisabled(w)) continue;
                 if (!activeNeeds.TryGetValue(w, out float need) || need < 0.20f) continue;
 
-                float avg = pawn.skills.AverageOfRelevantSkillsFor(w);
-                Passion passion = pawn.skills.MaxPassionOfRelevantSkillsFor(w);
+                Passion passion = sheet.PassionFor(index, i);
 
                 // Require real specialist competency (8+ skill, or 6+ with passion)
                 if (avg < 8f && !(avg >= 6f && passion != Passion.None)) continue;
 
                 float ratio = avg / Math.Max(1f, colonyBest[w]);
-                if (ratio < 0.80f) continue;
+                if (ratio < 0.80f || pins.IsPinnedOff(pawn, w)) continue;
+
+                // With the setting off or the job at importance 0, the player does not ask for more protection.
+                if (settings.specialistProtection != SpecialistProtectionMode.Off && settings.GetEffectiveWeight(w, profile) > 0f)
+                    need = ColonyNeedFormulas.NeedOfSpecialist(metrics, profile?.sensor ?? NeedSensorKind.Generic, need, colonists);
 
                 float passionBoost = passion == Passion.Major ? 1.15f : (passion == Passion.Minor ? 1.07f : 1.0f);
                 float weighted = Math.Min(1f, ratio * passionBoost) * Math.Min(1f, need * 1.25f);
-                if (weighted > peak) peak = weighted;
+                // Nobody is kept free for work they may not start.
+                if (weighted > peak && ColonyMapScanner.CanTake(pawn, w, metrics, avg)) peak = weighted;
             }
             return peak;
         }
+
+        /// <summary>How much a job suffers from poor sight: 0 is not at all, 0.7 leaves a blind colonist with 30%.</summary>
+        internal static float SightWeight(WorkTypeDef work, WorkScheduleProfileDef profile)
+        {
+            if (profile != null && profile.preferMedicalSkill) return 0.7f;
+            if (work.relevantSkills.NullOrEmpty() || (profile != null && profile.isUnskilledCarrierRole)) return 0f;
+            if (work.relevantSkills.Contains(SkillDefOf.Shooting)) return 0.6f;
+            return work.relevantSkills.Contains(SkillDefOf.Mining) || work.relevantSkills.Contains(SkillDefOf.Intellectual) ? 0.5f : 0f;
+        }
+
+        internal static float SightOf(Pawn pawn) => pawn.health?.capacities?.GetLevel(PawnCapacityDefOf.Sight) ?? 1f;
+
+        /// <summary>1 is as good as anyone here. Normal sight is enough: seeing even better does not count.</summary>
+        internal static float RelativeSight(Pawn pawn, float bestSight) =>
+            bestSight > 0f ? Math.Min(1f, SightOf(pawn) / Math.Min(1f, bestSight)) : 1f;
 
         public static float ScorePawnForWork(
             Pawn pawn,
@@ -117,6 +145,9 @@ namespace AutoWorkScheduler
             float specialistOpportunityCost,
             float moving,
             float manip,
+            float relativeSight,
+            float avgSkill,
+            Passion passion,
             SpecialistProtectionMode protectionMode,
             out bool isChildMenial,
             out bool isChildApprentice,
@@ -127,8 +158,6 @@ namespace AutoWorkScheduler
             isChildApprentice = false;
             isTopPersonalSkill = false;
             isSpecialistDampened = false;
-
-            if (pawn.WorkTypeIsDisabled(work)) return 0f;
 
             bool isChild = IsGrowingChild(pawn);
             if (isChild && WorkProfileRegistry.IsMenialChildWork(work))
@@ -143,9 +172,10 @@ namespace AutoWorkScheduler
                 return ScoreChildApprentice(pawn, work, moving, manip);
             }
 
+            float sightMult = relativeSight >= 1f ? 1f : 1f - (SightWeight(work, profile) * (1f - relativeSight));
             if (profile != null && profile.preferMedicalSkill)
             {
-                return ScoreMedical(pawn, isChild, colonyBestSkill, pawnPersonalBestSkill, moving, manip, out isTopPersonalSkill);
+                return ScoreMedical(pawn, isChild, colonyBestSkill, pawnPersonalBestSkill, moving, manip, sightMult, out isTopPersonalSkill);
             }
 
             if (work.relevantSkills.NullOrEmpty() || (profile != null && profile.isUnskilledCarrierRole))
@@ -154,8 +184,8 @@ namespace AutoWorkScheduler
             }
 
             return ScoreSkilledAdult(
-                pawn, work, isChild, colonyBestSkill, pawnPersonalBestSkill,
-                specialistOpportunityCost, moving, manip, protectionMode,
+                pawn, avgSkill, passion, isChild, colonyBestSkill, pawnPersonalBestSkill,
+                specialistOpportunityCost, moving, manip, sightMult, protectionMode,
                 out isTopPersonalSkill, out isSpecialistDampened);
         }
 
@@ -182,6 +212,7 @@ namespace AutoWorkScheduler
             float pawnPersonalBestSkill,
             float moving,
             float manip,
+            float sightMult,
             out bool isTopPersonalSkill)
         {
             isTopPersonalSkill = false;
@@ -205,7 +236,7 @@ namespace AutoWorkScheduler
             float pMult = GetPassionMultiplier(med?.passion ?? Passion.None);
             float cMult = GetCapacityMultiplier(moving, manip);
             float childDamp = isChild ? 0.50f : 1.0f;
-            return Math.Max(0.05f, baseCurve * specMult * pMult * cMult * childDamp);
+            return Math.Max(0.05f, baseCurve * specMult * pMult * cMult * sightMult * childDamp);
         }
 
         private static float ScoreUnskilledCarrier(
@@ -249,13 +280,15 @@ namespace AutoWorkScheduler
 
         private static float ScoreSkilledAdult(
             Pawn pawn,
-            WorkTypeDef work,
+            float avgSkill,
+            Passion passion,
             bool isChild,
             float colonyBestSkill,
             float pawnPersonalBestSkill,
             float specialistOpportunityCost,
             float moving,
             float manip,
+            float sightMult,
             SpecialistProtectionMode protectionMode,
             out bool isTopPersonalSkill,
             out bool isSpecialistDampened)
@@ -264,7 +297,6 @@ namespace AutoWorkScheduler
             isSpecialistDampened = false;
             if (pawn.skills == null) return 0.5f;
 
-            float avgSkill = pawn.skills.AverageOfRelevantSkillsFor(work);
             float relativeColony = avgSkill / Math.Max(1f, colonyBestSkill);
             float relativeSelf = avgSkill / Math.Max(1f, pawnPersonalBestSkill);
 
@@ -292,12 +324,11 @@ namespace AutoWorkScheduler
                 }
             }
 
-            Passion passion = pawn.skills.MaxPassionOfRelevantSkillsFor(work);
             float passionMult = GetPassionMultiplier(passion);
             float capMult = GetCapacityMultiplier(moving, manip);
             float childFactor = isChild ? (passion == Passion.Major ? 0.65f : 0.45f) : 1.0f;
 
-            return Math.Max(0.05f, skillScore * specialtyMult * passionMult * capMult * childFactor);
+            return Math.Max(0.05f, skillScore * specialtyMult * passionMult * capMult * sightMult * childFactor);
         }
 
         private static float GetPassionMultiplier(Passion passion) =>

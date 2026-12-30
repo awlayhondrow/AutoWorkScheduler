@@ -12,11 +12,17 @@ namespace AutoWorkScheduler
         private const float CoverageIncumbencyBonus = 1.08f;
         // For jobs without a skill, where a swap gains next to nothing. Outweighs having one more job than someone else.
         private const float SimpleIncumbencyBonus = 1.5f;
+        // At importance 0 every score is 0. This is enough to still find the best one.
+        private const float FitnessTieBreak = 0.0001f;
         private const float DemandFillNeedThreshold = 0.65f;
         private const float DemandFillMinFitness = 0.35f;
         private const float DemandFillMinScore = 0.25f;
         private const float DemandFillLoadPenalty = 0.25f;
         private const float CrunchNeedThreshold = 1.05f;
+        // Cooking has at least this while fresh meals are short.
+        private const float MealsShortNeed = 0.90f;
+        // An hour of game time.
+        private const int StaysLoweredTicks = 2500;
         private const float CrunchMinFitness = 0.01f;
         private const float CrunchMinScore = 0.01f;
         private const float SkillCrunchMinFitness = 0.25f;
@@ -26,11 +32,19 @@ namespace AutoWorkScheduler
         private const float ThreatenedGrowMinFitness = 0.10f;
         private const float ThreatenedGrowMinScore = 0.05f;
         private const float ConcurrentCrunchStackPenalty = 0.20f;
+        // Behind everyone who is up.
+        private const float SleepingDoctorPenalty = 0.001f;
+        // From this skill on, most work is of normal quality and food poisoning is rare.
+        private const float SkilledEnough = 6f;
+        private const float SkillWorthWaitingFor = 4f;
+        // Many players set everything to 1. Nobody else would do those jobs if all of them counted.
+        private const int MaxHandSetJobs = 2;
 
         private static readonly Comparison<WorkCandidate> CompareCandidateDesc = (a, b) => b.Score.CompareTo(a.Score);
 
         private readonly HashSet<WorkCellKey> _forcedP1 = new HashSet<WorkCellKey>();
         private readonly HashSet<WorkCellKey> _forcedP2 = new HashSet<WorkCellKey>();
+        private readonly HashSet<WorkCellKey> _leftToSkilled = new HashSet<WorkCellKey>();
         private readonly Dictionary<WorkTypeDef, int> _workCrunchTier = new Dictionary<WorkTypeDef, int>(64);
         private readonly Dictionary<int, int> _pawnMaxCrunchTier = new Dictionary<int, int>(32);
         private readonly Dictionary<int, WorkTypeDef> _deferredSpecialtyP1 = new Dictionary<int, WorkTypeDef>(32);
@@ -41,7 +55,15 @@ namespace AutoWorkScheduler
         private readonly HashSet<WorkTypeDef> _prevCoveredWork = new HashSet<WorkTypeDef>();
         private readonly Dictionary<WorkTypeDef, int> _assignedCountByWork = new Dictionary<WorkTypeDef, int>(64);
         private readonly Dictionary<int, int> _primaryLoadByPawn = new Dictionary<int, int>(32);
+        private readonly Dictionary<int, int> _unknownLoadByPawn = new Dictionary<int, int>(16);
         private readonly List<WorkTypeDef> _coverageWorkOrder = new List<WorkTypeDef>(64);
+        private readonly List<HandSetJob> _handSetOwners = new List<HandSetJob>(16);
+        private readonly HashSet<WorkCellKey> _prevHandSetOwners = new HashSet<WorkCellKey>();
+        private readonly Dictionary<int, (int Known, int Unknown)> _handSetJobsByPawn = new Dictionary<int, (int, int)>(16);
+        private readonly HashSet<WorkTypeDef> _standInsMayStop = new HashSet<WorkTypeDef>();
+        // Main workers Auto chose, unless a second one should stay.
+        private readonly HashSet<WorkCellKey> _ownersUp = new HashSet<WorkCellKey>();
+        private readonly Dictionary<WorkTypeDef, WorkCandidate> _inspired = new Dictionary<WorkTypeDef, WorkCandidate>(4);
 
         // Cached sort delegates (zero per-pass delegate allocations)
         private Dictionary<WorkTypeDef, List<WorkCandidate>> _sortCandidatesRef;
@@ -135,6 +157,13 @@ namespace AutoWorkScheduler
             }
 
             NeedSensorKind sensor = profile?.sensor ?? NeedSensorKind.Generic;
+            if (sensor == NeedSensorKind.MedicalEmergency && metrics != null && InDanger(metrics) == 0)
+            {
+                minFit = SkillCrunchMinFitness;
+                minScore = SkillCrunchMinScore;
+                return;
+            }
+
             if (sensor == NeedSensorKind.Growing || sensor == NeedSensorKind.Harvesting)
             {
                 if (metrics != null && metrics.ThreatenedRipeCropCount > 0)
@@ -173,6 +202,20 @@ namespace AutoWorkScheduler
             minScore = CrunchMinScore;
         }
 
+        /// <summary>Patients who may die without help, and those who have to be carried to a bed first.</summary>
+        private static int InDanger(ColonyMapMetrics m) => Math.Max(m.UrgentMedicalCount, m.BleedingDownedCount) + m.RescueCount;
+
+        private static int NotInDanger(ColonyMapMetrics m) => m.RoutineMedicalCount + (m.Splits.Nursing ? 0 : m.HungryPatientCount);
+
+        internal static bool HasPatients(ColonyMapMetrics m) => InDanger(m) + NotInDanger(m) > 0;
+
+        /// <summary>How many doctors the patients need. Two more for everyone in danger, one more for every two others.</summary>
+        internal static int DoctorsWanted(ColonyMapMetrics m)
+        {
+            int danger = InDanger(m);
+            return Math.Max(2, 1 + (NotInDanger(m) + 1) / 2 + (danger > 0 ? 1 + 2 * danger : 0));
+        }
+
         private void RecordPawnCrunchTier(int pawnId, int tier)
         {
             if (tier <= 0) return;
@@ -184,6 +227,11 @@ namespace AutoWorkScheduler
         {
             _forcedP1.Clear();
             _forcedP2.Clear();
+            _leftToSkilled.Clear();
+            _standInsMayStop.Clear();
+            _ownersUp.Clear();
+            _inspired.Clear();
+            JobOfInspiredDoctor = null;
             _workCrunchTier.Clear();
             _pawnMaxCrunchTier.Clear();
             _deferredSpecialtyP1.Clear();
@@ -201,10 +249,30 @@ namespace AutoWorkScheduler
                 return false;
             if (IsEmergencyProtected(work, profile))
                 return false;
+            // One operation, recruit or animal, and the inspiration is over.
+            if (IsInspiredFor(pawnId, work)) return false;
 
             _workCrunchTier.TryGetValue(work, out int wTier);
             return wTier < maxTier;
         }
+
+        private bool IsInspiredFor(int pawnId, WorkTypeDef work) =>
+            _inspired.Count > 0 && _inspired.TryGetValue(work, out WorkCandidate inspired) && inspired.PawnId == pawnId;
+
+        /// <summary>
+        /// Lowered for an urgent job that is over. Often the next one comes within the hour, a single item in the rain for example,
+        /// so the number waits that long before it goes back to 1. A job that is urgent itself does not wait.
+        /// </summary>
+        public bool StaysLowered(WorkCellKey key, int ticksSinceLowered) =>
+            ticksSinceLowered < StaysLoweredTicks && !_workCrunchTier.ContainsKey(key.Work) && !IsInspiredFor(key.PawnId, key.Work);
+
+        /// <summary>A main job that is neither urgent itself nor kept at 1 for emergencies.</summary>
+        public bool IsOrdinaryMainJob(WorkCellKey key, WorkScheduleProfileDef profile) =>
+            IsForcedP1(key) && !_workCrunchTier.ContainsKey(key.Work) && !IsEmergencyProtected(key.Work, profile) && profile?.isReactiveJob != true;
+
+        /// <summary>For doctors who are not called: a patient treated by others does not change their number.</summary>
+        internal static float ScoreWhenNotCalled(float score, float need) =>
+            need > ColonyNeedFormulas.QuietDoctorNeed ? score * (ColonyNeedFormulas.QuietDoctorNeed / need) : score;
 
         public void ApplyDeferredSpecialtyLocks(Dictionary<WorkTypeDef, WorkScheduleProfileDef> profileCache)
         {
@@ -212,7 +280,7 @@ namespace AutoWorkScheduler
             {
                 var specKey = new WorkCellKey(kvp.Key, kvp.Value);
                 profileCache.TryGetValue(kvp.Value, out WorkScheduleProfileDef prof);
-                if (IsCrunchDemoted(kvp.Key, kvp.Value, prof))
+                if (IsCrunchDemoted(kvp.Key, kvp.Value, prof) || IsLeftToInspired(specKey))
                     _forcedP2.Add(specKey);
                 else
                     _forcedP1.Add(specKey);
@@ -238,6 +306,32 @@ namespace AutoWorkScheduler
 
         public bool IsForcedP1(WorkCellKey key) => _forcedP1.Contains(key);
         public bool IsForcedP2(WorkCellKey key) => _forcedP2.Contains(key);
+        /// <summary>This colonist stays out of the job, because a much better one is expected back soon.</summary>
+        public bool IsLeftToSkilled(WorkCellKey key) => _leftToSkilled.Count > 0 && _leftToSkilled.Contains(key);
+        /// <summary>
+        /// Somebody is up and does this job. While there is a lot to do, only whoever the player pinned at 1 or set by hand,
+        /// or somebody inspired, counts: next to Auto's own main worker, a stand-in goes on.
+        /// </summary>
+        /// <param name="lowered">Boxes that stay at 2 because of an urgent job. Those colonists do not take the job over yet.</param>
+        public bool StandInsMayStop(WorkTypeDef work, WorkScheduleProfileDef profile, HashSet<WorkCellKey> lowered)
+        {
+            if (_standInsMayStop.Contains(work)) return true;
+            foreach (WorkCellKey owner in _ownersUp)
+                if (owner.Work == work && !lowered.Contains(owner) && !IsCrunchDemoted(owner.PawnId, work, profile)) return true;
+            return false;
+        }
+        /// <summary>The main workers whose inspiration helps with their job, as of the last pass.</summary>
+        public IReadOnlyDictionary<WorkTypeDef, WorkCandidate> Inspired => _inspired;
+
+        /// <summary>Somebody inspired is up and has this job at 1, so everyone else comes after them.</summary>
+        public bool IsLeftToInspired(WorkCellKey key) =>
+            _inspired.TryGetValue(key.Work, out WorkCandidate inspired) && inspired.Available && inspired.PawnId != key.PawnId;
+
+        /// <summary>The job that treats patients, while its main worker is up and inspired for an operation.</summary>
+        public WorkTypeDef JobOfInspiredDoctor { get; private set; }
+
+        /// <summary>Nobody is in danger, and a second doctor would take the operation away from the inspired one.</summary>
+        public bool OneDoctorWillDo(ColonyMapMetrics m) => JobOfInspiredDoctor != null && InDanger(m) == 0;
 
         public RoleAssignmentTag GetRoleAssignmentTag(int pawnId, WorkTypeDef work)
         {
@@ -249,6 +343,7 @@ namespace AutoWorkScheduler
 
         /// <param name="eligibleCount">Colonists the scheduler may assign.</param>
         /// <param name="activePins">Pinned cells of those colonists that are switched on, with their priority.</param>
+        /// <param name="handSetJobs">What the player gave to other colonists, from left to right as in the Work tab.</param>
         public void SolveTwoPass(
             int eligibleCount,
             Dictionary<WorkCellKey, int> activePins,
@@ -256,10 +351,12 @@ namespace AutoWorkScheduler
             Dictionary<WorkTypeDef, float> activeNeeds,
             Dictionary<WorkTypeDef, WorkScheduleProfileDef> profileCache,
             ColonyMapMetrics metrics,
-            bool rememberOwners)
+            bool rememberOwners,
+            List<HandSetJob> handSetJobs = null)
         {
             _assignedCountByWork.Clear();
             _primaryLoadByPawn.Clear();
+            _unknownLoadByPawn.Clear();
             _nextCoverageOwners.Clear();
             _coverageWorkOrder.Clear();
             _workCrunchTier.Clear();
@@ -292,6 +389,8 @@ namespace AutoWorkScheduler
                 }
             }
 
+            CountHandSetJobs(handSetJobs, activeNeeds, profileCache);
+
             // Collect work types that have candidates and need coverage
             foreach (var kvp in workCandidates)
             {
@@ -299,19 +398,22 @@ namespace AutoWorkScheduler
                 if (kvp.Value.Count == 0) continue;
                 activeNeeds.TryGetValue(work, out float need);
                 profileCache.TryGetValue(work, out WorkScheduleProfileDef profile);
-                int minCov = profile?.minCoverage ?? 0;
-
-                // A job keeps its main worker until nothing is waiting. Otherwise hauling loses and regains one with every harvest.
-                if (need >= CoverageNeedThreshold || (minCov > 0 && need > 0.05f)
-                    || (need > 0f && _prevCoveredWork.Contains(work)))
-                {
-                    _coverageWorkOrder.Add(work);
-                }
+                if (NeedsMainWorker(work, profile, need)) _coverageWorkOrder.Add(work);
             }
 
             _sortCandidatesRef = workCandidates;
             _sortNeedsRef = activeNeeds;
             _coverageWorkOrder.Sort(_compareScarcity);
+
+            // Before the loop below, so other jobs know that the inspired colonists have a main job.
+            for (int i = 0; i < _coverageWorkOrder.Count; i++)
+            {
+                WorkTypeDef work = _coverageWorkOrder[i];
+                profileCache.TryGetValue(work, out WorkScheduleProfileDef profile);
+                PlaceInspired(work, profile, workCandidates[work]);
+                if (profile?.sensor == NeedSensorKind.MedicalEmergency && _inspired.TryGetValue(work, out WorkCandidate doctor) && doctor.Available)
+                    JobOfInspiredDoctor = work;
+            }
 
             // Pass 1: Guaranteed Coverage (scarcity-first + awake/drafted/mental handoff)
             for (int i = 0; i < _coverageWorkOrder.Count; i++)
@@ -320,13 +422,19 @@ namespace AutoWorkScheduler
                 profileCache.TryGetValue(work, out WorkScheduleProfileDef profile);
                 bool isReactive = profile != null && profile.isReactiveJob;
                 bool isSimple = profile != null && profile.isUnskilledCarrierRole && !isReactive;
-                int minCoverage = Math.Max(1, profile?.minCoverage ?? 1);
+                bool isKnown = CountsAsLoad(work, profile);
+                // A second doctor at 1 could take the operation away from the inspired one.
+                bool isInspiredUp = _inspired.TryGetValue(work, out WorkCandidate inspired) && inspired.Available;
+                int minCoverage = isInspiredUp ? 1 : Math.Max(1, profile?.minCoverage ?? 1);
                 int targetCoverage = minCoverage;
                 _workCrunchTier.TryGetValue(work, out int workTier);
                 bool mechsKeepUp = metrics != null && MechCoverage.Covers(metrics, work, profile?.sensor ?? NeedSensorKind.Generic);
 
                 _assignedCountByWork.TryGetValue(work, out int assigned);
                 List<WorkCandidate> candidates = workCandidates[work];
+                // So far only those chosen by the player or for their inspiration have the job.
+                bool standInsMayStop = isInspiredUp || IsHandSetUp(work) || (assigned > 0 && CountReady(work, candidates, activePins) > 0);
+                bool mealsAreShort = profile?.sensor == NeedSensorKind.Cooking && activeNeeds.TryGetValue(work, out float need) && need >= MealsShortNeed;
 
                 while (true)
                 {
@@ -334,6 +442,7 @@ namespace AutoWorkScheduler
                     bool standIn = assigned >= minCoverage && NeedsStandIn(work, candidates);
                     if (assigned >= targetCoverage && !standIn) break;
 
+                    float skillExpectedBack = assigned >= minCoverage ? SkillExpectedBack(work, candidates) : -1f;
                     int best = -1;
                     float bestEffective = -1f;
 
@@ -343,13 +452,18 @@ namespace AutoWorkScheduler
                         var key = new WorkCellKey(cand.PawnId, work);
                         if (_roleAssignments.ContainsKey(key)) continue;
                         if (standIn && !cand.Available) continue;
+                        if (ShouldWait(cand, skillExpectedBack)) continue;
 
                         _primaryLoadByPawn.TryGetValue(cand.PawnId, out int load);
+                        // Among themselves they are spread out, in case they do have work.
+                        if (!isKnown && _unknownLoadByPawn.TryGetValue(cand.PawnId, out int unknown)) load += unknown;
                         float loadPenalty = isReactive ? 1f : (1f + (load * CoverageLoadPenalty));
                         float incumbency = !_prevCoverageOwners.Contains(key) ? 1.0f
                             : isSimple && cand.Available ? SimpleIncumbencyBonus : CoverageIncumbencyBonus;
-                        float availMult = cand.Available ? 1.0f : 0.65f;
-                        float effective = (cand.Score * incumbency * availMult) / loadPenalty;
+                        // While asleep, the main worker keeps work that waits for skill, even with other main jobs.
+                        bool isWaitedFor = cand.BackSoon && cand.Skill >= 0f;
+                        float availMult = cand.Available || isWaitedFor ? 1.0f : 0.65f;
+                        float effective = ((cand.Score + cand.Fitness * FitnessTieBreak) * incumbency * availMult) / loadPenalty;
 
                         if (effective > bestEffective)
                         {
@@ -366,6 +480,7 @@ namespace AutoWorkScheduler
                     _roleAssignments[winKey] = mechsKeepUp ? RoleAssignmentTag.DemandFill : RoleAssignmentTag.CoverageOwner;
                     (mechsKeepUp ? _forcedP2 : _forcedP1).Add(winKey);
                     _nextCoverageOwners.Add(winKey);
+                    if (winner.Available && !mealsAreShort) _ownersUp.Add(winKey);
                     if (workTier > 0) RecordPawnCrunchTier(winner.PawnId, workTier);
 
                     assigned++;
@@ -376,9 +491,19 @@ namespace AutoWorkScheduler
 
                     if (!isReactive && !mechsKeepUp)
                     {
-                        _primaryLoadByPawn.TryGetValue(winner.PawnId, out int load);
-                        _primaryLoadByPawn[winner.PawnId] = load + 1;
+                        Dictionary<int, int> loads = isKnown ? _primaryLoadByPawn : _unknownLoadByPawn;
+                        loads.TryGetValue(winner.PawnId, out int load);
+                        loads[winner.PawnId] = load + 1;
                     }
+                }
+
+                if (standInsMayStop) _standInsMayStop.Add(work);
+
+                float expected = SkillExpectedBack(work, candidates);
+                for (int c = 0; expected >= 0f && c < candidates.Count; c++)
+                {
+                    var key = new WorkCellKey(candidates[c].PawnId, work);
+                    if (ShouldWait(candidates[c], expected) && !_roleAssignments.ContainsKey(key)) _leftToSkilled.Add(key);
                 }
             }
 
@@ -392,6 +517,9 @@ namespace AutoWorkScheduler
                     _prevCoverageOwners.Add(k);
                     _prevCoveredWork.Add(k.Work);
                 }
+                _prevHandSetOwners.Clear();
+                for (int i = 0; i < _handSetOwners.Count; i++)
+                    _prevHandSetOwners.Add(new WorkCellKey(_handSetOwners[i].PawnId, _handSetOwners[i].Work));
             }
 
             // Pass 2: Demand-Scaled Fill (highest tier, then highest need first)
@@ -406,13 +534,16 @@ namespace AutoWorkScheduler
                 profileCache.TryGetValue(work, out WorkScheduleProfileDef profile);
                 _workCrunchTier.TryGetValue(work, out int workTier);
                 bool isBlight = workTier >= 2 && (work.defName == "PlantCutting" || (profile != null && profile.sensor == NeedSensorKind.PlantCutting));
-                bool isCrunch = workTier > 0 || need >= CrunchNeedThreshold;
+                bool isCrunch = (workTier > 0 || need >= CrunchNeedThreshold) && !(work == JobOfInspiredDoctor && OneDoctorWillDo(metrics));
+                bool patientsWait = isCrunch && profile?.sensor == NeedSensorKind.MedicalEmergency;
 
                 GetPass2Thresholds(work, profile, isBlight, isCrunch, metrics, out float minFit, out float minScore);
 
                 int desired = ComputeDesiredWorkers(work, profile, need, eligibleCount, isBlight, metrics);
                 _assignedCountByWork.TryGetValue(work, out int assigned);
                 List<WorkCandidate> candidates = workCandidates[work];
+                if (isCrunch) assigned -= CountHandSet(work);
+                if (patientsWait) assigned = CountReady(work, candidates, activePins);
 
                 while (assigned < desired)
                 {
@@ -422,10 +553,11 @@ namespace AutoWorkScheduler
                     for (int c = 0; c < candidates.Count; c++)
                     {
                         WorkCandidate cand = candidates[c];
-                        if (cand.Fitness < minFit || cand.Score < minScore) continue;
+                        // No helpers at importance 0, not even against blight.
+                        if (cand.Score <= 0f || cand.Fitness < minFit || cand.Score < minScore) continue;
 
                         var key = new WorkCellKey(cand.PawnId, work);
-                        if (_roleAssignments.ContainsKey(key)) continue;
+                        if (_roleAssignments.ContainsKey(key) || IsLeftToSkilled(key)) continue;
 
                         _primaryLoadByPawn.TryGetValue(cand.PawnId, out int load);
                         float effective = cand.Score / (1f + (load * DemandFillLoadPenalty));
@@ -437,6 +569,7 @@ namespace AutoWorkScheduler
                         {
                             effective *= ConcurrentCrunchStackPenalty;
                         }
+                        if (patientsWait && !cand.Available) effective *= SleepingDoctorPenalty;
 
                         if (effective > bestEffective)
                         {
@@ -468,8 +601,115 @@ namespace AutoWorkScheduler
             }
         }
 
+        /// <summary>
+        /// The best of the colonists whose inspiration helps with the waiting work becomes a main worker,
+        /// also next to somebody the player chose.
+        /// </summary>
+        private void PlaceInspired(WorkTypeDef work, WorkScheduleProfileDef profile, List<WorkCandidate> candidates)
+        {
+            WorkCandidate? best = null;
+            for (int i = 0; i < candidates.Count; i++)
+            {
+                WorkCandidate cand = candidates[i];
+                if (!cand.Inspired || _roleAssignments.ContainsKey(new WorkCellKey(cand.PawnId, work))) continue;
+                if (best == null || (cand.Available, cand.Score).CompareTo((best.Value.Available, best.Value.Score)) > 0) best = cand;
+            }
+            if (best == null) return;
+
+            _inspired[work] = best.Value;
+            int id = best.Value.PawnId;
+            var key = new WorkCellKey(id, work);
+            _roleAssignments[key] = RoleAssignmentTag.CoverageOwner;
+            _forcedP1.Add(key);
+            if (_workCrunchTier.TryGetValue(work, out int tier)) RecordPawnCrunchTier(id, tier);
+            _assignedCountByWork.TryGetValue(work, out int assigned);
+            _assignedCountByWork[work] = assigned + 1;
+            if (profile == null || !profile.isReactiveJob)
+            {
+                _primaryLoadByPawn.TryGetValue(id, out int load);
+                _primaryLoadByPawn[id] = load + 1;
+            }
+
+            // Whoever had the job gets it back afterwards.
+            for (int i = 0; i < candidates.Count; i++)
+            {
+                var earlier = new WorkCellKey(candidates[i].PawnId, work);
+                if (_prevCoverageOwners.Contains(earlier)) _nextCoverageOwners.Add(earlier);
+            }
+        }
+
+        /// <summary>Without its own rule a job always reports work, so its main worker may well have time for others.</summary>
+        private static bool CountsAsLoad(WorkTypeDef work, WorkScheduleProfileDef profile) => profile != null || work.defName == "Hunting";
+
+        /// <summary>A job keeps its main worker until nothing is waiting. Otherwise hauling loses and regains one with every harvest.</summary>
+        private bool NeedsMainWorker(WorkTypeDef work, WorkScheduleProfileDef profile, float need) =>
+            need >= CoverageNeedThreshold || (profile != null && profile.minCoverage > 0 && need > 0.05f)
+            || (need > 0f && _prevCoveredWork.Contains(work));
+
+        /// <summary>Colonists the player looks after are main workers too. They get no load, because Auto gives them nothing.</summary>
+        private void CountHandSetJobs(
+            List<HandSetJob> jobs,
+            Dictionary<WorkTypeDef, float> activeNeeds,
+            Dictionary<WorkTypeDef, WorkScheduleProfileDef> profileCache)
+        {
+            _handSetOwners.Clear();
+            _handSetJobsByPawn.Clear();
+            if (jobs == null) return;
+            for (int i = 0; i < jobs.Count; i++)
+            {
+                HandSetJob job = jobs[i];
+                profileCache.TryGetValue(job.Work, out WorkScheduleProfileDef profile);
+                if (profile != null && profile.isReactiveJob) continue;
+                var key = new WorkCellKey(job.PawnId, job.Work);
+                activeNeeds.TryGetValue(job.Work, out float need);
+                // The first item to haul must not take the place of a job with real work.
+                if (!NeedsMainWorker(job.Work, profile, need) && !(need > 0f && _prevHandSetOwners.Contains(key))) continue;
+
+                // Without its own rule a job always reports work, so it must not take the place of one that has some.
+                bool isKnown = job.Work.defName == "Hunting" || (profile != null && profile.sensor != NeedSensorKind.Generic);
+                _handSetJobsByPawn.TryGetValue(job.PawnId, out (int Known, int Unknown) counted);
+                // With two busy jobs further left, they hardly get to this one.
+                if (counted.Known >= MaxHandSetJobs || (!isKnown && counted.Unknown >= MaxHandSetJobs)) continue;
+                _handSetJobsByPawn[job.PawnId] = isKnown ? (counted.Known + 1, counted.Unknown) : (counted.Known, counted.Unknown + 1);
+
+                _handSetOwners.Add(job);
+                _roleAssignments[key] = RoleAssignmentTag.Pinned;
+                _assignedCountByWork.TryGetValue(job.Work, out int assigned);
+                _assignedCountByWork[job.Work] = assigned + 1;
+            }
+        }
+
+        private int CountHandSet(WorkTypeDef work)
+        {
+            int count = 0;
+            for (int i = 0; i < _handSetOwners.Count; i++)
+                if (_handSetOwners[i].Work == work) count++;
+            return count;
+        }
+
+        /// <summary>Those who are up and have the job. A pin below 1 means that other work comes first.</summary>
+        private int CountReady(WorkTypeDef work, List<WorkCandidate> candidates, Dictionary<WorkCellKey, int> activePins)
+        {
+            int ready = 0;
+            for (int i = 0; i < candidates.Count; i++)
+            {
+                var key = new WorkCellKey(candidates[i].PawnId, work);
+                if (candidates[i].Available && _roleAssignments.ContainsKey(key) && (!activePins.TryGetValue(key, out int pin) || pin == 1)) ready++;
+            }
+            return ready;
+        }
+
+        private bool IsHandSetUp(WorkTypeDef work)
+        {
+            for (int i = 0; i < _handSetOwners.Count; i++)
+                if (_handSetOwners[i].Work == work && _handSetOwners[i].Available) return true;
+            return false;
+        }
+
         private bool NeedsStandIn(WorkTypeDef work, List<WorkCandidate> candidates)
         {
+            if (IsHandSetUp(work)) return false;
+
             bool someoneIsUp = false;
             for (int i = 0; i < candidates.Count; i++)
             {
@@ -479,6 +719,53 @@ namespace AutoWorkScheduler
             }
             return someoneIsUp;
         }
+
+        /// <summary>
+        /// The skill worth waiting for: the best of those who have the job and are back soon. When Auto chose none of them,
+        /// also that of whoever would get it if everyone who is back soon were up.
+        /// Below 0 when there is no reason to wait, such as when somebody who has the job is up.
+        /// </summary>
+        private float SkillExpectedBack(WorkTypeDef work, List<WorkCandidate> candidates)
+        {
+            float skillOfWorkers = -1f;
+            float skillOfNext = -1f;
+            float bestEffective = -1f;
+            bool hasStandIn = false;
+            bool autoChoseOne = false;
+            for (int i = 0; i < candidates.Count; i++)
+            {
+                WorkCandidate cand = candidates[i];
+                if (cand.Skill < 0f || !(cand.Available || cand.BackSoon)) continue;
+                var key = new WorkCellKey(cand.PawnId, work);
+                if (_roleAssignments.TryGetValue(key, out RoleAssignmentTag role))
+                {
+                    if (cand.Available) return -1f;
+                    autoChoseOne |= role != RoleAssignmentTag.Pinned;
+                    skillOfWorkers = Math.Max(skillOfWorkers, cand.Skill);
+                    continue;
+                }
+
+                bool hadTheJob = _prevCoverageOwners.Contains(key);
+                hasStandIn |= cand.Available && hadTheJob;
+                _primaryLoadByPawn.TryGetValue(cand.PawnId, out int load);
+                float effective = (cand.Score + cand.Fitness * FitnessTieBreak) * (hadTheJob ? CoverageIncumbencyBonus : 1f) / (1f + (load * CoverageLoadPenalty));
+                if (effective <= bestEffective) continue;
+                bestEffective = effective;
+                skillOfNext = cand.Available ? -1f : cand.Skill;
+            }
+            for (int i = 0; i < _handSetOwners.Count; i++)
+            {
+                HandSetJob job = _handSetOwners[i];
+                if (job.Work != work || job.Skill < 0f || (!job.Available && !job.BackSoon)) continue;
+                if (job.Available) return -1f;
+                skillOfWorkers = Math.Max(skillOfWorkers, job.Skill);
+            }
+            // Whoever stands in got the job while the others were up, so it is not taken away when those go to sleep.
+            return autoChoseOne || hasStandIn ? skillOfWorkers : Math.Max(skillOfWorkers, skillOfNext);
+        }
+
+        private static bool ShouldWait(WorkCandidate cand, float skillExpectedBack) =>
+            cand.Skill >= 0f && cand.Skill < SkilledEnough && skillExpectedBack - cand.Skill >= SkillWorthWaitingFor && skillExpectedBack <= cand.WaitsUpTo;
 
         public void SolveLegacyMinCoverage(
             Dictionary<WorkTypeDef, List<WorkCandidate>> workCandidates,
@@ -517,6 +804,8 @@ namespace AutoWorkScheduler
 
             int minCov = Math.Max(1, profile?.minCoverage ?? 1);
             NeedSensorKind sensor = profile?.sensor ?? NeedSensorKind.Generic;
+            if (sensor == NeedSensorKind.MedicalEmergency && need >= CrunchNeedThreshold && metrics != null)
+                return Math.Min(eligiblePop, DoctorsWanted(metrics));
 
             int cap;
             if (work != null && work.defName == "Hunting")
@@ -626,6 +915,7 @@ namespace AutoWorkScheduler
                 // One each, because only one colonist at a time works on a vehicle.
                 if (work != null && metrics.VehicleTasksByWork.TryGetValue(work, out int vehicles)) scaled = Math.Max(scaled, vehicles);
                 if (work != null && metrics.TrapsByWork.TryGetValue(work, out int traps)) scaled = Math.Max(scaled, (traps + 2) / 3);
+                if (work != null && metrics.EntitiesByWork.TryGetValue(work, out int entities)) scaled = Math.Max(scaled, entities);
             }
 
             int mechs = metrics?.MechsOn(work) ?? 0;
@@ -709,7 +999,8 @@ namespace AutoWorkScheduler
                     return mineCap > 0 ? Math.Max(1, mineCap) : 0;
 
                 case NeedSensorKind.PlantCutting:
-                    return metrics.PlantCutCount > 0 ? Math.Max(2, (metrics.PlantCutCount + 7) / 8) : 0;
+                    int earlyCrops = Math.Min(ColonyMapMetrics.MaxRipeCropCap, metrics.EarlyHarvestCount);
+                    return metrics.PlantCutCount > 0 ? Math.Max(2, Math.Max((metrics.PlantCutCount + 7) / 8, (earlyCrops + 3) / 4)) : 0;
 
                 case NeedSensorKind.UrgentHaul:
                     return metrics.UrgentHaulCount > 0 ? Math.Max(1, metrics.UrgentHaulCount) : 0;
@@ -732,13 +1023,10 @@ namespace AutoWorkScheduler
                 case NeedSensorKind.Harvesting:
                 case NeedSensorKind.Growing:
                     bool harvests = sensor == NeedSensorKind.Harvesting || !metrics.Splits.Harvesting;
-                    if (harvests && metrics.ThreatenedRipeCropCount > 0)
-                        return Math.Max(2, (metrics.ThreatenedRipeCropCount + 3) / 4);
-                    if (harvests && metrics.RipeCropCount > 0)
-                        return Math.Max(2, (metrics.RipeCropCount + 3) / 4);
-                    if (sensor == NeedSensorKind.Growing && metrics.SowableCellCount > 0)
-                        return Math.Max(2, (metrics.SowableCellCount + 7) / 8);
-                    return 0;
+                    int crops = !harvests ? 0 : metrics.ThreatenedRipeCropCount > 0 ? metrics.ThreatenedRipeCropCount : metrics.RipeCropCount;
+                    int harvestCap = crops > 0 ? Math.Max(2, (crops + 3) / 4) : 0;
+                    int sowCap = sensor == NeedSensorKind.Growing && metrics.SowableCellCount > 0 ? Math.Max(2, (metrics.SowableCellCount + 7) / 8) : 0;
+                    return Math.Max(harvestCap, sowCap);
 
                 default:
                     return 0;

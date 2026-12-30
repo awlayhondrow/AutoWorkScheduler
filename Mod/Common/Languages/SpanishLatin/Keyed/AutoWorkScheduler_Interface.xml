@@ -41,6 +41,7 @@
   <AWS_AlertHuntingFoodLow>Poca comida, animales por cazar: {0}</AWS_AlertHuntingFoodLow>
   <AWS_AlertSpoiling>A punto de estropearse: {0}</AWS_AlertSpoiling>
   <AWS_AlertRipeCropsAtRisk>Cultivos maduros en riesgo: {0}</AWS_AlertRipeCropsAtRisk>
+  <AWS_AlertUnfinishedCrops>Cultivos sin madurar en riesgo: {0}</AWS_AlertUnfinishedCrops>
   <AWS_AlertLooseAnimals>Animales sueltos: {0}</AWS_AlertLooseAnimals>
   <AWS_AlertLowFuel>Poco combustible o munición: {0}</AWS_AlertLowFuel>
   <AWS_AlertRepairs>Reparaciones urgentes: {0}</AWS_AlertRepairs>
@@ -53,6 +54,7 @@
   <AWS_AlertDrills>Taladros por manejar: {0}</AWS_AlertDrills>
   <AWS_AlertFilth>Suciedad por limpiar: {0}</AWS_AlertFilth>
   <AWS_AlertWeathering>Cosas desgastadas por restaurar: {0}</AWS_AlertWeathering>
+  <AWS_EarlyHarvestTip>El frío o la lluvia tóxica pueden matar estos cultivos, y nadie los cosecha hasta que maduran del todo. La orden Cosechar del propio juego salva parte de la cosecha.</AWS_EarlyHarvestTip>
 
   <!-- Work tab: the What changed list -->
   <AWS_Changes>Cambios</AWS_Changes>
@@ -108,29 +110,43 @@
   <!-- {0} is someone who does the job, such as "cook" -->
   <AWS_WhyMain>Puesto principal: {0}.</AWS_WhyMain>
   <AWS_WhyHelper>Puesto de ayuda: {0}.</AWS_WhyHelper>
+  <!-- {0} is the name of an inspiration, such as "Inspired surgery" -->
+  <AWS_WhyInspired>Tiene una inspiración que ayuda con esto ({0}), así que va primero.</AWS_WhyInspired>
   <AWS_WhyOwnTend>La autocuración está activada, así que puede tratarse por su cuenta.</AWS_WhyOwnTend>
   <AWS_WhyOwnTree>Tiene conexión con un árbol gauranlen que nadie más puede podar.</AWS_WhyOwnTree>
+  <AWS_WhyOwnBill>Hay un proyecto pendiente asignado solo a este colono.</AWS_WhyOwnBill>
+  <AWS_WhySlaveBill>Hay un proyecto pendiente asignado solo a esclavos.</AWS_WhySlaveBill>
+  <AWS_WhyMechanitorWork>Hay trabajo pendiente que solo puede hacer alguien con mecaenlace.</AWS_WhyMechanitorWork>
+  <!-- {0} skill, {1} lowest and {2} highest level -->
+  <AWS_WhyCannotStart>El trabajo pendiente requiere un nivel de {0} de {1} a {2}.</AWS_WhyCannotStart>
   <!-- {0} such as "cook", {1} names -->
   <AWS_WhyMainIs>Principal como {0}: {1}.</AWS_WhyMainIs>
   <AWS_WhyAlsoMain>Junto con {1}.</AWS_WhyAlsoMain>
   <AWS_WhyListFull>Ya tiene otros {0} trabajos, el máximo que da Auto.</AWS_WhyListFull>
+  <AWS_WhyWaitsForSkill>Este trabajo espera a un colono que lo hace mucho mejor.</AWS_WhyWaitsForSkill>
+  <AWS_WhyLeftToInspired>Ahora se encarga un colono inspirado, así que los demás se lo dejan.</AWS_WhyLeftToInspired>
   <!-- {0} skill, {1} level, then rank and number of colonists -->
   <AWS_WhySkillOnly>{0} {1}, nadie más puede hacer esto.</AWS_WhySkillOnly>
   <AWS_WhySkillBest>{0} {1}, el nivel más alto de {2} colonos.</AWS_WhySkillBest>
   <AWS_WhySkillRank>{0} {1}, puesto {2} de {3} colonos.</AWS_WhySkillRank>
+  <AWS_WhySight>Solo tiene un {0} % de vista, así que esto se le da peor.</AWS_WhySight>
   <!-- {0} colonist, {1} skill level, {2} such as "doctor" -->
   <AWS_WhyBest>Quien mejor lo hace es {0} ({1}).</AWS_WhyBest>
   <AWS_WhyBestManual>Quien mejor lo hace es {0} ({1}), pero tú decides sus prioridades.</AWS_WhyBestManual>
-  <AWS_WhyBestAway>Quien mejor lo hace es {0} ({1}), que duerme, está reclutado o no puede levantarse.</AWS_WhyBestAway>
+  <AWS_WhyBestAway>Quien mejor lo hace es {0} ({1}), que ahora no puede trabajar.</AWS_WhyBestAway>
+  <AWS_WhyBestSight>Quien mejor lo hace es {0} ({1}), pero solo tiene un {2} % de vista.</AWS_WhyBestSight>
   <AWS_WhyBestElsewhere>Quien mejor lo hace es {0} ({1}), pero su puesto principal es otro: {2}.</AWS_WhyBestElsewhere>
   <!-- {0} jobs, {1} how many more -->
   <AWS_WhyAfter>Antes hace esto: {0}.</AWS_WhyAfter>
   <AWS_WhyAfterMore>Antes hace esto: {0} y {1} más.</AWS_WhyAfterMore>
   <AWS_WhyUrgentElsewhere>Más baja porque esto es urgente: {0}.</AWS_WhyUrgentElsewhere>
+  <AWS_WhyUrgentIsOver>Se queda en 2 como máximo una hora, porque acaba de terminar otro trabajo urgente.</AWS_WhyUrgentIsOver>
   <AWS_WhyProtected>Más baja para que siga con lo que mejor hace: {0}.</AWS_WhyProtected>
   <AWS_WhyChild>Buen trabajo para un niño.</AWS_WhyChild>
   <AWS_WhyMechs>Mecanoides en este trabajo: {0}.</AWS_WhyMechs>
   <AWS_WhyMechsCover>Mecanoides en este trabajo: {0}, suficientes para llevarlo al día.</AWS_WhyMechsCover>
+  <AWS_WhyRobots>Mecanoides y robots en este trabajo: {0}.</AWS_WhyRobots>
+  <AWS_WhyRobotsCover>Mecanoides y robots en este trabajo: {0}, suficientes para llevarlo al día.</AWS_WhyRobotsCover>
   <AWS_WhyLearnedUp>Lo que fijaste antes la sube un {0} %.</AWS_WhyLearnedUp>
   <AWS_WhyLearnedDown>Lo que fijaste antes la baja un {0} %.</AWS_WhyLearnedDown>
   <AWS_WhyImportance>Pusiste la importancia de este trabajo en {0} (lo normal es {1}).</AWS_WhyImportance>
@@ -160,7 +176,9 @@
   <AWS_WorkCells>Casillas por limpiar: {0}.</AWS_WorkCells>
   <AWS_WorkVehicles>Vehículos en espera: {0}.</AWS_WorkVehicles>
   <AWS_WorkTraps>Trampas por rearmar: {0}.</AWS_WorkTraps>
+  <AWS_WorkEntities>Entidades por reprimir: {0}.</AWS_WorkEntities>
   <AWS_WorkOwn>Solo ciertos colonos pueden hacerlo, así que no hay colono principal.</AWS_WorkOwn>
+  <AWS_WorkSpareTime>Blancos de práctica: {0}. Los colonos que pueden luchar practican aquí en su tiempo libre.</AWS_WorkSpareTime>
   <AWS_WorkFuel>Con poco combustible: {0}.</AWS_WorkFuel>
   <AWS_WorkFuelCritical>Casi sin combustible: {0}.</AWS_WorkFuelCritical>
   <AWS_WorkAmmo>Torretas con poca munición: {0}.</AWS_WorkAmmo>
@@ -174,6 +192,7 @@
   <AWS_WorkDrills>Taladros por manejar: {0}.</AWS_WorkDrills>
   <AWS_WorkBlight>Plantas con plaga: {0}.</AWS_WorkBlight>
   <AWS_WorkCut>Plantas por cortar: {0}.</AWS_WorkCut>
+  <AWS_WorkEarlyHarvest>Cultivos por cosechar antes de tiempo: {0}.</AWS_WorkEarlyHarvest>
   <AWS_WorkRipe>Cultivos maduros: {0}.</AWS_WorkRipe>
   <AWS_WorkRipeAtRisk>Cultivos maduros en riesgo: {0}.</AWS_WorkRipeAtRisk>
   <AWS_WorkSow>Casillas por sembrar: {0}.</AWS_WorkSow>
@@ -262,6 +281,7 @@
 
   <!-- Mod settings: job importance -->
   <AWS_JobsIntro>Arrastra a la derecha para que un trabajo importe más a toda la colonia, o a la izquierda para que importe menos. Los trabajos con un botón Deshacer no tienen su valor normal.</AWS_JobsIntro>
+  <AWS_JobsZero>Un trabajo con importancia 0 no recibe ayudantes, pero alguien lo hace igualmente cuando hay suficiente trabajo pendiente.</AWS_JobsZero>
   <AWS_Search>Buscar</AWS_Search>
   <AWS_JobsReset>Restablecer todos los trabajos</AWS_JobsReset>
   <AWS_JobsResetConfirm>¿Devolver a su importancia normal todos los trabajos cambiados ({0})?\n\nSe aplica a todas tus partidas y no se puede deshacer.</AWS_JobsResetConfirm>

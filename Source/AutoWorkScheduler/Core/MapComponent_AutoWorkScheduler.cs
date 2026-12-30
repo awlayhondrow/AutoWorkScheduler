@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using RimWorld;
+using RimWorld.Planet;
 using Verse;
 
 namespace AutoWorkScheduler
@@ -41,16 +42,39 @@ namespace AutoWorkScheduler
             }
         }
 
+        /// <summary>What is the same for every colonist while they are scored.</summary>
+        private struct JobFacts
+        {
+            public bool Active;
+            public float Need;
+            public WorkScheduleProfileDef Profile;
+            public float BaseWeight;
+            public float LearnedJob;
+            public float PinBoost;
+            public float ColonyBest;
+            public bool Menial;
+            public bool Apprentice;
+            public List<WorkCandidate> Candidates;
+        }
+
+        private JobFacts[] _jobFacts = new JobFacts[0];
+
         private const int EmergencyCooldownTicks = 250;
         private const int UnassignCooldownTicks = 1000;
         private const int PruneIntervalPasses = 20;
+        // Half a day. Nobody waits any longer for a skilled colonist.
+        private const int LongAwayTicks = 30000;
 
         private static readonly Comparison<ScoredWorkItem> CompareScoredDesc = (a, b) => b.Score.CompareTo(a.Score);
+        // From left to right as in the Work tab.
+        private static readonly Comparison<HandSetJob> CompareColumns = (a, b) =>
+            a.Work.naturalPriority != b.Work.naturalPriority ? b.Work.naturalPriority.CompareTo(a.Work.naturalPriority) : a.Work.index.CompareTo(b.Work.index);
         private static readonly Comparison<WorkNeedEntry> CompareWorkNeedDesc = (a, b) => (b.BaseWeight * b.LearnedJobMult * b.Need).CompareTo(a.BaseWeight * a.LearnedJobMult * a.Need);
 
         private GameComponent_AutoWorkScheduler _state;
         private LegacyMapState _legacyState;
         private int _seenRevision;
+        private bool _hadMainWorkers;
 
         // Save-wide choices, shared by every map.
         private GameComponent_AutoWorkScheduler State =>
@@ -71,11 +95,23 @@ namespace AutoWorkScheduler
 
         private readonly Dictionary<WorkCellKey, float> _lastScores = new Dictionary<WorkCellKey, float>();
         private readonly Dictionary<WorkCellKey, int> _lastActiveTicks = new Dictionary<WorkCellKey, int>();
+        private readonly Dictionary<WorkCellKey, int> _lastMainTicks = new Dictionary<WorkCellKey, int>();
+        private readonly Dictionary<WorkCellKey, int> _lastLoweredTicks = new Dictionary<WorkCellKey, int>();
         private readonly HashSet<WorkCellKey> _prevCrunchDemoted = new HashSet<WorkCellKey>();
         private readonly HashSet<WorkCellKey> _currCrunchDemoted = new HashSet<WorkCellKey>();
+        // Boxes that are lower because somebody else is inspired.
+        private readonly HashSet<WorkCellKey> _prevGaveWay = new HashSet<WorkCellKey>();
+        private readonly HashSet<WorkCellKey> _currGaveWay = new HashSet<WorkCellKey>();
         private readonly List<WorkCellKey> _pruneScratch = new List<WorkCellKey>(32);
 
+        private readonly HashSet<int> _keptInBed = new HashSet<int>();
+        private readonly Dictionary<WorkTypeDef, int> _wasInspired = new Dictionary<WorkTypeDef, int>(4);
+        private readonly Dictionary<int, int> _awaySince = new Dictionary<int, int>(32);
+        private int _awayLookTick = -1;
+        private bool _anyCookWillDo;
+
         private readonly ColonyMapMetrics _metrics = new ColonyMapMetrics();
+        private readonly SkillSheet _skills = new SkillSheet();
         private readonly ModTaskWatch _modTasks = new ModTaskWatch();
         private readonly Stopwatch _timer = new Stopwatch();
         private readonly List<ColonyAlert> _alerts = new List<ColonyAlert>(16);
@@ -83,6 +119,7 @@ namespace AutoWorkScheduler
         private readonly List<Pawn> _colonists = new List<Pawn>(32);
         private readonly Dictionary<int, Pawn> _colonistById = new Dictionary<int, Pawn>(32);
         private readonly Dictionary<WorkCellKey, int> _activePins = new Dictionary<WorkCellKey, int>(64);
+        private readonly List<HandSetJob> _handSetJobs = new List<HandSetJob>(32);
         private readonly Dictionary<WorkTypeDef, int> _activeHighPinsByWork = new Dictionary<WorkTypeDef, int>(16);
         private readonly Dictionary<WorkTypeDef, float> _activeNeeds = new Dictionary<WorkTypeDef, float>(64);
         private readonly Dictionary<WorkTypeDef, float> _colonyBest = new Dictionary<WorkTypeDef, float>(64);
@@ -269,9 +306,10 @@ namespace AutoWorkScheduler
             Dictionary<WorkTypeDef, WorkScheduleProfileDef> profileCache = WorkProfileRegistry.GetAll();
             int nowTicks = Find.TickManager.TicksGame;
 
-            if (_seenRevision != State.Revision)
+            if (_seenRevision != State.Revision || _hadMainWorkers != s.guaranteeRoleCoverage)
             {
                 _seenRevision = State.Revision;
+                _hadMainWorkers = s.guaranteeRoleCoverage;
                 _lastScores.Clear();
             }
 
@@ -280,10 +318,12 @@ namespace AutoWorkScheduler
                 _lastScores.Clear();
                 _lastActiveTicks.Clear();
                 _prevCrunchDemoted.Clear();
+                _lastLoweredTicks.Clear();
             }
 
             CollectEligibleColonists();
             if (_colonists.Count == 0) { _timer.Stop(); return; }
+            UpdateAway(nowTicks);
 
             if (apply)
             {
@@ -299,6 +339,8 @@ namespace AutoWorkScheduler
 
             ColonyMapScanner.ScanMap(map, _metrics, _modTasks);
             ColonyAlerts.Fill(_metrics, _colonists.Count, _alerts);
+            bool anyCookWillDo = ColonyAlerts.AnyCookWillDo(_metrics, _colonists.Count, _anyCookWillDo);
+            if (apply) _anyCookWillDo = anyCookWillDo;
 
             bool inspectorOpen = Prefs.DevMode && Find.WindowStack != null && Find.WindowStack.IsOpen<Dialog_WorkScoreInspector>();
             WorkScoreSnapshot snapshot = (captureSnapshot || inspectorOpen)
@@ -308,25 +350,34 @@ namespace AutoWorkScheduler
             List<WorkTypeDef> workTypes = DefDatabase<WorkTypeDef>.AllDefsListForReading;
             EvaluateColonyNeeds(s, learningOn, profileCache, workTypes, snapshot);
 
-            PawnFitnessScorer.FillColonyBestSkills(_colonists, workTypes, profileCache, _colonyBest);
-            PawnFitnessScorer.FillPawnPersonalBestSkills(_colonists, workTypes, profileCache, _personalBest);
+            _skills.Fill(_colonists, workTypes);
+            PawnFitnessScorer.FillColonyBestSkills(_colonists, workTypes, profileCache, _skills, _colonyBest);
+            PawnFitnessScorer.FillPawnPersonalBestSkills(_colonists, workTypes, profileCache, _skills, _personalBest);
             _opportunityCosts.Clear();
+            _metrics.HasResearchBench = _metrics.HasResearchProject && _colonists.Count < ColonyNeedFormulas.SmallColony && ColonyMapScanner.HasUsableResearchBench(map);
             for (int i = 0; i < _colonists.Count; i++)
             {
                 Pawn c = _colonists[i];
-                _opportunityCosts[c] = PawnFitnessScorer.ComputeSpecialistValue(c, workTypes, profileCache, _colonyBest, _activeNeeds);
+                _opportunityCosts[c] = PawnFitnessScorer.ComputeSpecialistValue(c, i, _skills, workTypes, profileCache, _colonyBest, _activeNeeds, _metrics, _colonists.Count, s, Pins);
             }
 
-            ScoreAllColonists(s, learningOn, profileCache, workTypes);
+            ScoreAllColonists(s, learningOn, profileCache, workTypes, nowTicks, anyCookWillDo);
 
+            bool callEveryDoctor = true;
             if (s.guaranteeRoleCoverage)
-                _solver.SolveTwoPass(CollectActivePins(), _activePins, _workCandidates, _activeNeeds, profileCache, _metrics, rememberOwners: apply);
+            {
+                int eligible = CollectActivePins();
+                _handSetJobs.Sort(CompareColumns);
+                _solver.SolveTwoPass(eligible, _activePins, _workCandidates, _activeNeeds, profileCache, _metrics, rememberOwners: apply, _handSetJobs);
+                callEveryDoctor = WorkRoleSolver.DoctorsWanted(_metrics) >= eligible && !_solver.OneDoctorWillDo(_metrics);
+            }
             else
                 _solver.SolveLegacyMinCoverage(_workCandidates, _activeNeeds, profileCache);
 
             _solver.ApplyDeferredSpecialtyLocks(profileCache);
+            if (apply) ForgetEndedInspirations();
 
-            ApplyPriorities(s, ignoreHysteresis, nowTicks, snapshot, apply);
+            ApplyPriorities(s, ignoreHysteresis, nowTicks, callEveryDoctor, snapshot, apply);
             if (apply) _changes.EndPass(nowTicks, _nameOf, _amountOf);
 
             if (snapshot != null) LastSnapshot = snapshot;
@@ -356,6 +407,67 @@ namespace AutoWorkScheduler
                     _colonistById[p.thingIDNumber] = p;
                 }
             }
+        }
+
+        /// <summary>Notes who cannot work and since when.</summary>
+        private void UpdateAway(int nowTicks)
+        {
+            int longestGap = Math.Max(5000, 3 * AutoWorkSchedulerMod.Settings.recalcIntervalTicks);
+            bool lostTrack = _awayLookTick < 0 || nowTicks - _awayLookTick > longestGap;
+            _awayLookTick = nowTicks;
+            if (lostTrack) _awaySince.Clear();
+
+            for (int i = 0; i < _colonists.Count; i++)
+            {
+                Pawn pawn = _colonists[i];
+                int id = pawn.thingIDNumber;
+                NoteSickbed(pawn);
+                if (IsAvailable(pawn)) _awaySince.Remove(id);
+                // Nobody saw when these colonists fell ill, so do not count on them.
+                else if (lostTrack && (pawn.Downed || _keptInBed.Contains(id))) _awaySince[id] = nowTicks - LongAwayTicks;
+                else _awaySince.TryAdd(id, nowTicks);
+            }
+        }
+
+        /// <summary>A patient who gets up to eat still counts as away, until they are well or work again.</summary>
+        private void NoteSickbed(Pawn pawn)
+        {
+            if (!HealthAIUtility.ShouldSeekMedicalRest(pawn)) _keptInBed.Remove(pawn.thingIDNumber);
+            else if (pawn.InBed()) _keptInBed.Add(pawn.thingIDNumber);
+            // Treating themselves is not work.
+            else if (!GoesBackToBed(pawn) || (pawn.CurJob?.workGiverDef != null && pawn.CurJob.targetA.Thing != pawn)) _keptInBed.Remove(pawn.thingIDNumber);
+        }
+
+        // As in the game: Bed rest is for healing, and Patient only for those who need a doctor now.
+        private static bool GoesBackToBed(Pawn pawn) =>
+            IsAssigned(pawn, BedRestWork) || (IsAssigned(pawn, PatientWork) && HealthAIUtility.ShouldSeekMedicalRestUrgent(pawn));
+
+        private static bool IsAssigned(Pawn pawn, WorkTypeDef work) => work != null && pawn.workSettings.GetPriority(work) > 0;
+
+        private bool IsAvailable(Pawn pawn) =>
+            pawn.Awake() && !pawn.Drafted && !pawn.Downed && !pawn.InMentalState
+            // The game still counts a rebelling slave as one of ours.
+            && !(pawn.IsSlave && SlaveRebellionUtility.IsRebelling(pawn))
+            // The game gives no work during labor and while exhausted after birth.
+            && !_keptInBed.Contains(pawn.thingIDNumber) && !pawn.health.hediffSet.InLabor() && !IsPackingCaravan(pawn);
+
+        // Everyone works as usual while the caravan is paused.
+        private static bool IsPackingCaravan(Pawn pawn) =>
+            pawn.IsFormingCaravan() && pawn.mindState.duty?.def != DutyDefOf.PrepareCaravan_Pause;
+
+        private bool IsBackSoon(Pawn pawn, int nowTicks) =>
+            _awaySince.TryGetValue(pawn.thingIDNumber, out int since) && nowTicks - since < LongAwayTicks && !IsPackingCaravan(pawn);
+
+        /// <summary>Everyone gets the number they had before an inspiration, although their scores have not changed.</summary>
+        private void ForgetEndedInspirations()
+        {
+            foreach (KeyValuePair<WorkTypeDef, int> was in _wasInspired)
+            {
+                if (_solver.Inspired.TryGetValue(was.Key, out WorkCandidate now) && now.PawnId == was.Value) continue;
+                for (int i = 0; i < _colonists.Count; i++) _lastScores.Remove(new WorkCellKey(_colonists[i].thingIDNumber, was.Key));
+            }
+            _wasInspired.Clear();
+            foreach (KeyValuePair<WorkTypeDef, WorkCandidate> now in _solver.Inspired) _wasInspired[now.Key] = now.Value.PawnId;
         }
 
         /// <summary>Fills _activePins and returns how many colonists the scheduler may assign.</summary>
@@ -396,6 +508,8 @@ namespace AutoWorkScheduler
             {
                 if (!IsManaged(work) || !work.visible) continue;
                 profiles.TryGetValue(work, out WorkScheduleProfileDef profile);
+                // Nobody depends on practice.
+                if (profile?.sensor == NeedSensorKind.SpareTime) continue;
                 float need = ColonyNeedFormulas.EvaluateNeed(_metrics, work, profile?.sensor ?? NeedSensorKind.Generic, colonists.Count);
                 JobStaffing job = GetStaffing(work, profile, colonists, need >= 0.15f);
                 job.Mechs = ColonyMapScanner.CountMechsFor(map, work);
@@ -495,6 +609,11 @@ namespace AutoWorkScheduler
                 Priority = pawn.workSettings.GetPriority(work),
                 Role = GetRoleAssignmentTag(pawn, work),
                 Worker = WorkerName(work),
+                Inspiration = _solver.Inspired.TryGetValue(work, out WorkCandidate inspired) && inspired.PawnId == pawn.thingIDNumber
+                    ? pawn.InspirationDef?.LabelCap.ToString()
+                    : null,
+                WaitsForSkill = _solver.IsLeftToSkilled(new WorkCellKey(pawn.thingIDNumber, work)),
+                LeftToInspired = _solver.IsLeftToInspired(new WorkCellKey(pawn.thingIDNumber, work)),
                 Learned = 1f,
                 Importance = s.GetEffectiveWeight(work, profile),
                 NormalImportance = profile?.baseWeight ?? 1f
@@ -502,6 +621,7 @@ namespace AutoWorkScheduler
 
             _metrics.OwnTasks.TryGetValue(new WorkCellKey(pawn.thingIDNumber, work), out facts.OwnTask);
             AddSkillFacts(pawn, work, profile, ref facts);
+            facts.CannotStart = _metrics.LevelRange(work, out facts.NeededFrom, out facts.NeededTo) && !ColonyMapScanner.CanStart(pawn, work, _metrics);
             if (schedulerEnabled) facts.OtherMainWorkers = OtherMainWorkers(pawn, work);
             AddListFacts(pawn, work, ref facts);
 
@@ -518,6 +638,7 @@ namespace AutoWorkScheduler
             facts.Learned = scored[own].LearnedMult;
 
             bool demoted = _solver.IsCrunchDemoted(pawn.thingIDNumber, work, profile);
+            facts.UrgentJobIsOver = !demoted && _prevCrunchDemoted.Contains(new WorkCellKey(pawn.thingIDNumber, work));
             bool dampened = scored[own].IsSpecialistDampened;
             float mostUrgent = 0f;
             float bestScore = 0f;
@@ -533,13 +654,26 @@ namespace AutoWorkScheduler
                     mostUrgent = itemNeed;
                     facts.UrgentJob = JobName(item.Work);
                 }
-                if (dampened && item.IsTopSkill && item.Score > bestScore)
+                if (dampened && item.IsTopSkill && item.Score > bestScore && ColonyMapScanner.CanTake(pawn, item.Work, _metrics) && !Pins.IsPinnedOff(pawn, item.Work))
                 {
                     bestScore = item.Score;
                     facts.ProtectedJob = JobName(item.Work);
                 }
             }
             return facts;
+        }
+
+        /// <summary>
+        /// At 1 with ordinary work. Often it is the job that was urgent until now. It would come before the jobs still at 2 all the time.
+        /// </summary>
+        private bool HasOtherMainJob(Pawn pawn, List<ScoredWorkItem> scored)
+        {
+            for (int i = 0; i < scored.Count; i++)
+            {
+                ScoredWorkItem item = scored[i];
+                if (_solver.IsOrdinaryMainJob(new WorkCellKey(pawn.thingIDNumber, item.Work), item.Profile) && pawn.workSettings.GetPriority(item.Work) == 1) return true;
+            }
+            return false;
         }
 
         private void AddSkillFacts(Pawn pawn, WorkTypeDef work, WorkScheduleProfileDef profile, ref PriorityFacts facts)
@@ -554,6 +688,10 @@ namespace AutoWorkScheduler
 
             Pawn best = null;
             List<Pawn> colonists = map.mapPawns.FreeColonistsSpawned;
+            // Nobody else can ever do these.
+            bool isPersonal = facts.OwnTask is "AWS_WhyOwnTree" or "AWS_WhyOwnTend";
+            float bestSight = BestSight(colonists);
+            facts.LostSight = LostSight(pawn, work, profile, bestSight);
             for (int i = 0; i < colonists.Count; i++)
             {
                 Pawn other = colonists[i];
@@ -562,19 +700,22 @@ namespace AutoWorkScheduler
                 if (!skill.HasValue) continue;
                 facts.SkilledCount++;
                 if (skill.Value > own.Value + 0.01f) facts.SkillRank++;
+                // With a bill for slaves only, for example, a better free colonist cannot take it over.
+                if (facts.OwnTask != null && (isPersonal || !ColonyMapScanner.CanTake(other, work, _metrics))) continue;
                 if (best == null || skill.Value > facts.BestSkill)
                 {
                     best = other;
                     facts.BestSkill = skill.Value;
                 }
             }
-            if (best == null || facts.SkillRank == 1) return;
+            if (best == null || facts.BestSkill <= own.Value + 0.01f) return;
 
             facts.BestName = best.LabelShortCap;
             if (!schedulerEnabled) return;
-            if (IsPawnExcluded(best)) facts.BestState = BestColonistState.SetByPlayer;
+            if (IsPawnExcluded(best) && !IsHandSetMain(best, work)) facts.BestState = BestColonistState.SetByPlayer;
             else if (!IsAvailable(best)) facts.BestState = BestColonistState.Away;
-            else if (GetRoleAssignmentTag(best, work) == RoleAssignmentTag.None)
+            else if ((facts.BestLostSight = LostSight(best, work, profile, bestSight)).HasValue) facts.BestState = BestColonistState.PoorSight;
+            else if (facts.Inspiration == null && GetRoleAssignmentTag(best, work) == RoleAssignmentTag.None)
             {
                 WorkTypeDef mainJob = MainJobOf(best);
                 if (mainJob == null) return;
@@ -582,6 +723,25 @@ namespace AutoWorkScheduler
                 facts.BestJob = WorkerName(mainJob);
             }
         }
+
+        /// <summary>The best sight among those the scheduler may assign.</summary>
+        private float BestSight(List<Pawn> colonists)
+        {
+            float best = 0f;
+            for (int i = 0; i < colonists.Count; i++)
+                if (CanWork(colonists[i]) && !IsPawnExcluded(colonists[i])) best = Math.Max(best, PawnFitnessScorer.SightOf(colonists[i]));
+            return best;
+        }
+
+        /// <summary>The sight in percent, as in the Health tab, when it makes a colonist clearly worse at a job.</summary>
+        private static int? LostSight(Pawn pawn, WorkTypeDef work, WorkScheduleProfileDef profile, float bestSight) =>
+            PawnFitnessScorer.SightWeight(work, profile) > 0f && PawnFitnessScorer.RelativeSight(pawn, bestSight) < 0.9f
+                ? (int)Math.Round(PawnFitnessScorer.SightOf(pawn) * 100f)
+                : null;
+
+        /// <summary>The player set this colonist's priorities, and they count as a main worker of this job.</summary>
+        private bool IsHandSetMain(Pawn pawn, WorkTypeDef work) =>
+            IsPawnExcluded(pawn) && GetRoleAssignmentTag(pawn, work) == RoleAssignmentTag.Pinned && pawn.workSettings.GetPriority(work) == 1;
 
         /// <summary>The job with the highest need that this colonist is the main worker of.</summary>
         private WorkTypeDef MainJobOf(Pawn pawn)
@@ -611,7 +771,8 @@ namespace AutoWorkScheduler
                 if (other == pawn || !CanWork(other)) continue;
                 RoleAssignmentTag mark = GetMark(other, work);
                 bool isMain = mark == RoleAssignmentTag.CoverageOwner
-                    || (mark == RoleAssignmentTag.Pinned && other.workSettings.GetPriority(work) == 1);
+                    || (mark == RoleAssignmentTag.Pinned && other.workSettings.GetPriority(work) == 1)
+                    || IsHandSetMain(other, work);
                 if (!isMain) continue;
                 if (count++ < shown) names = names == null ? other.LabelShortCap : names + ", " + other.LabelShortCap;
             }
@@ -624,6 +785,7 @@ namespace AutoWorkScheduler
             const int shown = 2;
             Dictionary<WorkTypeDef, WorkScheduleProfileDef> profiles = WorkProfileRegistry.GetAll();
             bool IsReactive(WorkTypeDef w) => profiles.TryGetValue(w, out WorkScheduleProfileDef p) && p.isReactiveJob;
+            bool IsNormal(WorkTypeDef w) => !IsReactive(w) && !(profiles.TryGetValue(w, out WorkScheduleProfileDef p) && p.sensor == NeedSensorKind.SpareTime);
 
             var earlier = new List<WorkTypeDef>();
             int normalJobs = 0;
@@ -632,10 +794,10 @@ namespace AutoWorkScheduler
                 if (other == work || !IsManaged(other) || pawn.WorkTypeIsDisabled(other)) continue;
                 int priority = pawn.workSettings.GetPriority(other);
                 if (priority <= 0) continue;
-                if (!IsReactive(other)) normalJobs++;
+                if (IsNormal(other)) normalJobs++;
                 if (priority < facts.Priority) earlier.Add(other);
             }
-            if (facts.Priority <= 0 && !IsReactive(work) && normalJobs >= MaxNonReactiveActiveCols) facts.FullListOf = normalJobs;
+            if (facts.Priority <= 0 && IsNormal(work) && normalJobs >= MaxNonReactiveActiveCols) facts.FullListOf = normalJobs;
             if (earlier.Count == 0) return;
 
             // Emergency jobs come last, because almost everyone has them at 1.
@@ -665,10 +827,12 @@ namespace AutoWorkScheduler
             return pawn.skills.AverageOfRelevantSkillsFor(work);
         }
 
-        private static bool IsAvailable(Pawn pawn) =>
-            pawn.Awake() && !pawn.Drafted && !pawn.Downed && !pawn.InMentalState
-            // The game still counts a rebelling slave as one of ours.
-            && !(pawn.IsSlave && SlaveRebellionUtility.IsRebelling(pawn));
+        private static float SkillToWaitFor(Pawn pawn, WorkTypeDef work, WorkScheduleProfileDef profile, bool anyCookWillDo, float averageSkill)
+        {
+            if (profile == null || !profile.waitsForSkill || (anyCookWillDo && profile.sensor == NeedSensorKind.Cooking) || pawn.skills == null) return -1f;
+            if (profile.preferMedicalSkill) return pawn.skills.GetSkill(SkillDefOf.Medicine)?.Level ?? -1f;
+            return work.relevantSkills.NullOrEmpty() || profile.isUnskilledCarrierRole ? -1f : averageSkill;
+        }
 
         private static bool IsRest(WorkTypeDef work) => work.defName == "Patient" || work.defName == "PatientBedRest";
 
@@ -710,7 +874,7 @@ namespace AutoWorkScheduler
                 _activeHighPinsByWork.TryGetValue(w, out int highPins);
                 if (learningOn)
                 {
-                    if (highPins > 0 && need < 0.55f) need = 0.55f;
+                    if (highPins > 0 && need < 0.55f && sensor != NeedSensorKind.SpareTime) need = 0.55f;
                     else if (learnedJob >= 1.40f && need > 0.01f && need < 0.45f) need = 0.45f;
                 }
 
@@ -739,7 +903,9 @@ namespace AutoWorkScheduler
             AutoWorkSchedulerSettings s,
             bool learningOn,
             Dictionary<WorkTypeDef, WorkScheduleProfileDef> profileCache,
-            List<WorkTypeDef> workTypes)
+            List<WorkTypeDef> workTypes,
+            int nowTicks,
+            bool anyCookWillDo)
         {
             while (_pawnScoreLists.Count < _colonists.Count)
                 _pawnScoreLists.Add(new List<ScoredWorkItem>(workTypes.Count));
@@ -750,16 +916,44 @@ namespace AutoWorkScheduler
                 _candidatePool.Add(kvp.Value);
             }
             _workCandidates.Clear();
+            _handSetJobs.Clear();
             _solver.ResetPass();
+            float bestSight = BestSight(_colonists);
+            bool anyAffinity = learningOn && Pins.HasAffinities;
+            if (_jobFacts.Length < workTypes.Count) _jobFacts = new JobFacts[workTypes.Count];
+            for (int w = 0; w < workTypes.Count; w++)
+            {
+                WorkTypeDef work = workTypes[w];
+                var job = new JobFacts { Active = _activeNeeds.TryGetValue(work, out float need) };
+                if (job.Active)
+                {
+                    profileCache.TryGetValue(work, out job.Profile);
+                    job.Need = need;
+                    job.BaseWeight = s.GetEffectiveWeight(work, job.Profile);
+                    job.ColonyBest = _colonyBest[work];
+                    job.Menial = WorkProfileRegistry.IsMenialChildWork(work);
+                    job.Apprentice = WorkProfileRegistry.IsChildApprenticeWork(work);
+                    _activeHighPinsByWork.TryGetValue(work, out int highPins);
+                    job.LearnedJob = Pins.GetLearnedJobMultiplier(work);
+                    job.PinBoost = 1f + Math.Min(0.45f, highPins * 0.15f);
+                }
+                _jobFacts[w] = job;
+            }
 
             for (int p = 0; p < _colonists.Count; p++)
             {
                 Pawn pawn = _colonists[p];
                 bool excluded = IsPawnExcluded(pawn);
                 bool isChild = PawnFitnessScorer.IsGrowingChild(pawn);
-                bool available = IsAvailable(pawn);
+                // UpdateAway has just asked everyone.
+                bool available = !_awaySince.ContainsKey(pawn.thingIDNumber);
+                bool backSoon = !available && IsBackSoon(pawn, nowTicks);
+                WorkTypeDef inspiredWork = s.guaranteeRoleCoverage && !excluded && (available || backSoon)
+                    ? InspirationWork.WorkFor(pawn, map, _colonyBest)
+                    : null;
                 float moving = pawn.health?.capacities?.GetLevel(PawnCapacityDefOf.Moving) ?? 1f;
                 float manip = pawn.health?.capacities?.GetLevel(PawnCapacityDefOf.Manipulation) ?? 1f;
+                float sight = PawnFitnessScorer.RelativeSight(pawn, bestSight);
                 float pawnPersonalBest = _personalBest[pawn];
                 float pawnOppCost = _opportunityCosts[pawn];
                 float moodPct = pawn.needs?.mood?.CurLevelPercentage ?? 1f;
@@ -774,39 +968,37 @@ namespace AutoWorkScheduler
 
                 for (int w = 0; w < workTypes.Count; w++)
                 {
+                    ref JobFacts job = ref _jobFacts[w];
+                    if (!job.Active) continue;
                     WorkTypeDef work = workTypes[w];
-                    if (!_activeNeeds.TryGetValue(work, out float baseNeed)) continue;
-                    if (pawn.WorkTypeIsDisabled(work)) continue;
+                    if (_skills.Disabled(p, w)) continue;
+                    float averageSkill = _skills.Average(p, w);
+                    Passion maxPassion = _skills.PassionFor(p, w);
 
-                    profileCache.TryGetValue(work, out WorkScheduleProfileDef profile);
-                    float baseWeight = s.GetEffectiveWeight(work, profile);
-                    float need = baseNeed;
+                    WorkScheduleProfileDef profile = job.Profile;
+                    float baseWeight = job.BaseWeight;
+                    float need = job.Need;
 
                     if (isChild)
                     {
-                        if (WorkProfileRegistry.IsMenialChildWork(work))
+                        if (job.Menial)
                             need = Math.Max(need, 0.85f);
-                        else if (WorkProfileRegistry.IsChildApprenticeWork(work))
+                        else if (job.Apprentice)
                             need = Math.Max(need, 0.55f);
                     }
 
                     float fitness = PawnFitnessScorer.ScorePawnForWork(
-                        pawn, work, profile, _colonyBest[work], pawnPersonalBest, pawnOppCost, moving, manip,
-                        s.specialistProtection,
+                        pawn, work, profile, job.ColonyBest, pawnPersonalBest, pawnOppCost, moving, manip, sight,
+                        averageSkill, maxPassion, s.specialistProtection,
                         out bool isChildMenial, out bool isChildApprentice, out bool isTopSkill, out bool isDampened);
 
                     float learnedMult = 1.0f;
                     if (learningOn)
-                    {
-                        _activeHighPinsByWork.TryGetValue(work, out int highPins);
-                        float pinBoost = 1f + Math.Min(0.45f, highPins * 0.15f);
-                        learnedMult = Pins.GetLearnedJobMultiplier(work) * Pins.GetLearnedPawnAffinity(pawn, work) * pinBoost;
-                    }
+                        learnedMult = job.LearnedJob * (anyAffinity ? Pins.GetLearnedPawnAffinity(pawn, work) : 1f) * job.PinBoost;
 
                     float moodMult = 1.0f;
                     if (nearBreak && (profile == null || !profile.alwaysAssignOnEmergency) && pawn.skills != null)
                     {
-                        Passion maxPassion = pawn.skills.MaxPassionOfRelevantSkillsFor(work);
                         if (maxPassion == Passion.Major) moodMult = 1.30f;
                         else if (maxPassion == Passion.Minor) moodMult = 1.15f;
                         else moodMult = 0.80f;
@@ -815,21 +1007,22 @@ namespace AutoWorkScheduler
                     float finalScore = baseWeight * learnedMult * need * fitness * moodMult;
                     list.Add(new ScoredWorkItem(work, profile, baseWeight, learnedMult, need, fitness, finalScore, isChildMenial, isChildApprentice, isTopSkill, isDampened));
 
-                    if (!excluded && !isChild && isTopSkill && need >= 0.15f && (profile == null || !profile.isReactiveJob))
+                    bool canTakeIt = ColonyMapScanner.CanTake(pawn, work, _metrics, averageSkill);
+                    bool pinnedOff = Pins.IsPinnedOff(pawn, work);
+                    if (!excluded && canTakeIt && !pinnedOff && !isChild && isTopSkill && need >= 0.15f && (profile == null || !profile.isReactiveJob))
                     {
-                        float avg = pawn.skills?.AverageOfRelevantSkillsFor(work) ?? 0f;
-                        if (avg >= 8f && finalScore > bestSpecialtyScore)
+                        if (averageSkill >= 8f && finalScore > bestSpecialtyScore)
                         {
                             bestSpecialtyScore = finalScore;
                             bestSpecialtyWork = work;
                         }
                     }
 
-                    // Pinned as not assigned: they never get the job, so someone else has to be its main worker.
-                    bool pinnedOff = Pins.IsPinned(pawn, work) && pawn.workSettings.GetPriority(work) == 0;
-                    if (!excluded && !pinnedOff && !(isChild && isChildApprentice) && ColonyMapScanner.CanDoWaitingWork(pawn, work, _metrics))
+                    // Someone else has to be the main worker of a job they are pinned off.
+                    if (!excluded && !pinnedOff && !(isChild && isChildApprentice) && canTakeIt)
                     {
-                        if (!_workCandidates.TryGetValue(work, out List<WorkCandidate> cand))
+                        List<WorkCandidate> cand = job.Candidates;
+                        if (cand == null)
                         {
                             int poolLast = _candidatePool.Count - 1;
                             if (poolLast >= 0)
@@ -842,9 +1035,14 @@ namespace AutoWorkScheduler
                                 cand = new List<WorkCandidate>(_colonists.Count);
                             }
                             _workCandidates[work] = cand;
+                            job.Candidates = cand;
                         }
-                        cand.Add(new WorkCandidate(pawn.thingIDNumber, available, fitness, finalScore));
+                        float skill = SkillToWaitFor(pawn, work, profile, anyCookWillDo, averageSkill);
+                        float waitsUpTo = skill < 0f ? float.MaxValue : _metrics.WaitsUpTo(work, (int)skill);
+                        cand.Add(new WorkCandidate(pawn.thingIDNumber, available, fitness, finalScore, backSoon, skill, work == inspiredWork, waitsUpTo));
                     }
+                    else if (excluded && work.visible && pawn.workSettings.GetPriority(work) == 1 && canTakeIt)
+                        _handSetJobs.Add(new HandSetJob(pawn.thingIDNumber, work, available, backSoon, SkillToWaitFor(pawn, work, profile, anyCookWillDo, averageSkill)));
                 }
 
                 if (bestSpecialtyWork != null)
@@ -852,11 +1050,20 @@ namespace AutoWorkScheduler
             }
         }
 
-        private void ApplyPriorities(AutoWorkSchedulerSettings s, bool ignoreHysteresis, int nowTicks, WorkScoreSnapshot snapshot, bool apply)
+        private void ApplyPriorities(AutoWorkSchedulerSettings s, bool ignoreHysteresis, int nowTicks, bool callEveryDoctor, WorkScoreSnapshot snapshot, bool apply)
         {
             int maxPrio = Math.Max(4, Math.Min(9, s.maxPriority));
             float hyst = Math.Max(1.0f, s.hysteresisMargin);
+            WorkTypeDef practice = _metrics.PracticeTargetCount > 0 ? ColonyMapScanner.PracticeWork : null;
+            // Patients need these, so nobody drops the job. All their other last jobs come before it instead.
+            WorkTypeDef care = !callEveryDoctor && WorkRoleSolver.HasPatients(_metrics) ? _solver.JobOfInspiredDoctor : null;
             _currCrunchDemoted.Clear();
+            _currGaveWay.Clear();
+            bool anyPins = Pins.PinnedCount > 0;
+            bool anyInspired = _solver.Inspired.Count > 0;
+            bool anyGaveWay = _prevGaveWay.Count > 0;
+            bool anyWasDemoted = _prevCrunchDemoted.Count > 0;
+            bool anyOwnTasks = _metrics.OwnTasks.Count > 0;
 
             for (int p = 0; p < _colonists.Count; p++)
             {
@@ -870,6 +1077,10 @@ namespace AutoWorkScheduler
                 List<PawnWorkScoreEntry> diagList = snapshot != null ? new List<PawnWorkScoreEntry>(scored.Count) : null;
                 if (snapshot != null) snapshot.PawnEntries[pawn] = diagList;
 
+                bool practises = practice != null && !pawn.WorkTypeIsDisabled(practice) && !Pins.IsPinned(pawn, practice);
+                var careKey = new WorkCellKey(pawn.thingIDNumber, care);
+                bool isSpareDoctor = care != null && !pawn.WorkTypeIsDisabled(care) && !Pins.IsPinned(careKey)
+                    && _solver.IsLeftToInspired(careKey) && !_solver.IsForcedP1(careKey);
                 int p1Count = 0;
                 int nonReactiveActiveCols = 0;
                 int p2Count = 0;
@@ -879,44 +1090,75 @@ namespace AutoWorkScheduler
                     ScoredWorkItem item = scored[i];
                     var key = new WorkCellKey(pawn.thingIDNumber, item.Work);
 
-                    bool isPinned = Pins.IsPinned(key);
+                    bool isPinned = anyPins && Pins.IsPinned(key);
                     bool isReactive = item.Profile != null && item.Profile.isReactiveJob;
                     bool isForcedP1 = _solver.IsForcedP1(key);
                     bool isForcedP2 = !isForcedP1 && _solver.IsForcedP2(key);
                     bool isCrunchDemoted = !isForcedP1 && _solver.IsCrunchDemoted(pawn.thingIDNumber, item.Work, item.Profile);
-                    bool exitingCrunchDemotion = !isCrunchDemoted && _prevCrunchDemoted.Contains(key);
-                    bool emergencyForce = item.Profile != null && item.Profile.alwaysAssignOnEmergency && item.Need >= 1.2f && item.Score > 0.15f;
+                    bool exitingCrunchDemotion = !isCrunchDemoted && anyWasDemoted && _prevCrunchDemoted.Contains(key);
+                    // The solver has called enough doctors for the patients. Fires and the like still call everyone.
+                    bool enoughDoctors = !callEveryDoctor && item.Profile?.sensor == NeedSensorKind.MedicalEmergency;
+                    bool emergencyForce = !enoughDoctors && item.Profile != null && item.Profile.alwaysAssignOnEmergency && item.Need >= 1.2f && item.Score > 0.15f;
+
+                    float score = enoughDoctors && !isForcedP1 ? WorkRoleSolver.ScoreWhenNotCalled(item.Score, item.Need) : item.Score;
+
+                    bool leftToInspired = anyInspired && !isForcedP1 && !emergencyForce && _solver.IsLeftToInspired(key);
 
                     int currentPrio = pawn.workSettings.GetPriority(item.Work);
+                    bool gaveWay = anyGaveWay && _prevGaveWay.Contains(key);
                     bool assignApprenticeP2 = item.IsChildApprentice && !(isForcedP1 || emergencyForce) && item.LearnedMult > 0.50f && item.Score > 0.12f;
                     int targetPrio = assignApprenticeP2
                         ? 2
-                        : ComputeTargetPriority(item.Score, isForcedP1 || emergencyForce, isForcedP2, isReactive || item.IsChildMenial, item.IsSpecialistDampened, currentPrio, maxPrio, ref p1Count, ref p2Count);
+                        : ComputeTargetPriority(score, isForcedP1 || emergencyForce, isForcedP2, isReactive || item.IsChildMenial, item.IsSpecialistDampened, gaveWay ? maxPrio : currentPrio, maxPrio, ref p1Count, ref p2Count);
 
-                    if (isCrunchDemoted && !emergencyForce && targetPrio == 1)
+                    if (((isCrunchDemoted && !emergencyForce) || (enoughDoctors && !isForcedP1)) && targetPrio == 1)
                         targetPrio = 2;
-                    if (isCrunchDemoted && !emergencyForce)
+                    bool staysLowered = !isPinned && currentPrio == 2 && targetPrio == 1 && !emergencyForce
+                        && _lastLoweredTicks.TryGetValue(key, out int loweredTick) && _solver.StaysLowered(key, nowTicks - loweredTick)
+                        && !HasOtherMainJob(pawn, scored);
+                    if (staysLowered) targetPrio = 2;
+                    if ((isCrunchDemoted && !emergencyForce) || staysLowered)
                         _currCrunchDemoted.Add(key);
+                    if (apply && isCrunchDemoted && targetPrio == 2) _lastLoweredTicks[key] = nowTicks;
+                    // Back at 1, so a later 2 has another reason.
+                    else if (apply && currentPrio == 1 && !isCrunchDemoted) _lastLoweredTicks.Remove(key);
 
                     if (!isPinned && !isReactive && !isForcedP1 && !isForcedP2 && !emergencyForce && !assignApprenticeP2 && targetPrio >= 3)
                     {
                         if (item.Need <= 0.001f || nonReactiveActiveCols >= MaxNonReactiveActiveCols)
                             targetPrio = 0;
                     }
-                    if (!isPinned && _metrics.OwnTasks.ContainsKey(key))
+                    bool leftToSkilled = _solver.IsLeftToSkilled(key);
+                    if (!isPinned && leftToSkilled) targetPrio = 0;
+                    // Even at the last number they would often be faster than the inspired colonist. Whoever is at it may finish.
+                    bool givesWay = !isPinned && leftToInspired && targetPrio > 0;
+                    if (givesWay) targetPrio = item.Work == care || pawn.CurJob?.workGiverDef?.workType == item.Work ? maxPrio : 0;
+                    if (anyOwnTasks && !isPinned && _metrics.NeedsJobForOwnTask(key))
                     {
                         // Treating a wound comes before other work.
                         int ownPrio = isReactive ? 1 : 3;
                         if (targetPrio == 0 || targetPrio > ownPrio) targetPrio = ownPrio;
                     }
-                    if (!isPinned && targetPrio == 0 && _modTasks.Found(pawn, item.Work, _metrics))
+                    if (!isPinned && !leftToSkilled && !givesWay && targetPrio == 0 && _modTasks.Found(pawn, item.Work, _metrics))
                         targetPrio = Math.Min(4, maxPrio);
+                    bool isPractice = item.Profile?.sensor == NeedSensorKind.SpareTime;
+                    if (!isPinned && isPractice) targetPrio = practises ? maxPrio : 0;
+                    // The game goes from left to right within a number, and practice never ends.
+                    bool isRightOfPractice = practises && !isPinned && item.Work.naturalPriority < practice.naturalPriority;
+                    bool isRightOfCare = isSpareDoctor && !isPinned && !isPractice && item.Work.naturalPriority < care.naturalPriority;
+                    if (isRightOfCare && !isRightOfPractice && targetPrio == maxPrio) givesWay = true;
+                    if ((isRightOfPractice || isRightOfCare) && targetPrio == maxPrio) targetPrio--;
+                    if (givesWay) _currGaveWay.Add(key);
                     // Also not as a side job.
                     if (!isPinned && !ColonyMapScanner.CanDoWaitingWork(pawn, item.Work, _metrics)) targetPrio = 0;
-                    if (!isReactive && (isPinned ? currentPrio > 0 : targetPrio > 0))
+                    if (!isReactive && !isPractice && (isPinned ? currentPrio > 0 : targetPrio > 0 || givesWay))
                         nonReactiveActiveCols++;
 
                     if (apply && targetPrio > 0) _lastActiveTicks[key] = nowTicks;
+                    if (apply && isForcedP1 && _solver.GetRoleAssignmentTag(key.PawnId, key.Work) == RoleAssignmentTag.CoverageOwner) _lastMainTicks[key] = nowTicks;
+                    // Somebody else is the main worker now. The score does not tell.
+                    bool standInIsDone = currentPrio == 1 && _lastMainTicks.TryGetValue(key, out int lastMainTick) && nowTicks - lastMainTick >= UnassignCooldownTicks
+                        && _solver.StandInsMayStop(item.Work, item.Profile, _prevCrunchDemoted);
                     bool hystHeld = false;
 
                     if (apply && isPinned && currentPrio > maxPrio && !pawn.Drafted)
@@ -930,7 +1172,9 @@ namespace AutoWorkScheduler
                         if (targetPrio == 0)
                         {
                             bool cooledDown = (!isReactive && item.Need <= 0.001f) || !_lastActiveTicks.TryGetValue(key, out int lastTick) || (nowTicks - lastTick) >= UnassignCooldownTicks;
-                            allowChange = ignoreHysteresis || cooledDown;
+                            // They would drop what they carry. The next automatic pass is soon enough.
+                            bool isDelivering = schedulerEnabled && pawn.carryTracker?.CarriedThing != null && pawn.CurJob?.workGiverDef?.workType == item.Work;
+                            allowChange = !isDelivering && (ignoreHysteresis || cooledDown || givesWay);
                         }
                         else
                         {
@@ -941,17 +1185,25 @@ namespace AutoWorkScheduler
                                           || isCrunchDemoted
                                           || exitingCrunchDemotion
                                           || currentPrio == 0
+                                          // The need stays the same until the last patient is treated, so the score cannot tell.
+                                          || (enoughDoctors && currentPrio == 1)
+                                          || standInIsDone
+                                          || (leftToInspired && currentPrio < targetPrio)
+                                          || (gaveWay && !givesWay)
+                                          || ((isRightOfPractice || isRightOfCare) && currentPrio == maxPrio)
                                           || !_lastScores.TryGetValue(key, out float prevScore)
-                                          || item.Score >= prevScore * hyst
-                                          || item.Score <= prevScore / hyst;
+                                          || score >= prevScore * hyst
+                                          || score <= prevScore / hyst;
                         }
 
                         if (allowChange && apply)
                         {
                             pawn.workSettings.SetPriority(item.Work, targetPrio);
                             _changes.Add(pawn.thingIDNumber, item.Work, currentPrio, targetPrio);
+                            // Once is enough. As a helper later on, their number should not follow every small change.
+                            if (standInIsDone) _lastMainTicks.Remove(key);
                             if (!isCrunchDemoted)
-                                _lastScores[key] = item.Score;
+                                _lastScores[key] = score;
                             currentPrio = targetPrio;
                         }
                         else if (!allowChange) hystHeld = true;
@@ -987,13 +1239,16 @@ namespace AutoWorkScheduler
             _prevCrunchDemoted.Clear();
             foreach (WorkCellKey k in _currCrunchDemoted)
                 _prevCrunchDemoted.Add(k);
+            _prevGaveWay.Clear();
+            foreach (WorkCellKey k in _currGaveWay)
+                _prevGaveWay.Add(k);
         }
 
         /// <summary>A hurt or sick colonist goes to bed before working. Without this, jobs at 1 come before a Patient column left at 3.</summary>
         private void PutRestFirst(Pawn pawn)
         {
-            RestFirst(pawn, _patientDef ??= DefDatabase<WorkTypeDef>.GetNamedSilentFail("Patient"));
-            RestFirst(pawn, _bedRestDef ??= DefDatabase<WorkTypeDef>.GetNamedSilentFail("PatientBedRest"));
+            RestFirst(pawn, PatientWork);
+            RestFirst(pawn, BedRestWork);
         }
 
         private void RestFirst(Pawn pawn, WorkTypeDef rest)
@@ -1003,6 +1258,8 @@ namespace AutoWorkScheduler
             if (pawn.workSettings.GetPriority(rest) > 1) pawn.workSettings.SetPriority(rest, 1);
         }
 
+        private static WorkTypeDef PatientWork => _patientDef ??= DefDatabase<WorkTypeDef>.GetNamedSilentFail("Patient");
+        private static WorkTypeDef BedRestWork => _bedRestDef ??= DefDatabase<WorkTypeDef>.GetNamedSilentFail("PatientBedRest");
         private static WorkTypeDef _patientDef;
         private static WorkTypeDef _bedRestDef;
 
@@ -1019,6 +1276,15 @@ namespace AutoWorkScheduler
                 if (!_colonistById.ContainsKey(k.PawnId)) _pruneScratch.Add(k);
             for (int i = 0; i < _pruneScratch.Count; i++)
                 _lastActiveTicks.Remove(_pruneScratch[i]);
+
+            foreach (WorkCellKey k in _lastMainTicks.Keys)
+                if (!_colonistById.ContainsKey(k.PawnId)) _lastMainTicks.Remove(k);
+            foreach (WorkCellKey k in _lastLoweredTicks.Keys)
+                if (!_colonistById.ContainsKey(k.PawnId)) _lastLoweredTicks.Remove(k);
+            foreach (int id in _awaySince.Keys)
+                if (!_colonistById.ContainsKey(id)) _awaySince.Remove(id);
+            foreach (int id in _keptInBed)
+                if (!_colonistById.ContainsKey(id)) _keptInBed.Remove(id);
         }
 
         private static int ComputeTargetPriority(

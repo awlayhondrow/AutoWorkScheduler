@@ -81,6 +81,7 @@
     <defName>AWS_Cooking</defName>
     <workTypeDefName>Cooking</workTypeDefName>
     <sensor>Cooking</sensor>
+    <waitsForSkill>true</waitsForSkill>
     <baseWeight>2.3</baseWeight>
     <minCoverage>1</minCoverage>
   </AutoWorkScheduler.WorkScheduleProfileDef>
@@ -231,10 +232,9 @@
   <AutoWorkScheduler.WorkScheduleProfileDef>
     <defName>AWS_CombatTraining</defName>
     <workTypeDefName>MiscTraining_CombatTraining</workTypeDefName>
-    <sensor>Generic</sensor>
+    <sensor>SpareTime</sensor>
     <baseWeight>1.15</baseWeight>
     <isUnskilledCarrierRole>true</isUnskilledCarrierRole>
-    <isMenialChildWork>true</isMenialChildWork>
   </AutoWorkScheduler.WorkScheduleProfileDef>
   <AutoWorkScheduler.WorkScheduleProfileDef>
     <defName>AWS_Maintenance</defName>
@@ -291,6 +291,7 @@
     <defName>AWS_Smithing</defName>
     <workTypeDefName>Smithing</workTypeDefName>
     <sensor>WorkTableBills</sensor>
+    <waitsForSkill>true</waitsForSkill>
     <baseWeight>1.3</baseWeight>
   </AutoWorkScheduler.WorkScheduleProfileDef>
 
@@ -298,6 +299,7 @@
     <defName>AWS_Tailoring</defName>
     <workTypeDefName>Tailoring</workTypeDefName>
     <sensor>WorkTableBills</sensor>
+    <waitsForSkill>true</waitsForSkill>
     <baseWeight>1.3</baseWeight>
   </AutoWorkScheduler.WorkScheduleProfileDef>
 
@@ -305,6 +307,7 @@
     <defName>AWS_Art</defName>
     <workTypeDefName>Art</workTypeDefName>
     <sensor>WorkTableBills</sensor>
+    <waitsForSkill>true</waitsForSkill>
     <baseWeight>1.0</baseWeight>
   </AutoWorkScheduler.WorkScheduleProfileDef>
 
@@ -348,6 +351,7 @@
     <defName>AWS_FSFMachining</defName>
     <workTypeDefName>FSFMachining</workTypeDefName>
     <sensor>WorkTableBills</sensor>
+    <waitsForSkill>true</waitsForSkill>
     <baseWeight>1.3</baseWeight>
   </AutoWorkScheduler.WorkScheduleProfileDef>
 
@@ -355,6 +359,7 @@
     <defName>AWS_FSFFabrication</defName>
     <workTypeDefName>FSFFabrication</workTypeDefName>
     <sensor>WorkTableBills</sensor>
+    <waitsForSkill>true</waitsForSkill>
     <baseWeight>1.3</baseWeight>
   </AutoWorkScheduler.WorkScheduleProfileDef>
 
@@ -618,6 +623,7 @@
     <defName>AWS_JS_Fabricating</defName>
     <workTypeDefName>Fabricating</workTypeDefName>
     <sensor>WorkTableBills</sensor>
+    <waitsForSkill>true</waitsForSkill>
     <baseWeight>1.3</baseWeight>
   </AutoWorkScheduler.WorkScheduleProfileDef>
 
@@ -690,4 +696,4 @@
     <sensor>Guests</sensor>
     <baseWeight>1.0</baseWeight>
   </AutoWorkScheduler.WorkScheduleProfileDef>
-</Defs>
+</Defs>

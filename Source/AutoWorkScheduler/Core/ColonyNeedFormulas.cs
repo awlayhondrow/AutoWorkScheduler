@@ -9,6 +9,12 @@ namespace AutoWorkScheduler
     {
         // Enough for one main worker, not for helpers.
         private const float ModTaskNeed = 0.45f;
+        // The same for bills to cremate or burn something, which count as hauling.
+        internal const float HaulBillNeed = 0.55f;
+        // Without patients.
+        internal const float QuietDoctorNeed = 0.85f;
+        // Below this many colonists, the researcher is kept free.
+        internal const int SmallColony = 8;
 
         public static float EvaluateNeed(ColonyMapMetrics m, WorkTypeDef workType, NeedSensorKind sensor, int colonistCount)
         {
@@ -18,7 +24,7 @@ namespace AutoWorkScheduler
 
         /// <summary>The need without tasks that only another mod knows about.</summary>
         internal static float NeedFromScan(ColonyMapMetrics m, WorkTypeDef workType, NeedSensorKind sensor, int colonistCount) =>
-            Math.Max(NeedFromCounts(m, workType, sensor, colonistCount),
+            Math.Max(Math.Max(NeedFromCounts(m, workType, sensor, colonistCount), WaitingNeed(m.EntitiesByWork, workType)),
                 Math.Max(WaitingNeed(m.VehicleTasksByWork, workType), WaitingNeed(m.TrapsByWork, workType)));
 
         private static float NeedFromCounts(ColonyMapMetrics m, WorkTypeDef workType, NeedSensorKind sensor, int colonistCount)
@@ -62,7 +68,7 @@ namespace AutoWorkScheduler
                         return Math.Min(1.40f, 1.20f + (m.RescueCount * 0.10f));
                     if (!splits.Nursing && m.HungryPatientCount > 0)
                         return Math.Min(1.30f, 1.12f + (m.HungryPatientCount * 0.08f));
-                    return m.RoutineMedicalCount > 0 ? 1.05f : 0.85f;
+                    return m.RoutineMedicalCount > 0 ? 1.05f : QuietDoctorNeed;
 
                 case NeedSensorKind.MedicalNursing:
                     if (m.HungryPatientCount > 0)
@@ -192,17 +198,19 @@ namespace AutoWorkScheduler
                 case NeedSensorKind.PlantCutting:
                     if (m.BlightCount > 0)
                         return Math.Min(1.40f, 1.15f + Clamp01(m.BlightCount / (safePop * 6f)) * 0.25f);
-                    return m.PlantCutCount > 0 ? Math.Min(1.20f, 0.55f + Clamp01(m.PlantCutCount / (safePop * 8f)) * 0.65f) : 0.0f;
+                    float cutNeed = m.PlantCutCount > 0 ? Math.Min(1.20f, 0.55f + Clamp01(m.PlantCutCount / (safePop * 8f)) * 0.65f) : 0.0f;
+                    return m.EarlyHarvestCount > 0 ? Math.Max(cutNeed, DyingCropsNeed(m.EarlyHarvestCount, safePop)) : cutNeed;
 
                 case NeedSensorKind.Growing:
                     if (!m.HasGrowingZone) return 0.0f;
-                    if (!splits.Harvesting && m.RipeCropCount > 0) return HarvestNeed(m, safePop);
+                    float growNeed = 0.30f;
+                    if (!splits.Harvesting && m.RipeCropCount > 0) growNeed = HarvestNeed(m, safePop);
                     if (m.SowableCellCount > 0)
                     {
                         float denom = Math.Max(1f, Math.Min(ColonyMapMetrics.MaxSowableCellCap, safePop * 10f));
-                        return Math.Min(1.10f, 0.65f + Clamp01(m.SowableCellCount / denom) * 0.45f);
+                        growNeed = Math.Max(growNeed, Math.Min(1.10f, 0.65f + Clamp01(m.SowableCellCount / denom) * 0.45f));
                     }
-                    return 0.30f;
+                    return growNeed;
 
                 case NeedSensorKind.Warden:
                     if (m.CalmableMentalBreakCount > 0)
@@ -236,11 +244,11 @@ namespace AutoWorkScheduler
                     return Math.Min(1.00f, 0.45f + Clamp01(billTotal / 4f) * 0.55f);
 
                 case NeedSensorKind.GeneralHauling:
-                    return Math.Max(GeneralHaulNeed(m, safePop), ExtraTaskNeed(m, workType));
+                    return Math.Max(GeneralHaulNeed(m, safePop), Math.Max(ExtraTaskNeed(m, workType), HaulBillsNeed(m, workType)));
 
                 case NeedSensorKind.Hauling:
                     // With general hauling split off, this job keeps refueling, rearming and filling hoppers.
-                    float baseHaul = Math.Max(splits.GeneralHauling ? 0.30f : GeneralHaulNeed(m, safePop), ExtraTaskNeed(m, workType));
+                    float baseHaul = Math.Max(splits.GeneralHauling ? 0.30f : GeneralHaulNeed(m, safePop), Math.Max(ExtraTaskNeed(m, workType), HaulBillsNeed(m, workType)));
                     if (!splits.Refueling)
                     {
                         if (m.CriticalRefuelCount > 0)
@@ -279,13 +287,15 @@ namespace AutoWorkScheduler
 
                 case NeedSensorKind.Research:
                     if (m.HasResearchProject) return 0.42f;
-                    return (m.StudiableCount > 0 || (!splits.Scanning && m.ActiveScannerCount > 0)) ? 0.50f : 0.0f;
+                    return HasOtherResearch(m) ? 0.50f : 0.0f;
 
                 case NeedSensorKind.Scanning:
                     return m.ActiveScannerCount > 0 ? 0.50f : 0.0f;
 
                 case NeedSensorKind.DarkStudy:
-                    return m.DarkStudiableCount > 0 ? Math.Min(1.0f, 0.65f + (m.DarkStudiableCount * 0.1f)) : 0.0f;
+                    m.ExtraTasksByWork.TryGetValue(workType, out int entityTasks);
+                    int darkTasks = m.DarkStudiableCount + entityTasks;
+                    return darkTasks > 0 ? Math.Min(1.0f, 0.65f + (darkTasks * 0.1f)) : 0.0f;
 
                 case NeedSensorKind.Fishing:
                     if (m.ActiveFishingZoneCount == 0) return 0.0f;
@@ -342,6 +352,10 @@ namespace AutoWorkScheduler
                 case NeedSensorKind.OwnTasks:
                     return 0.0f;
 
+                // Handed out at the lowest number instead.
+                case NeedSensorKind.SpareTime:
+                    return 0.0f;
+
                 default:
                     return workType.naturalPriority >= 1000 ? 0.65f : 0.4f;
             }
@@ -352,16 +366,19 @@ namespace AutoWorkScheduler
         // Fermenting barrels, for example. They can wait a little, but not until there is something else to haul.
         private static float ExtraTaskNeed(ColonyMapMetrics m, WorkTypeDef workType) => WaitingNeed(m.ExtraTasksByWork, workType);
 
+        private static float HaulBillsNeed(ColonyMapMetrics m, WorkTypeDef workType) => m.ActiveBenchesByWork.ContainsKey(workType) ? HaulBillNeed : 0.0f;
+
         private static float WaitingNeed(Dictionary<WorkTypeDef, int> waiting, WorkTypeDef workType) =>
             waiting.TryGetValue(workType, out int tasks) ? 0.45f + Clamp01(tasks / 4f) * 0.40f : 0.0f;
 
-        private static float HarvestNeed(ColonyMapMetrics m, int safePop)
-        {
-            float denom = Math.Max(1f, Math.Min(ColonyMapMetrics.MaxRipeCropCap, safePop * 6f));
-            return m.ThreatenedRipeCropCount > 0
-                ? Math.Min(1.45f, 1.20f + Clamp01(m.ThreatenedRipeCropCount / denom) * 0.25f)
-                : Math.Min(1.30f, 0.90f + Clamp01(m.RipeCropCount / denom) * 0.40f);
-        }
+        private static float HarvestNeed(ColonyMapMetrics m, int safePop) =>
+            m.ThreatenedRipeCropCount > 0
+                ? DyingCropsNeed(m.ThreatenedRipeCropCount, safePop)
+                : Math.Min(1.30f, 0.90f + CropShare(m.RipeCropCount, safePop) * 0.40f);
+
+        private static float DyingCropsNeed(int crops, int safePop) => Math.Min(1.45f, 1.20f + CropShare(crops, safePop) * 0.25f);
+
+        private static float CropShare(int crops, int safePop) => Clamp01(crops / Math.Min(ColonyMapMetrics.MaxRipeCropCap, safePop * 6f));
 
         private static float GeneralHaulNeed(ColonyMapMetrics m, int safePop)
         {
@@ -375,6 +392,18 @@ namespace AutoWorkScheduler
                 ? Math.Max(need, Math.Min(1.35f, 1.05f + Clamp01(urgentItems / 8f) * 0.30f))
                 : need;
         }
+
+        /// <summary>
+        /// How much a job counts when its specialist is kept free of simple work. Research never becomes urgent, so in a colony
+        /// of a few the researcher would get all the hauling and cleaning and hardly reach the bench. With 8 others do that.
+        /// Without a bench there is nothing to keep them free for.
+        /// </summary>
+        internal static float NeedOfSpecialist(ColonyMapMetrics m, NeedSensorKind sensor, float need, int colonists) =>
+            sensor == NeedSensorKind.Research && colonists < SmallColony && (m.HasResearchBench || HasOtherResearch(m))
+                ? Math.Max(need, 0.80f - 0.095f * Math.Max(0, colonists - 4))
+                : need;
+
+        private static bool HasOtherResearch(ColonyMapMetrics m) => m.StudiableCount > 0 || (!m.Splits.Scanning && m.ActiveScannerCount > 0);
 
         private static float Clamp01(float v) => v < 0f ? 0f : (v > 1f ? 1f : v);
     }

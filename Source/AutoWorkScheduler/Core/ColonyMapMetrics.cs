@@ -1,5 +1,7 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Numerics;
 using Verse;
 
 namespace AutoWorkScheduler
@@ -18,6 +20,9 @@ namespace AutoWorkScheduler
         internal const int MaxScanners = 3;
         internal const int MaxAreaCells = 40;
         internal const int MaxMerges = 10;
+
+        /// <summary>One bit for every skill level from 0 to 20.</summary>
+        internal const int AllLevels = (1 << 21) - 1;
 
         /// <summary>A count for the player. "40+" when counting stopped at a limit, so it is never a wrong exact number.</summary>
         public static string Shown(int count, int limit = int.MaxValue) => count >= limit ? limit + "+" : count.ToString();
@@ -70,6 +75,8 @@ namespace AutoWorkScheduler
         public int CriticalRefuelCount;
         public int RearmNeededCount;
         public int CriticalRearmCount;
+        /// <summary>Almost empty, but there is no fuel to bring. Only for the alert: haulers cannot help.</summary>
+        public int EmptyWithoutFuelCount;
         public int TotalRefuelableCount;
         public int TotalTurretRefuelableCount;
         public int ColonistBuildingCount;
@@ -99,19 +106,42 @@ namespace AutoWorkScheduler
         public bool HasGrowingZone;
         public int RipeCropCount;
         public int ThreatenedRipeCropCount;
+        /// <summary>Far enough to harvest but not fully grown, and about to die from cold or fallout. Growers do not pick these.</summary>
+        public int UnfinishedCropsAtRiskCount;
+        /// <summary>Unfinished crops with an order, while cold or fallout is a danger to them. PlantCutCount has them too.</summary>
+        public int EarlyHarvestCount;
         public int SowableCellCount;
         public bool HasResearchProject;
+        /// <summary>A bench on this map where somebody could work on the project now. Only looked up in a small colony.</summary>
+        public bool HasResearchBench;
+        /// <summary>Shooting ranges and martial arts targets of Misc. Training.</summary>
+        public int PracticeTargetCount;
         public int UnspecifiedWorkBills;
         public readonly Dictionary<WorkTypeDef, int> ActiveBillsByWork = new Dictionary<WorkTypeDef, int>();
         public readonly Dictionary<WorkTypeDef, int> ActiveBenchesByWork = new Dictionary<WorkTypeDef, int>();
-        // Tasks that belong to a bench job but have no bill: mech repair, painting, fermenting barrels.
+        // Tasks that the count for their job leaves out: mech repair, painting, fermenting barrels, prisoners to question.
         public readonly Dictionary<WorkTypeDef, int> ExtraTasksByWork = new Dictionary<WorkTypeDef, int>();
+        /// <summary>Damaged mechs. They are in ExtraTasksByWork too, but only mechanitors can repair them.</summary>
+        public int MechsToRepair;
+        private WorkTypeDef _mechRepairWork;
+
+        /// <summary>Skill levels at which a colonist may start the waiting work, as in AllLevels. No entry when that does not matter.</summary>
+        public readonly Dictionary<WorkTypeDef, int> StartableLevels = new Dictionary<WorkTypeDef, int>();
+
+        /// <summary>The levels of bills that are closed to the most skilled colonists.</summary>
+        private readonly List<(WorkTypeDef Work, int Levels)> _billsWithLimit = new List<(WorkTypeDef, int)>();
 
         /// <summary>Vehicles that need something, each for the job it belongs to.</summary>
         public readonly Dictionary<WorkTypeDef, int> VehicleTasksByWork = new Dictionary<WorkTypeDef, int>();
 
         /// <summary>Sprung traps that the player ordered to rearm, for Vanilla Furniture Expanded - Security.</summary>
         public readonly Dictionary<WorkTypeDef, int> TrapsByWork = new Dictionary<WorkTypeDef, int>();
+
+        /// <summary>Entities with more activity than the player allows, for the job that suppresses them.</summary>
+        public readonly Dictionary<WorkTypeDef, int> EntitiesByWork = new Dictionary<WorkTypeDef, int>();
+
+        /// <summary>Jobs with a bill or repair that only a mechanitor can do.</summary>
+        public readonly HashSet<WorkTypeDef> MechanitorWork = new HashSet<WorkTypeDef>();
 
         /// <summary>From the last time parking was looked at. Reset leaves these three alone.</summary>
         public int VehiclesToPark;
@@ -126,7 +156,10 @@ namespace AutoWorkScheduler
         /// </summary>
         public readonly Dictionary<WorkTypeDef, WaitingModTask> ModTasksByWork = new Dictionary<WorkTypeDef, WaitingModTask>();
 
-        /// <summary>Tasks that only this colonist can do, each with the reason to show.</summary>
+        /// <summary>The reason in OwnTasks for a bill that any slave may do.</summary>
+        internal const string SlaveBill = "AWS_WhySlaveBill";
+
+        /// <summary>Tasks that only this colonist, or only a few, can do, each with the reason to show.</summary>
         public readonly Dictionary<WorkCellKey, string> OwnTasks = new Dictionary<WorkCellKey, string>();
 
         /// <summary>Cells to clear, from the last time they were counted. Reset leaves these two alone.</summary>
@@ -139,13 +172,124 @@ namespace AutoWorkScheduler
         /// <summary>Jobs that mechs kept up with at the last scan. Reset leaves this alone.</summary>
         public readonly HashSet<WorkTypeDef> KeptUpByMechs = new HashSet<WorkTypeDef>();
 
+        /// <summary>Jobs where some of the mechs above are robots from another mod.</summary>
+        public readonly HashSet<WorkTypeDef> RobotWork = new HashSet<WorkTypeDef>();
+
         public int MechsOn(WorkTypeDef work) => work != null && MechsByWork.TryGetValue(work, out int mechs) ? mechs : 0;
+
+        /// <summary>Counts a turret with a magazine that somebody can fill now.</summary>
+        /// <returns>False when it still has enough.</returns>
+        public bool AddMagazine(int rounds, int size, bool needsGunner)
+        {
+            TotalTurretRefuelableCount++;
+            if (rounds > size / 2) return false;
+            RearmNeededCount++;
+            if (IsMagazineUrgent(rounds, needsGunner)) CriticalRearmCount++;
+            return true;
+        }
+
+        /// <summary>It cannot fire. A turret that needs a gunner, such as a mortar, is not on guard and can wait.</summary>
+        public static bool IsMagazineUrgent(int rounds, bool needsGunner) => rounds <= 0 && !needsGunner;
+
+        internal static int Levels(int min, int max)
+        {
+            int bits = 0;
+            for (int level = Math.Max(0, min); level <= Math.Min(20, max); level++) bits |= 1 << level;
+            return bits;
+        }
+
+        internal bool AddsStartableLevels(WorkTypeDef work, int levels) =>
+            !StartableLevels.TryGetValue(work, out int known) || (levels & ~known) != 0
+            || (IsClosedToTheBest(levels) && !_billsWithLimit.Contains((work, levels)));
+
+        private static bool IsClosedToTheBest(int levels) => levels != 0 && (levels & (1 << 20)) == 0;
+
+        /// <summary>Adds work that these skill levels may start, or none when it is only for certain colonists.</summary>
+        internal void AddStartableLevels(WorkTypeDef work, int levels)
+        {
+            if (work == null) return;
+            StartableLevels.TryGetValue(work, out int known);
+            StartableLevels[work] = known | levels;
+            if (IsClosedToTheBest(levels) && !_billsWithLimit.Contains((work, levels))) _billsWithLimit.Add((work, levels));
+        }
+
+        /// <summary>Whether something of what is waiting is open to this colonist.</summary>
+        internal bool CanStart(int pawnId, WorkTypeDef work, int level) =>
+            !StartableLevels.TryGetValue(work, out int levels)
+            || (levels & (1 << Math.Clamp(level, 0, 20))) != 0
+            || OwnTasks.ContainsKey(new WorkCellKey(pawnId, work))
+            || HasTaskForAnyone(work);
+
+        /// <summary>The highest skill that may start every bill that is open to this level.</summary>
+        internal float WaitsUpTo(WorkTypeDef work, int level)
+        {
+            float limit = float.MaxValue;
+            for (int i = 0; i < _billsWithLimit.Count; i++)
+            {
+                (WorkTypeDef limited, int levels) = _billsWithLimit[i];
+                if (limited == work && (levels & (1 << Math.Clamp(level, 0, 20))) != 0) limit = Math.Min(limit, BitOperations.Log2((uint)levels));
+            }
+            return limit;
+        }
+
+        /// <summary>
+        /// This colonist needs the job, because its main worker may be someone who cannot do their task.
+        /// When only slaves can do what is waiting, one of them is the main worker anyway.
+        /// </summary>
+        internal bool NeedsJobForOwnTask(WorkCellKey key)
+        {
+            if (!OwnTasks.TryGetValue(key, out string reason)) return false;
+            if (reason != SlaveBill || IsOpenToAnyone(key.Work)) return true;
+            foreach (KeyValuePair<WorkCellKey, string> task in OwnTasks)
+                if (task.Key.Work == key.Work && task.Value != SlaveBill) return true;
+            return false;
+        }
+
+        private bool IsOpenToAnyone(WorkTypeDef work) =>
+            (StartableLevels.TryGetValue(work, out int levels) && levels != 0) || HasTaskForAnyone(work);
+
+        // Tasks without a skill limit. A shared bench only matters to jobs that work on benches.
+        private bool HasTaskForAnyone(WorkTypeDef work) =>
+            (UnspecifiedWorkBills > 0 && (ActiveBenchesByWork.ContainsKey(work) || MechanitorWork.Contains(work)))
+            || (ExtraTasksByWork.TryGetValue(work, out int extra) && extra > (work == _mechRepairWork ? MechsToRepair : 0))
+            || VehicleTasksByWork.ContainsKey(work) || TrapsByWork.ContainsKey(work) || EntitiesByWork.ContainsKey(work)
+            || ModTasksByWork.ContainsKey(work);
+
+        /// <summary>The lowest and the highest level that may start the waiting work.</summary>
+        internal bool LevelRange(WorkTypeDef work, out int from, out int to)
+        {
+            StartableLevels.TryGetValue(work, out int levels);
+            from = BitOperations.TrailingZeroCount(levels);
+            to = BitOperations.Log2((uint)levels);
+            return levels != 0;
+        }
 
         public void AddExtraTask(WorkTypeDef work)
         {
             if (work == null) return;
             ExtraTasksByWork.TryGetValue(work, out int count);
             ExtraTasksByWork[work] = count + 1;
+        }
+
+        /// <summary>Nothing is waiting for this job that anyone but a mechanitor could do. Known for bench jobs only.</summary>
+        public bool OnlyForMechanitors(WorkTypeDef work, NeedSensorKind sensor) =>
+            sensor == NeedSensorKind.WorkTableBills && MechanitorWork.Contains(work)
+            && !IsOpenToAnyone(work);
+
+        public void AddEntity(WorkTypeDef work)
+        {
+            if (work == null) return;
+            EntitiesByWork.TryGetValue(work, out int count);
+            EntitiesByWork[work] = count + 1;
+        }
+
+        public void AddMechToRepair(WorkTypeDef work)
+        {
+            if (work == null) return;
+            AddExtraTask(work);
+            MechanitorWork.Add(work);
+            _mechRepairWork = work;
+            MechsToRepair++;
         }
 
         public void AddVehicleTask(WorkTypeDef work)
@@ -203,6 +347,7 @@ namespace AutoWorkScheduler
             CriticalRefuelCount = 0;
             RearmNeededCount = 0;
             CriticalRearmCount = 0;
+            EmptyWithoutFuelCount = 0;
             TotalRefuelableCount = 0;
             TotalTurretRefuelableCount = 0;
             ColonistBuildingCount = 0;
@@ -229,17 +374,27 @@ namespace AutoWorkScheduler
             HasGrowingZone = false;
             RipeCropCount = 0;
             ThreatenedRipeCropCount = 0;
+            UnfinishedCropsAtRiskCount = 0;
+            EarlyHarvestCount = 0;
             SowableCellCount = 0;
             HasResearchProject = false;
+            HasResearchBench = false;
+            PracticeTargetCount = 0;
             UnspecifiedWorkBills = 0;
             ActiveBillsByWork.Clear();
             ActiveBenchesByWork.Clear();
             ExtraTasksByWork.Clear();
+            MechsToRepair = 0;
+            StartableLevels.Clear();
+            _billsWithLimit.Clear();
             VehicleTasksByWork.Clear();
             TrapsByWork.Clear();
+            EntitiesByWork.Clear();
+            MechanitorWork.Clear();
             ModTasksByWork.Clear();
             OwnTasks.Clear();
             MechsByWork.Clear();
+            RobotWork.Clear();
         }
     }
 

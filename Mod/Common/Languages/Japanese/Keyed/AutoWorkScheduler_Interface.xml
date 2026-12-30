@@ -41,6 +41,7 @@
   <AWS_AlertHuntingFoodLow>食料不足、狩猟する動物：{0}</AWS_AlertHuntingFoodLow>
   <AWS_AlertSpoiling>もうすぐ腐敗：{0}</AWS_AlertSpoiling>
   <AWS_AlertRipeCropsAtRisk>危険な状態の収穫期の作物：{0}</AWS_AlertRipeCropsAtRisk>
+  <AWS_AlertUnfinishedCrops>危険な状態の未成熟の作物：{0}</AWS_AlertUnfinishedCrops>
   <AWS_AlertLooseAnimals>逃げ出した動物：{0}</AWS_AlertLooseAnimals>
   <AWS_AlertLowFuel>燃料または弾薬が不足：{0}</AWS_AlertLowFuel>
   <AWS_AlertRepairs>緊急の修理：{0}</AWS_AlertRepairs>
@@ -53,6 +54,7 @@
   <AWS_AlertDrills>動かすドリル：{0}</AWS_AlertDrills>
   <AWS_AlertFilth>掃除する汚れ：{0}</AWS_AlertFilth>
   <AWS_AlertWeathering>修復する風化した物：{0}</AWS_AlertWeathering>
+  <AWS_EarlyHarvestTip>これらの作物は寒さや死の灰で枯れるおそれがありますが、栽培担当は完全に育つまで収穫しません。ゲーム本来の「収穫」の指示を出せば、一部は収穫できます。</AWS_EarlyHarvestTip>
 
   <!-- Work tab: the What changed list -->
   <AWS_Changes>変更履歴</AWS_Changes>
@@ -108,29 +110,43 @@
   <!-- {0} is someone who does the job, such as "cook" -->
   <AWS_WhyMain>主担当の{0}です。</AWS_WhyMain>
   <AWS_WhyHelper>補助の{0}です。</AWS_WhyHelper>
+  <!-- {0} is the name of an inspiration, such as "Inspired surgery" -->
+  <AWS_WhyInspired>{0}がこの仕事に役立つため、優先して担当します。</AWS_WhyInspired>
   <AWS_WhyOwnTend>自己治療がオンなので、自分を治療できます。</AWS_WhyOwnTend>
   <AWS_WhyOwnTree>ガウランレンの木とつながっていて、本人だけが剪定できます。</AWS_WhyOwnTree>
+  <AWS_WhyOwnBill>この入植者だけに指定された加工の予定が待っています。</AWS_WhyOwnBill>
+  <AWS_WhySlaveBill>奴隷だけに指定された加工の予定が待っています。</AWS_WhySlaveBill>
+  <AWS_WhyMechanitorWork>メカニターにしかできない仕事が待っています。</AWS_WhyMechanitorWork>
+  <!-- {0} skill, {1} lowest and {2} highest level -->
+  <AWS_WhyCannotStart>待っている作業には{0}のレベル{1}～{2}が必要です。</AWS_WhyCannotStart>
   <!-- {0} such as "cook", {1} names -->
   <AWS_WhyMainIs>主担当の{0}：{1}。</AWS_WhyMainIs>
   <AWS_WhyAlsoMain>一緒に担当：{1}。</AWS_WhyAlsoMain>
   <AWS_WhyListFull>すでに他の仕事が{0}個あります。自動で割り当てる上限です。</AWS_WhyListFull>
+  <AWS_WhyWaitsForSkill>この仕事は、もっとずっと得意な入植者を待っています。</AWS_WhyWaitsForSkill>
+  <AWS_WhyLeftToInspired>今は意欲の高まっている入植者が担当するため、他の人は手を出しません。</AWS_WhyLeftToInspired>
   <!-- {0} skill, {1} level, then rank and number of colonists -->
   <AWS_WhySkillOnly>{0} {1}、この仕事ができる唯一の入植者です。</AWS_WhySkillOnly>
   <AWS_WhySkillBest>{0} {1}、入植者{2}人の中で最高です。</AWS_WhySkillBest>
   <AWS_WhySkillRank>{0} {1}、入植者{3}人中{2}位です。</AWS_WhySkillRank>
+  <AWS_WhySight>視覚が{0}%しかないため、この仕事の効率が落ちています。</AWS_WhySight>
   <!-- {0} colonist, {1} skill level, {2} such as "doctor" -->
   <AWS_WhyBest>最高は{0}（{1}）です。</AWS_WhyBest>
   <AWS_WhyBestManual>最高は{0}（{1}）ですが、優先度を自分で設定しています。</AWS_WhyBestManual>
-  <AWS_WhyBestAway>最高は{0}（{1}）ですが、睡眠中、徴兵中、または倒れています。</AWS_WhyBestAway>
+  <AWS_WhyBestAway>最高は{0}（{1}）ですが、今は働けません。</AWS_WhyBestAway>
+  <AWS_WhyBestSight>最高は{0}（{1}）ですが、視覚が{2}%しかありません。</AWS_WhyBestSight>
   <AWS_WhyBestElsewhere>最高は{0}（{1}）ですが、主担当の{2}です。</AWS_WhyBestElsewhere>
   <!-- {0} jobs, {1} how many more -->
   <AWS_WhyAfter>先にする仕事：{0}。</AWS_WhyAfter>
   <AWS_WhyAfterMore>先にする仕事：{0} 他{1}個。</AWS_WhyAfterMore>
   <AWS_WhyUrgentElsewhere>緊急の仕事があるため下げています：{0}。</AWS_WhyUrgentElsewhere>
+  <AWS_WhyUrgentIsOver>緊急の仕事が終わったばかりのため、最長1時間は2のままです。</AWS_WhyUrgentIsOver>
   <AWS_WhyProtected>一番得意な仕事に専念できるように下げています：{0}。</AWS_WhyProtected>
   <AWS_WhyChild>子供に向いた仕事です。</AWS_WhyChild>
   <AWS_WhyMechs>この仕事をするメカノイド：{0}。</AWS_WhyMechs>
   <AWS_WhyMechsCover>この仕事をするメカノイド：{0}、手は足りています。</AWS_WhyMechsCover>
+  <AWS_WhyRobots>この仕事をするメカノイドとロボット：{0}。</AWS_WhyRobots>
+  <AWS_WhyRobotsCover>この仕事をするメカノイドとロボット：{0}、手は足りています。</AWS_WhyRobotsCover>
   <AWS_WhyLearnedUp>これまでの固定により{0}%上がっています。</AWS_WhyLearnedUp>
   <AWS_WhyLearnedDown>これまでの固定により{0}%下がっています。</AWS_WhyLearnedDown>
   <AWS_WhyImportance>この仕事の重要度を{0}に設定しています（標準は{1}）。</AWS_WhyImportance>
@@ -160,7 +176,9 @@
   <AWS_WorkCells>除去するマス：{0}。</AWS_WorkCells>
   <AWS_WorkVehicles>作業待ちの車両：{0}。</AWS_WorkVehicles>
   <AWS_WorkTraps>再設置待ちの罠：{0}。</AWS_WorkTraps>
+  <AWS_WorkEntities>抑制する「存在」：{0}。</AWS_WorkEntities>
   <AWS_WorkOwn>特定の入植者にしかできないため、主担当はいません。</AWS_WorkOwn>
+  <AWS_WorkSpareTime>訓練用の標的：{0}。戦える入植者が空いた時間にここで訓練します。</AWS_WorkSpareTime>
   <AWS_WorkFuel>燃料が少ない：{0}。</AWS_WorkFuel>
   <AWS_WorkFuelCritical>燃料がほとんどない：{0}。</AWS_WorkFuelCritical>
   <AWS_WorkAmmo>弾薬が少ないタレット：{0}。</AWS_WorkAmmo>
@@ -174,6 +192,7 @@
   <AWS_WorkDrills>動かすドリル：{0}。</AWS_WorkDrills>
   <AWS_WorkBlight>枯病の植物：{0}。</AWS_WorkBlight>
   <AWS_WorkCut>伐採する植物：{0}。</AWS_WorkCut>
+  <AWS_WorkEarlyHarvest>早めに収穫する作物：{0}。</AWS_WorkEarlyHarvest>
   <AWS_WorkRipe>収穫期の作物：{0}。</AWS_WorkRipe>
   <AWS_WorkRipeAtRisk>危険な状態の収穫期の作物：{0}。</AWS_WorkRipeAtRisk>
   <AWS_WorkSow>種をまくマス：{0}。</AWS_WorkSow>
@@ -262,6 +281,7 @@
 
   <!-- Mod settings: job importance -->
   <AWS_JobsIntro>右に動かすとその仕事がコロニー全体でより重要になり、左に動かすと重要度が下がります。「戻す」ボタンがある仕事は標準の値ではありません。</AWS_JobsIntro>
+  <AWS_JobsZero>重要度を0にした仕事には補助が付きませんが、作業がある程度たまれば誰か一人が担当します。</AWS_JobsZero>
   <AWS_Search>検索</AWS_Search>
   <AWS_JobsReset>すべての仕事をリセット</AWS_JobsReset>
   <AWS_JobsResetConfirm>変更した仕事{0}個をすべて標準の重要度に戻しますか？\n\nすべてのセーブに適用され、元に戻せません。</AWS_JobsResetConfirm>

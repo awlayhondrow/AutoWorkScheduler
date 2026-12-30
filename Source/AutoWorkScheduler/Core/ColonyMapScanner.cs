@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
+using HarmonyLib;
 using RimWorld;
 using Verse;
+using Verse.AI;
 
 namespace AutoWorkScheduler
 {
@@ -11,6 +13,8 @@ namespace AutoWorkScheduler
         private const int SpoilingTicksThreshold = 90000; // 1.5 in-game days
         private const int CellCountIntervalTicks = 1250; // half an hour
         private const float ClearableDepth = 0.2f; // as in the game
+        private const float ColdWarningDegrees = 5f; // before the first crops die
+        private const float DailySwingDegrees = 14f; // from the coldest to the warmest hour, as in the game
 
         private static DesignationDef _cutPlantDef;
         private static DesignationDef _harvestPlantDef;
@@ -32,7 +36,11 @@ namespace AutoWorkScheduler
         private static WorkTypeDef _pollutionWork;
         private static WorkTypeDef _selfTendWork;
         private static WorkTypeDef _pruneWork;
+        private static WorkTypeDef _suppressWork;
+        private static WorkTypeDef _entityWork;
+        private static bool _onlyEntitiesWait;
         private static WorkTypeDef _rearmTrapWork;
+        private static WorkTypeDef _sowWork;
         private static DesignationDef _rearmTrapOrder;
         private static ThingRequest _hackables;
         private static readonly HashSet<Ideo> _wantedIdeos = new HashSet<Ideo>();
@@ -40,7 +48,11 @@ namespace AutoWorkScheduler
 
         private static readonly Dictionary<ThingDef, List<WorkTypeDef>> _billGiverWorkTypes = new Dictionary<ThingDef, List<WorkTypeDef>>(64);
         private static readonly HashSet<WorkTypeDef> _benchSeenWorks = new HashSet<WorkTypeDef>();
+        private static readonly List<(Building Bench, Bill Bill, WorkTypeDef Work)> _haulBills = new List<(Building, Bill, WorkTypeDef)>();
 
+        // Not known before the first scan, because other mods may still be loading.
+        private static bool? _foodCountIsPatched;
+        private static readonly Dictionary<ThingDef, bool> _defMatters = new Dictionary<ThingDef, bool>(128);
         private static readonly Dictionary<ThingDef, bool> _defHasRefuelable = new Dictionary<ThingDef, bool>(128);
         private static readonly Dictionary<ThingDef, bool> _defHasPowerTrader = new Dictionary<ThingDef, bool>(128);
         private static readonly Dictionary<ThingDef, bool> _defHasRottable = new Dictionary<ThingDef, bool>(128);
@@ -50,6 +62,9 @@ namespace AutoWorkScheduler
         private static readonly Dictionary<ThingDef, bool> _defCanDeteriorate = new Dictionary<ThingDef, bool>(128);
         private static readonly Dictionary<ThingDef, bool> _defIsCookedMeal = new Dictionary<ThingDef, bool>(64);
         private static readonly Dictionary<ThingDef, bool> _defIsCropGrower = new Dictionary<ThingDef, bool>(32);
+
+        /// <summary>The job of Misc. Training, if there is one.</summary>
+        internal static WorkTypeDef PracticeWork { get; private set; }
 
         private static bool _resolvedExternalDefs;
         private static WorkSplits _splits;
@@ -92,6 +107,12 @@ namespace AutoWorkScheduler
             _pollutionWork = OwnJobOfGiver("CleanClearPollution", NeedSensorKind.AreaClearing);
             _selfTendWork = OwnJobOfGiver("DoctorTendToSelf", NeedSensorKind.OwnTasks);
             _pruneWork = WorkOfGiver("PruneGauranlenTree");
+            _suppressWork = WorkOfGiver("ActivitySuppression");
+            // Complex Jobs moves this and everything else about entities with one option.
+            _entityWork = OwnJobOfGiver("InterrogatePrisoner", NeedSensorKind.DarkStudy);
+            _sowWork = WorkOfGiver("GrowerSow");
+            PracticeWork = OwnJobOfGiver("MiscTraining_CombatTraining", NeedSensorKind.SpareTime);
+            if (PracticeWork != null) ModBridges.ResolvePracticeTargets();
 
             ModBridges.ResolveOrders();
             // Builders and haulers can both do it. Counted once, for the builders.
@@ -101,6 +122,8 @@ namespace AutoWorkScheduler
             ModBridges.ResolveHospitality();
             ModBridges.ResolveFishing();
             VehicleBridge.Resolve();
+            CombatExtendedBridge.Resolve();
+            RobotBridge.Resolve();
 
             _billGiverWorkTypes.Clear();
             List<WorkGiverDef> allGivers = DefDatabase<WorkGiverDef>.AllDefsListForReading;
@@ -134,6 +157,13 @@ namespace AutoWorkScheduler
                 has = def.HasComp(compType);
                 cache[def] = has;
             }
+            return has;
+        }
+
+        // The game's scanners each have their own class, so HasComp does not find them.
+        private static bool DefHasScanner(ThingDef def)
+        {
+            if (!_defHasScanner.TryGetValue(def, out bool has)) _defHasScanner[def] = has = def.HasAssignableCompFrom(typeof(CompScanner));
             return has;
         }
 
@@ -287,6 +317,10 @@ namespace AutoWorkScheduler
             ScanStudiables(map, m);
             ScanCorpses(map, m);
             ScanSplitTasks(map, m);
+            CountHaulBills(map, m);
+            // Anyone may pick crops.
+            if (m.RipeCropCount > 0 && !m.Splits.Harvesting) m.AddStartableLevels(_sowWork, ColonyMapMetrics.AllLevels);
+            if (m.MechsToRepair > 0) AddMechanitors(map, _mechRepairWork, m);
 
             m.ConstructionTaskCount = map.listerThings.ThingsInGroup(ThingRequestGroup.Blueprint).Count
                                     + map.listerThings.ThingsInGroup(ThingRequestGroup.BuildingFrame).Count
@@ -294,12 +328,60 @@ namespace AutoWorkScheduler
             m.FilthCount = map.listerFilthInHomeArea.FilthInHomeArea.Count;
             m.PrisonerCount = map.mapPawns.PrisonersOfColonySpawnedCount;
             m.GuestsToTalkToCount = ModBridges.CountGuestsToTalkTo(map);
-            m.EdibleNutrition = map.resourceCounter.TotalHumanEdibleNutrition;
+            m.EdibleNutrition = HumanEdibleNutrition(map.resourceCounter);
             m.HasResearchProject = Find.ResearchManager.GetProject() != null;
             VehicleBridge.Scan(map, m);
             modTasks.Look(map, m);
+            ScanEntities(map, m);
             AssignMechs(map, m);
         }
+
+        /// <summary>
+        /// The same sum as the game's TotalHumanEdibleNutrition. That one also works out the nutrition of every food
+        /// there is none of, which took a tenth of a pass. If another mod changes it, it is asked after all.
+        /// </summary>
+        private static float HumanEdibleNutrition(ResourceCounter counter)
+        {
+            _foodCountIsPatched ??= Harmony.GetPatchInfo(AccessTools.PropertyGetter(typeof(ResourceCounter), nameof(ResourceCounter.TotalHumanEdibleNutrition))) != null;
+            if (_foodCountIsPatched.Value) return counter.TotalHumanEdibleNutrition;
+
+            float total = 0f;
+            foreach (KeyValuePair<ThingDef, int> counted in counter.AllCountedAmounts)
+                if (counted.Value != 0 && counted.Key.IsNutritionGivingIngestible && counted.Key.ingestible.HumanEdible)
+                    total += counted.Key.GetStatValueAbstract(StatDefOf.Nutrition) * counted.Value;
+            return total;
+        }
+
+        /// <summary>Entities that grow more active than the player allows. Call after everything else is counted for their job.</summary>
+        private static void ScanEntities(Map map, ColonyMapMetrics m)
+        {
+            _onlyEntitiesWait = false;
+            if (_suppressWork == null || !ModsConfig.AnomalyActive) return;
+            float otherNeed = ColonyNeedFormulas.EvaluateNeed(m, _suppressWork, WorkProfileRegistry.GetProfile(_suppressWork)?.sensor ?? NeedSensorKind.Generic, 1);
+
+            List<Thing> things = map.listerThings.ThingsInGroup(ThingRequestGroup.Suppressable);
+            for (int i = 0; i < things.Count; i++)
+            {
+                Thing entity = things[i] is Building_HoldingPlatform platform ? platform.HeldPawn : things[i];
+                CompActivity activity = entity?.TryGetComp<CompActivity>();
+                if (activity == null || things[i].IsForbidden(Faction.OfPlayer) || !ActivitySuppressionUtility.CanBeSuppressed(entity, considerMinActivity: false)) continue;
+                // Colonists go on until almost no activity is left. Losing the job would stop them halfway.
+                if (activity.ActivityLevel >= Math.Max(activity.suppressIfAbove, 0.05f) || IsBeingSuppressed(things[i], map)) m.AddEntity(_suppressWork);
+            }
+            _onlyEntitiesWait = m.EntitiesByWork.ContainsKey(_suppressWork) && otherNeed < WorkRoleSolver.CoverageNeedThreshold;
+        }
+
+        private static bool IsBeingSuppressed(Thing target, Map map)
+        {
+            List<Pawn> colonists = map.mapPawns.FreeColonistsSpawned;
+            for (int i = 0; i < colonists.Count; i++)
+                if (colonists[i].CurJobDef == JobDefOf.ActivitySuppression && colonists[i].CurJob.targetA.Thing == target) return true;
+            return false;
+        }
+
+        // Not for someone who is deaf to psychic powers, for example.
+        private static bool CanSuppress(Pawn pawn) =>
+            !StatDefOf.ActivitySuppressionRate.Worker.IsDisabledFor(pawn) && pawn.GetStatValue(StatDefOf.ActivitySuppressionRate) > 0f;
 
         /// <summary>
         /// Counts each working mech once, for the first job in its own order that has work left for one more.
@@ -307,35 +389,18 @@ namespace AutoWorkScheduler
         /// </summary>
         private static void AssignMechs(Map map, ColonyMapMetrics m)
         {
-            if (!ModsConfig.BiotechActive) return;
-            List<Pawn> mechs = map.mapPawns.SpawnedColonyMechs;
-            for (int i = 0; i < mechs.Count; i++)
+            // First, because robots have fewer jobs to choose from.
+            RobotBridge.Assign(map, m);
+            if (ModsConfig.BiotechActive)
             {
-                Pawn mech = mechs[i];
-                if (!TakesOrdersToWork(mech) || mech.IsCharging() || mech.IsSelfShutdown()) continue;
-
-                List<WorkTypeDef> jobs = mech.RaceProps.mechEnabledWorkTypes;
-                WorkTypeDef chosen = null;
-                int chosenRank = 0;
-                int chosenPriority = 0;
-                for (int j = 0; j < jobs.Count; j++)
+                List<Pawn> mechs = map.mapPawns.SpawnedColonyMechs;
+                for (int i = 0; i < mechs.Count; i++)
                 {
-                    WorkTypeDef job = jobs[j];
-                    int priority = PriorityOf(mech, job);
-                    if (priority <= 0) continue;
-                    WorkScheduleProfileDef profile = WorkProfileRegistry.GetProfile(job);
-                    if (!MechCoverage.CanStandIn(profile)) continue;
-
-                    int rank = MechCoverage.Rank(m, job, profile?.sensor ?? NeedSensorKind.Generic);
-                    // Between equals, the order in which the game lets the mech do them.
-                    bool better = chosen == null || rank > chosenRank
-                        || (rank == chosenRank && (priority < chosenPriority || (priority == chosenPriority && job.naturalPriority > chosen.naturalPriority)));
-                    if (!better) continue;
-                    chosen = job;
-                    chosenRank = rank;
-                    chosenPriority = priority;
+                    Pawn mech = mechs[i];
+                    if (!TakesOrdersToWork(mech) || mech.IsCharging() || mech.IsSelfShutdown()) continue;
+                    WorkTypeDef chosen = MechCoverage.BestJob(m, mech, mech.RaceProps.mechEnabledWorkTypes, PriorityOf, WorkProfileRegistry.GetProfile);
+                    if (chosen != null) m.MechsByWork[chosen] = m.MechsOn(chosen) + 1;
                 }
-                if (chosen != null) m.MechsByWork[chosen] = m.MechsOn(chosen) + 1;
             }
 
             m.KeptUpByMechs.RemoveWhere(work => m.MechsOn(work) == 0);
@@ -343,11 +408,12 @@ namespace AutoWorkScheduler
                 MechCoverage.Remember(m, work, WorkProfileRegistry.GetProfile(work)?.sensor ?? NeedSensorKind.Generic);
         }
 
-        /// <summary>Mechs that can do a job, also while they charge.</summary>
+        /// <summary>Mechs and robots that can do a job, also while they charge.</summary>
         internal static int CountMechsFor(Map map, WorkTypeDef work)
         {
-            if (!ModsConfig.BiotechActive || !MechCoverage.CanStandIn(WorkProfileRegistry.GetProfile(work))) return 0;
-            int count = 0;
+            if (!MechCoverage.CanStandIn(WorkProfileRegistry.GetProfile(work))) return 0;
+            int count = RobotBridge.CountFor(map, work);
+            if (!ModsConfig.BiotechActive) return count;
             List<Pawn> mechs = map.mapPawns.SpawnedColonyMechs;
             for (int i = 0; i < mechs.Count; i++)
                 if (TakesOrdersToWork(mechs[i]) && PriorityOf(mechs[i], work) > 0) count++;
@@ -388,7 +454,11 @@ namespace AutoWorkScheduler
                 else if (def == _rearmTrapOrder) m.AddTrap(_rearmTrapWork);
                 else if (def == DesignationDefOf.PaintBuilding || def == DesignationDefOf.PaintFloor
                     || def == DesignationDefOf.RemovePaintBuilding || def == DesignationDefOf.RemovePaintFloor) m.AddExtraTask(_paintWork);
-                else if (def == _cutPlantDef || def == _harvestPlantDef || def == _extractTreeDef) m.PlantCutCount++;
+                else if (def == _cutPlantDef || def == _harvestPlantDef || def == _extractTreeDef)
+                {
+                    m.PlantCutCount++;
+                    if (d.target.Thing is Plant plant && IsOrderedEarly(map, plant)) m.EarlyHarvestCount++;
+                }
                 else if (IsFloorOrder(def))
                 {
                     m.SmoothAndRemoveFloorCount++;
@@ -410,9 +480,9 @@ namespace AutoWorkScheduler
         internal static bool IsBaby(Pawn p) => p.DevelopmentalStage.Baby() || p.DevelopmentalStage.Newborn();
 
         // Babies always count as downed. As in the game, doctors only fetch the ones who need care,
-        // and carrying and feeding the others is Childcare work.
+        // and carrying and feeding the others is Childcare work. Nobody carries a mech, because the game has no bed for it.
         internal static bool NeedsRescue(Pawn p) =>
-            p.Downed && !p.InBed() && (!IsBaby(p) || HealthAIUtility.ShouldSeekMedicalRest(p));
+            p.Downed && !p.InBed() && !p.RaceProps.IsMechanoid && (!IsBaby(p) || HealthAIUtility.ShouldSeekMedicalRest(p));
 
         internal static bool IsHungry(Pawn p, float below) => p.needs?.food != null && p.needs.food.CurLevelPercentage < below;
 
@@ -432,8 +502,101 @@ namespace AutoWorkScheduler
 
         internal static bool IsFloorOrder(DesignationDef def) => def == _smoothFloorDef || def == _smoothWallDef || def == _removeFloorDef;
 
-        // Only counts when the game lets someone refill it. Mortars, for one, wait until the barrel is used up.
-        internal static bool IsAlmostEmpty(CompRefuelable refuel) => refuel.FuelPercentOfMax < 0.15f && refuel.ShouldAutoRefuelNow;
+        // As in the game, growers leave crops alone until they are fully grown.
+        internal static bool IsRipe(Plant plant) =>
+            plant.LifeStage == PlantLifeStage.Mature && plant.def.plant.autoHarvestable && plant.CanYieldNow() && !IsKeptFromCutting(plant);
+
+        /// <summary>Outside, not fully grown, and far enough that a Harvest order gets something.</summary>
+        private static bool IsUnfinishedCrop(Plant plant) =>
+            plant.LifeStage != PlantLifeStage.Mature && plant.CanYieldNow() && plant.def.plant.harvestTag == "Standard"
+            && !plant.Position.Roofed(plant.Map) && !IsKeptFromCutting(plant);
+
+        private static bool IsKeptFromCutting(Plant plant) => plant.TryGetComp<CompPlantPreventCutting>()?.PreventCutting == true;
+
+        /// <summary>Cold or toxic fallout is about to kill this crop outside, or already does.</summary>
+        private static bool UnfinishedCropsDie(Map map, ThingDef crop, float warningDegrees = ColdWarningDegrees)
+        {
+            PlantProperties plant = crop.plant;
+            return (plant.dieIfLeafless && map.mapTemperature.OutdoorTemp < plant.minGrowthTemperature + Plant.MaxLeaflessTemperatureOffset + warningDegrees)
+                || (plant.dieFromToxicFallout && HasToxicFallout(map));
+        }
+
+        // Once ordered, a warmer hour of the day does not make it less urgent, because the next night is cold again.
+        private static bool IsOrderedEarly(Map map, Plant plant) =>
+            IsUnfinishedCrop(plant) && (map.zoneManager.ZoneAt(plant.Position) as Zone_Growing)?.GetPlantDefToGrow() == plant.def
+            && UnfinishedCropsDie(map, plant.def, ColdWarningDegrees + DailySwingDegrees);
+
+        private static bool HasToxicFallout(Map map) =>
+            _toxicFalloutDef != null && map.gameConditionManager.ConditionIsActive(_toxicFalloutDef);
+
+        /// <summary>Every unfinished crop that is about to die and has no order yet.</summary>
+        internal static void FindUnfinishedCropsAtRisk(Map map, List<Plant> found)
+        {
+            EnsureExternalDefs();
+            found.Clear();
+            foreach (Zone zone in map.zoneManager.AllZones)
+            {
+                if (!(zone is Zone_Growing field)) continue;
+                ThingDef crop = field.GetPlantDefToGrow();
+                if (crop == null || !UnfinishedCropsDie(map, crop)) continue;
+                foreach (IntVec3 cell in field.cells)
+                {
+                    Plant plant = cell.GetPlant(map);
+                    if (plant != null && plant.def == crop && IsUnfinishedCrop(plant) && !map.designationManager.HasMapDesignationOn(plant)) found.Add(plant);
+                }
+            }
+        }
+
+        // Mortars, for one, wait until the barrel is used up. The game checks the automatic refuel switch apart from that.
+        private static bool WantsFuel(CompRefuelable refuel) =>
+            refuel.allowAutoRefuel && refuel.ShouldAutoRefuelNow && !refuel.parent.IsForbidden(Faction.OfPlayer) && IsInReach(refuel.parent);
+
+        private static bool IsLow(CompRefuelable refuel) => refuel.FuelPercentOfMax < 0.15f;
+
+        /// <summary>For the alert, so also when there is no fuel left to bring.</summary>
+        internal static bool IsAlmostEmpty(CompRefuelable refuel) => IsLow(refuel) && WantsFuel(refuel);
+
+        private static bool HasFuelOnMap(CompRefuelable refuel, Map map)
+        {
+            foreach (ThingDef fuel in refuel.Props.fuelFilter.AllowedThingDefs)
+            {
+                if (IsOnMap(fuel, map)) return true;
+            }
+            return false;
+        }
+
+        /// <summary>There is some that colonists may take.</summary>
+        internal static bool IsOnMap(ThingDef def, Map map) =>
+            map.listerThings.ThingsOfDef(def).Exists(t => !t.IsForbidden(Faction.OfPlayer) && !t.Fogged());
+
+        // As in the game: beer is ready, or there is wort and it is neither too cold nor too hot to fill the barrel.
+        private static bool HasWork(Building_FermentingBarrel barrel, Map map)
+        {
+            if (barrel.IsForbidden(Faction.OfPlayer)) return false;
+            if (barrel.Fermented) return IsInReach(barrel);
+            if (barrel.SpaceLeftForWort <= 0 || !IsOnMap(ThingDefOf.Wort, map)) return false;
+            CompProperties_TemperatureRuinable safe = barrel.def.GetCompProperties<CompProperties_TemperatureRuinable>();
+            float temperature = barrel.AmbientTemperature;
+            return (safe == null || (temperature >= safe.minSafeTemperature + 2f && temperature <= safe.maxSafeTemperature - 2f)) && IsInReach(barrel);
+        }
+
+        /// <summary>Some colonist can get there. Not when it is walled in, for example.</summary>
+        internal static bool IsInReach(Thing t)
+        {
+            List<Pawn> colonists = t.Map.mapPawns.FreeColonistsSpawned;
+            Pawn asked = null;
+            District place = null;
+            for (int i = 0; i < colonists.Count; i++)
+            {
+                Pawn c = colonists[i];
+                // Whoever the last one can walk to gets the same answer. That is quick to find out, a no is not.
+                if (asked != null && ((place != null && c.GetDistrict() == place) || asked.CanReach(c, PathEndMode.OnCell, Danger.Deadly))) continue;
+                if (c.CanReach(t, PathEndMode.Touch, Danger.Deadly)) return true;
+                asked = c;
+                place = c.GetDistrict();
+            }
+            return false;
+        }
 
         private static void ScanPawns(Map map, ColonyMapMetrics m)
         {
@@ -483,7 +646,7 @@ namespace AutoWorkScheduler
                     else if (p.RaceProps != null && p.RaceProps.IsMechanoid)
                     {
                         if (MechRepairUtility.CanRepair(p) && p.TryGetComp<CompMechRepairable>()?.autoRepair == true)
-                            m.AddExtraTask(_mechRepairWork);
+                            m.AddMechToRepair(_mechRepairWork);
                     }
                     else
                     {
@@ -512,37 +675,64 @@ namespace AutoWorkScheduler
             }
         }
 
+        /// <summary>Whether ScanBuildingsAndBills looks at buildings of this kind. Most of a base is walls and furniture.</summary>
+        private static bool DefMatters(Building b)
+        {
+            if (!_defMatters.TryGetValue(b.def, out bool matters))
+            {
+                matters = CombatExtendedBridge.IsTurret(b) || b.def.HasComp(typeof(CompRefuelable)) || b.def.HasComp(typeof(CompDeepDrill)) || DefHasScanner(b.def)
+                    || (PracticeWork != null && ModBridges.IsPracticeTarget(b)) || b is Building_FermentingBarrel || DefIsCropGrower(b.def) || b is IBillGiver;
+                _defMatters[b.def] = matters;
+            }
+            return matters;
+        }
+
         private static void ScanBuildingsAndBills(Map map, ColonyMapMetrics m)
         {
             List<Building> buildings = map.listerBuildings.allBuildingsColonist;
             m.ColonistBuildingCount = buildings.Count;
+            _haulBills.Clear();
+            ThingDef lastDef = null;
+            bool lastMatters = false;
 
             for (int i = 0; i < buildings.Count; i++)
             {
                 Building b = buildings[i];
                 if (!b.Spawned) continue;
+                if (b.def != lastDef)
+                {
+                    lastDef = b.def;
+                    lastMatters = DefMatters(b);
+                }
+                if (!lastMatters) continue;
 
-                if (DefHasCompCached(b.def, typeof(CompRefuelable), _defHasRefuelable))
+                // A turret that also takes fuel still counts once.
+                if (!CombatExtendedBridge.CountAmmo(b, map, m) && DefHasCompCached(b.def, typeof(CompRefuelable), _defHasRefuelable))
                 {
                     CompRefuelable refuel = b.GetComp<CompRefuelable>();
                     if (refuel != null)
                     {
+                        bool wantsFuel = WantsFuel(refuel);
+                        bool needsFuel = wantsFuel && HasFuelOnMap(refuel, map);
+                        if (wantsFuel && !needsFuel && IsLow(refuel)) m.EmptyWithoutFuelCount++;
                         if (b is Building_TurretGun)
                         {
                             m.TotalTurretRefuelableCount++;
-                            if (refuel.ShouldAutoRefuelNow) m.RearmNeededCount++;
-                            if (IsAlmostEmpty(refuel)) m.CriticalRearmCount++;
+                            if (needsFuel) m.RearmNeededCount++;
+                            if (needsFuel && IsLow(refuel)) m.CriticalRearmCount++;
                         }
                         else
                         {
                             m.TotalRefuelableCount++;
-                            if (refuel.ShouldAutoRefuelNow) m.RefuelNeededCount++;
-                            if (IsAlmostEmpty(refuel)) m.CriticalRefuelCount++;
+                            if (needsFuel) m.RefuelNeededCount++;
+                            if (needsFuel && IsLow(refuel)) m.CriticalRefuelCount++;
                         }
                     }
                 }
 
-                if (b is Building_FermentingBarrel barrel && (barrel.Fermented || barrel.SpaceLeftForWort > 0))
+                if (PracticeWork != null && ModBridges.IsPracticeTarget(b) && !b.IsForbidden(Faction.OfPlayer)) m.PracticeTargetCount++;
+
+                if (b is Building_FermentingBarrel barrel && HasWork(barrel, map))
                     m.AddExtraTask(_fermentWork);
 
                 if (m.ActiveDeepDrillCount < ColonyMapMetrics.MaxDrills && DefHasCompCached(b.def, typeof(CompDeepDrill), _defHasDeepDrill))
@@ -552,7 +742,7 @@ namespace AutoWorkScheduler
                         m.ActiveDeepDrillCount++;
                 }
 
-                if (m.ActiveScannerCount < ColonyMapMetrics.MaxScanners && DefHasCompCached(b.def, typeof(CompScanner), _defHasScanner))
+                if (m.ActiveScannerCount < ColonyMapMetrics.MaxScanners && DefHasScanner(b.def))
                 {
                     CompScanner scanner = b.GetComp<CompScanner>();
                     if (scanner != null && !b.IsForbidden(Faction.OfPlayer) && scanner.CanUseNow)
@@ -562,15 +752,16 @@ namespace AutoWorkScheduler
                 if (DefIsCropGrower(b.def) && b is Building_PlantGrower grower)
                 {
                     m.HasGrowingZone = true;
-                    if (m.RipeCropCount < ColonyMapMetrics.MaxRipeCropCap || m.SowableCellCount < ColonyMapMetrics.MaxSowableCellCap)
+                    ThingDef plantDef = grower.GetPlantDefToGrow();
+                    bool newLevels = plantDef != null && m.AddsStartableLevels(_sowWork, SowLevels(plantDef));
+                    if (!b.IsForbidden(Faction.OfPlayer)
+                        && (m.RipeCropCount < ColonyMapMetrics.MaxRipeCropCap || m.SowableCellCount < ColonyMapMetrics.MaxSowableCellCap || newLevels))
                     {
                         bool powerOn = !DefHasCompCached(b.def, typeof(CompPowerTrader), _defHasPowerTrader)
                             || (b.GetComp<CompPowerTrader>()?.PowerOn ?? true);
-                        ThingDef plantDef = grower.GetPlantDefToGrow();
                         bool canSowBasin = powerOn
                             && plantDef != null
-                            && !b.IsForbidden(Faction.OfPlayer)
-                            && m.SowableCellCount < ColonyMapMetrics.MaxSowableCellCap
+                            && (m.SowableCellCount < ColonyMapMetrics.MaxSowableCellCap || newLevels)
                             && PlantUtility.GrowthSeasonNow(b.Position, map, plantDef);
 
                         CellRect rect = b.OccupiedRect();
@@ -583,15 +774,17 @@ namespace AutoWorkScheduler
                                 if (plant != null)
                                 {
                                     if (m.RipeCropCount < ColonyMapMetrics.MaxRipeCropCap
-                                        && plant.HarvestableNow
-                                        && (plantDef == null || plant.def == plantDef))
+                                        && (plantDef == null || plant.def == plantDef)
+                                        && IsRipe(plant))
                                     {
                                         m.RipeCropCount++;
                                     }
                                 }
-                                else if (canSowBasin && m.SowableCellCount < ColonyMapMetrics.MaxSowableCellCap)
+                                else if (canSowBasin)
                                 {
-                                    m.SowableCellCount++;
+                                    if (newLevels) m.AddStartableLevels(_sowWork, SowLevels(plantDef));
+                                    newLevels = false;
+                                    if (m.SowableCellCount < ColonyMapMetrics.MaxSowableCellCap) m.SowableCellCount++;
                                 }
                             }
                         }
@@ -605,54 +798,200 @@ namespace AutoWorkScheduler
                         CompPowerTrader power = b.GetComp<CompPowerTrader>();
                         if (power != null && !power.PowerOn) continue;
                     }
+                    ScanBills(b, giver.BillStack.Bills, m);
+                }
+            }
+        }
 
-                    _benchSeenWorks.Clear();
-                    bool benchCountedUnspecified = false;
-                    List<Bill> bills = giver.BillStack.Bills;
-                    for (int bi = 0; bi < bills.Count; bi++)
+        private static void ScanBills(Building bench, List<Bill> bills, ColonyMapMetrics m)
+        {
+            _benchSeenWorks.Clear();
+            bool benchCountedUnspecified = false;
+            for (int bi = 0; bi < bills.Count; bi++)
+            {
+                Bill bill = bills[bi];
+                if (bill.suspended) continue;
+
+                WorkTypeDef req = ResolveBillWorkType(bench.def, bill);
+                NeedSensorKind sensor = WorkProfileRegistry.GetProfile(req)?.sensor ?? NeedSensorKind.Generic;
+                if (sensor == NeedSensorKind.Hauling || sensor == NeedSensorKind.GeneralHauling)
+                {
+                    _haulBills.Add((bench, bill, req));
+                    continue;
+                }
+
+                bool needMealCheck = !m.HasActiveMealBill && IsFreshMealDef(bill.recipe?.ProducedThingDef);
+                bool needBillWork;
+                if (req == null)
+                {
+                    needBillWork = !benchCountedUnspecified && m.UnspecifiedWorkBills < ColonyMapMetrics.MaxSharedBenches;
+                }
+                else
+                {
+                    bool seenOnBench = _benchSeenWorks.Contains(req);
+                    m.ActiveBenchesByWork.TryGetValue(req, out int existingBenches);
+                    needBillWork = !seenOnBench && existingBenches < ColonyMapMetrics.MaxBenchesPerWork;
+                }
+
+                // Who may do it. The other kinds of jobs have work that is not on a bench.
+                bool asksWho = bill.recipe != null && (sensor == NeedSensorKind.WorkTableBills || sensor == NeedSensorKind.Cooking);
+                int levels = asksWho ? LevelsFor(bill, req) : 0;
+                bool needLevels = asksWho && m.AddsStartableLevels(req, levels);
+                Pawn owner = asksWho ? bill.PawnRestriction : null;
+                bool needOwner = owner != null
+                    && (!m.OwnTasks.TryGetValue(new WorkCellKey(owner.thingIDNumber, req), out string known) || known == ColonyMapMetrics.SlaveBill)
+                    && !owner.WorkTypeIsDisabled(req) && bill.recipe.PawnSatisfiesSkillRequirements(owner);
+                bool forMechanitor = asksWho && IsForMechanitors(bill.recipe);
+                bool forSlaves = asksWho && bill.SlavesOnly && !forMechanitor;
+
+                if (!needMealCheck && !needBillWork && !needLevels && !needOwner && !forMechanitor && !forSlaves) continue;
+                if (!bill.ShouldDoNow()) continue;
+                // An endless one is always active. Without a body it must not hide who may do the other bills.
+                if (((needLevels && levels != 0) || forSlaves) && IsButchering(bill.recipe) && !HasSomethingFor(bench, bill, bench.Map))
+                {
+                    needLevels &= levels == 0;
+                    forSlaves = false;
+                }
+
+                if (needMealCheck) m.HasActiveMealBill = true;
+                if (needLevels) m.AddStartableLevels(req, levels);
+                if (needOwner) m.OwnTasks[new WorkCellKey(owner.thingIDNumber, req)] = "AWS_WhyOwnBill";
+                if (forMechanitor)
+                {
+                    m.MechanitorWork.Add(req);
+                    AddMechanitors(bench.Map, req, m, bill);
+                }
+                if (forSlaves) AddSlaves(bench.Map, req, m, bill);
+
+                if (needBillWork)
+                {
+                    if (req == null)
                     {
-                        Bill bill = bills[bi];
-                        if (bill.suspended) continue;
-
-                        WorkTypeDef req = ResolveBillWorkType(b.def, bill);
-                        bool needMealCheck = !m.HasActiveMealBill && IsFreshMealDef(bill.recipe?.ProducedThingDef);
-
-                        bool needBillWork;
-                        if (req == null)
-                        {
-                            needBillWork = !benchCountedUnspecified && m.UnspecifiedWorkBills < ColonyMapMetrics.MaxSharedBenches;
-                        }
-                        else
-                        {
-                            bool seenOnBench = _benchSeenWorks.Contains(req);
-                            m.ActiveBenchesByWork.TryGetValue(req, out int existingBenches);
-                            needBillWork = !seenOnBench && existingBenches < ColonyMapMetrics.MaxBenchesPerWork;
-                        }
-
-                        if (!needMealCheck && !needBillWork) continue;
-                        if (!bill.ShouldDoNow()) continue;
-
-                        if (needMealCheck) m.HasActiveMealBill = true;
-
-                        if (needBillWork)
-                        {
-                            if (req == null)
-                            {
-                                m.UnspecifiedWorkBills++;
-                                benchCountedUnspecified = true;
-                            }
-                            else
-                            {
-                                _benchSeenWorks.Add(req);
-                                m.ActiveBenchesByWork.TryGetValue(req, out int curBenches);
-                                m.ActiveBenchesByWork[req] = curBenches + 1;
-                                m.ActiveBillsByWork.TryGetValue(req, out int curBills);
-                                m.ActiveBillsByWork[req] = curBills + 1;
-                            }
-                        }
+                        m.UnspecifiedWorkBills++;
+                        benchCountedUnspecified = true;
+                    }
+                    else
+                    {
+                        _benchSeenWorks.Add(req);
+                        m.ActiveBenchesByWork.TryGetValue(req, out int curBenches);
+                        m.ActiveBenchesByWork[req] = curBenches + 1;
+                        m.ActiveBillsByWork.TryGetValue(req, out int curBills);
+                        m.ActiveBillsByWork[req] = curBills + 1;
                     }
                 }
             }
+        }
+
+        // As in the game.
+        private static bool IsForMechanitors(RecipeDef recipe) => recipe.mechanitorOnlyRecipe && ModsConfig.BiotechActive;
+
+        private static bool IsButchering(RecipeDef recipe) => recipe.specialProducts?.Contains(SpecialProductType.Butchery) == true;
+
+        /// <summary>Work that only mechanitors can do: repairing mechs, or a bill, when it is open to them.</summary>
+        private static void AddMechanitors(Map map, WorkTypeDef work, ColonyMapMetrics m, Bill bill = null)
+        {
+            List<Pawn> colonists = map.mapPawns.FreeColonistsSpawned;
+            for (int i = 0; i < colonists.Count; i++)
+            {
+                Pawn pawn = colonists[i];
+                if (!MechanitorUtility.IsMechanitor(pawn) || pawn.WorkTypeIsDisabled(work)) continue;
+                // The bill also knows who began it, and whether the bandwidth is enough.
+                if (bill != null && !(bill.recipe.PawnSatisfiesSkillRequirements(pawn) && bill.PawnAllowedToStartAnew(pawn))) continue;
+                m.OwnTasks.TryAdd(new WorkCellKey(pawn.thingIDNumber, work), "AWS_WhyMechanitorWork");
+            }
+        }
+
+        private static void AddSlaves(Map map, WorkTypeDef work, ColonyMapMetrics m, Bill bill)
+        {
+            List<Pawn> colonists = map.mapPawns.FreeColonistsSpawned;
+            for (int i = 0; i < colonists.Count; i++)
+            {
+                Pawn pawn = colonists[i];
+                if (pawn.IsSlave && !pawn.WorkTypeIsDisabled(work) && bill.recipe.PawnSatisfiesSkillRequirements(pawn) && bill.PawnAllowedToStartAnew(pawn))
+                    m.OwnTasks.TryAdd(new WorkCellKey(pawn.thingIDNumber, work), ColonyMapMetrics.SlaveBill);
+            }
+        }
+
+        /// <summary>The skill levels that may start a bill. None when it is for certain colonists, for slaves or for mechs.</summary>
+        private static int LevelsFor(Bill bill, WorkTypeDef work)
+        {
+            if (bill.PawnRestriction != null || bill.SlavesOnly || bill.MechsOnly || IsForMechanitors(bill.recipe)) return 0;
+            SkillDef skill = bill.recipe.workSkill;
+            // The level of a colonist at a job is only known for the skill of that job.
+            if (skill == null || work.relevantSkills.Count != 1 || work.relevantSkills[0] != skill) return ColonyMapMetrics.AllLevels;
+
+            int lowest = bill.allowedSkillRange.min;
+            List<SkillRequirement> required = bill.recipe.skillRequirements;
+            for (int i = 0; required != null && i < required.Count; i++)
+                if (required[i].skill == skill) lowest = Math.Max(lowest, required[i].minLevel);
+            return ColonyMapMetrics.Levels(lowest, bill.allowedSkillRange.max);
+        }
+
+        private static int SowLevels(ThingDef crop) => ColonyMapMetrics.Levels(crop.plant.sowMinSkill, 20);
+
+        /// <summary>
+        /// Bills to cremate or burn something. An endless one is always active, so it only counts with something to burn,
+        /// and that is only looked up when there is little else to haul.
+        /// </summary>
+        private static void CountHaulBills(Map map, ColonyMapMetrics m)
+        {
+            Building counted = null;
+            for (int i = 0; i < _haulBills.Count; i++)
+            {
+                (Building bench, Bill bill, WorkTypeDef work) = _haulBills[i];
+                if (bench == counted) continue;
+                m.ActiveBenchesByWork.TryGetValue(work, out int benches);
+                if (benches >= ColonyMapMetrics.MaxBenchesPerWork) continue;
+                if (benches == 0)
+                {
+                    NeedSensorKind sensor = WorkProfileRegistry.GetProfile(work).sensor;
+                    if (ColonyNeedFormulas.NeedFromScan(m, work, sensor, map.mapPawns.FreeColonistsSpawnedCount) >= ColonyNeedFormulas.HaulBillNeed) continue;
+                }
+                if (!bill.ShouldDoNow() || !HasSomethingFor(bench, bill, map)) continue;
+                m.ActiveBenchesByWork[work] = benches + 1;
+                counted = bench;
+            }
+            _haulBills.Clear();
+        }
+
+        // The last body is on its way to the bench.
+        private static bool IsBeingDone(Building bench, Bill bill, Map map) =>
+            map.reservationManager.TryGetReserver(bench, Faction.OfPlayer, out Pawn worker) && worker.CurJob?.bill == bill;
+
+        private static bool HasSomethingFor(Building bench, Bill bill, Map map)
+        {
+            if (IsBeingDone(bench, bill, map)) return true;
+            float radius = bill.ingredientSearchRadius * bill.ingredientSearchRadius;
+            List<IngredientCount> ingredients = bill.recipe.ingredients;
+            for (int i = 0; i < ingredients.Count; i++)
+            {
+                ThingFilter filter = ingredients[i].filter;
+                if (IsButchering(bill.recipe))
+                {
+                    if (AnyFor(map.listerThings.ThingsInGroup(ThingRequestGroup.Corpse), filter, bench, bill, radius)) return true;
+                    continue;
+                }
+                // Kind by kind: going through everything that can be hauled is slow when nothing fits.
+                foreach (ThingDef def in KindsIn(filter))
+                    if (AnyFor(map.listerThings.ThingsMatching(ThingRequest.ForDef(def)), filter, bench, bill, radius)) return true;
+                if (AnyFor(map.listerThings.ThingsInGroup(ThingRequestGroup.MinifiedThing), filter, bench, bill, radius)) return true;
+            }
+            return false;
+        }
+
+        // The game hands out its own set. Going through it as a set needs no extra memory.
+        private static HashSet<ThingDef> KindsIn(ThingFilter filter) =>
+            filter.AllowedThingDefs as HashSet<ThingDef> ?? new HashSet<ThingDef>(filter.AllowedThingDefs);
+
+        private static bool AnyFor(List<Thing> things, ThingFilter filter, Building bench, Bill bill, float radius)
+        {
+            for (int j = 0; j < things.Count; j++)
+            {
+                Thing t = things[j];
+                if (t.Spawned && !t.IsForbidden(Faction.OfPlayer) && (t.Position - bench.Position).LengthHorizontalSquared < radius
+                    && filter.Allows(t) && bill.IsFixedOrAllowedIngredient(t)) return true;
+            }
+            return false;
         }
 
         private static void ScanCriticalRepairs(Map map, ColonyMapMetrics m)
@@ -696,6 +1035,7 @@ namespace AutoWorkScheduler
                 }
             }
 
+            if (_entityWork != null && ModsConfig.AnomalyActive) CountEntityTasks(map, m);
             if (_mergeWork != null) CountMerges(map, m);
             if (_snowWork != null || _pollutionWork != null) CountCells(map, m);
 
@@ -717,6 +1057,36 @@ namespace AutoWorkScheduler
                 }
             }
         }
+
+        /// <summary>Prisoners to question, and entities to move, execute or release.</summary>
+        private static void CountEntityTasks(Map map, ColonyMapMetrics m)
+        {
+            List<Pawn> prisoners = map.mapPawns.PrisonersOfColonySpawned;
+            for (int i = 0; i < prisoners.Count; i++)
+                if (prisoners[i].guest?.IsInteractionEnabled(PrisonerInteractionModeDefOf.Interrogate) == true) m.AddExtraTask(_entityWork);
+
+            List<Thing> platforms = map.listerThings.ThingsInGroup(ThingRequestGroup.EntityHolder);
+            for (int i = 0; i < platforms.Count; i++)
+            {
+                CompHoldingPlatformTarget held = (platforms[i] as Building_HoldingPlatform)?.HeldPawn?.TryGetComp<CompHoldingPlatformTarget>();
+                if (held == null || platforms[i].IsForbidden(Faction.OfPlayer)) continue;
+                if (held.containmentMode == EntityContainmentMode.Execute || held.containmentMode == EntityContainmentMode.Release || IsToBeMoved(held))
+                    m.AddExtraTask(_entityWork);
+            }
+
+            List<Thing> loose = map.listerThings.ThingsInGroup(ThingRequestGroup.HoldingPlatformTarget);
+            for (int i = 0; i < loose.Count; i++)
+                if (IsToBeMoved(loose[i].TryGetComp<CompHoldingPlatformTarget>())) m.AddExtraTask(_entityWork);
+
+            // On the way there. Losing the job would make the colonist drop it.
+            List<Pawn> colonists = map.mapPawns.FreeColonistsSpawned;
+            for (int i = 0; i < colonists.Count; i++)
+                if (IsToBeMoved(colonists[i].carryTracker?.CarriedThing?.TryGetComp<CompHoldingPlatformTarget>())) m.AddExtraTask(_entityWork);
+        }
+
+        private static bool IsToBeMoved(CompHoldingPlatformTarget entity) =>
+            entity?.targetHolder != null && entity.targetHolder != entity.HeldPlatform
+            && !entity.targetHolder.Destroyed && entity.EntityHolder?.HeldPawn == null;
 
         // One for every partial stack that fits onto another one in the same storage.
         private static void CountMerges(Map map, ColonyMapMetrics m)
@@ -763,11 +1133,27 @@ namespace AutoWorkScheduler
 
         /// <summary>
         /// Colonists convert prisoners only to their own ideoligion, and park only vehicles they may drive.
+        /// Only mechanitors repair and build mechs, and some colonists cannot suppress entities.
         /// For every other job, this is always true.
         /// </summary>
         internal static bool CanDoWaitingWork(Pawn pawn, WorkTypeDef work, ColonyMapMetrics m) =>
             (work != _convertWork || _wantedIdeos.Contains(pawn.Ideo))
-            && (work != m.LimitedWork || m.AbleToPark.Contains(pawn.thingIDNumber));
+            && (work != m.LimitedWork || m.AbleToPark.Contains(pawn.thingIDNumber))
+            && (m.MechanitorWork.Count == 0 || !m.MechanitorWork.Contains(work) || m.OwnTasks.ContainsKey(new WorkCellKey(pawn.thingIDNumber, work))
+                || !m.OnlyForMechanitors(work, WorkProfileRegistry.GetProfile(work)?.sensor ?? NeedSensorKind.Generic))
+            && (!_onlyEntitiesWait || work != _suppressWork || CanSuppress(pawn));
+
+        /// <summary>
+        /// Whether a bill or a field that is waiting is open to this colonist. For choosing who does a job:
+        /// nobody loses one over it, because something they may do can come up at any time.
+        /// </summary>
+        internal static bool CanStart(Pawn pawn, WorkTypeDef work, ColonyMapMetrics m) =>
+            !m.StartableLevels.ContainsKey(work) || m.CanStart(pawn.thingIDNumber, work, (int)(pawn.skills?.AverageOfRelevantSkillsFor(work) ?? 0f));
+
+        internal static bool CanTake(Pawn pawn, WorkTypeDef work, ColonyMapMetrics m, float averageSkill) =>
+            CanDoWaitingWork(pawn, work, m) && (!m.StartableLevels.ContainsKey(work) || m.CanStart(pawn.thingIDNumber, work, (int)averageSkill));
+
+        internal static bool CanTake(Pawn pawn, WorkTypeDef work, ColonyMapMetrics m) => CanDoWaitingWork(pawn, work, m) && CanStart(pawn, work, m);
 
         private static void ScanHaulables(Map map, ColonyMapMetrics m)
         {
@@ -837,6 +1223,16 @@ namespace AutoWorkScheduler
             }
         }
 
+        /// <summary>The game asks the same before it sends anyone: the right bench, with power and its add-ons.</summary>
+        internal static bool HasUsableResearchBench(Map map)
+        {
+            ResearchProjectDef project = Find.ResearchManager.GetProject();
+            List<Thing> benches = map.listerThings.ThingsInGroup(ThingRequestGroup.ResearchBench);
+            for (int i = 0; i < benches.Count; i++)
+                if (benches[i] is Building_ResearchBench bench && bench.Faction == Faction.OfPlayer && project.CanBeResearchedAt(bench, ignoreResearchBenchPowerStatus: false)) return true;
+            return false;
+        }
+
         // The game's own list: buildings, items, and entities held on platforms.
         private static void ScanStudiables(Map map, ColonyMapMetrics m)
         {
@@ -864,8 +1260,7 @@ namespace AutoWorkScheduler
 
         private static void ScanGrowingZones(Map map, ColonyMapMetrics m)
         {
-            bool outdoorCropThreat = map.mapTemperature.OutdoorTemp < 1f
-                || (_toxicFalloutDef != null && map.gameConditionManager.ConditionIsActive(_toxicFalloutDef));
+            bool outdoorCropThreat = map.mapTemperature.OutdoorTemp < 1f || HasToxicFallout(map);
 
             List<Zone> zones = map.zoneManager.AllZones;
             for (int i = 0; i < zones.Count; i++)
@@ -874,15 +1269,18 @@ namespace AutoWorkScheduler
                 if (!(zones[i] is Zone_Growing grow)) continue;
                 m.HasGrowingZone = true;
 
-                if (m.RipeCropCount >= ColonyMapMetrics.MaxRipeCropCap && m.SowableCellCount >= ColonyMapMetrics.MaxSowableCellCap)
+                ThingDef plantDef = grow.GetPlantDefToGrow();
+                bool unfinishedDie = plantDef != null && UnfinishedCropsDie(map, plantDef);
+                bool allowSow = grow.allowSow && plantDef != null;
+                // Once enough empty tiles are counted, a field still matters when other colonists may sow it.
+                bool newLevels = allowSow && m.AddsStartableLevels(_sowWork, SowLevels(plantDef));
+                if (!unfinishedDie && !newLevels && m.RipeCropCount >= ColonyMapMetrics.MaxRipeCropCap && m.SowableCellCount >= ColonyMapMetrics.MaxSowableCellCap)
                     continue;
 
-                ThingDef plantDef = grow.GetPlantDefToGrow();
                 List<IntVec3> cells = grow.cells;
                 if (cells.Count == 0) continue;
 
                 bool zoneUnroofed = !cells[0].Roofed(map);
-                bool allowSow = grow.allowSow && plantDef != null;
                 bool unroofedSeasonOk = !allowSow || !zoneUnroofed || PlantUtility.GrowthSeasonNow(cells[0], map, plantDef);
                 int stride = cells.Count > 250 ? 2 : 1;
 
@@ -892,21 +1290,28 @@ namespace AutoWorkScheduler
                     Plant plant = c.GetPlant(map);
                     if (plant != null)
                     {
-                        if (plant.HarvestableNow && (plantDef == null || plant.def == plantDef))
+                        if (plantDef != null && plant.def != plantDef) continue;
+                        if (IsRipe(plant))
                         {
                             m.RipeCropCount += stride;
                             if (outdoorCropThreat && !c.Roofed(map))
                                 m.ThreatenedRipeCropCount += stride;
 
-                            if (m.RipeCropCount >= ColonyMapMetrics.MaxRipeCropCap && m.SowableCellCount >= ColonyMapMetrics.MaxSowableCellCap)
+                            if (!unfinishedDie && !newLevels && m.RipeCropCount >= ColonyMapMetrics.MaxRipeCropCap && m.SowableCellCount >= ColonyMapMetrics.MaxSowableCellCap)
                                 break;
                         }
+                        else if (unfinishedDie && IsUnfinishedCrop(plant) && !map.designationManager.HasMapDesignationOn(plant))
+                        {
+                            m.UnfinishedCropsAtRiskCount = Math.Min(ColonyMapMetrics.MaxRipeCropCap, m.UnfinishedCropsAtRiskCount + stride);
+                        }
                     }
-                    else if (allowSow && m.SowableCellCount < ColonyMapMetrics.MaxSowableCellCap)
+                    else if (allowSow && (newLevels || m.SowableCellCount < ColonyMapMetrics.MaxSowableCellCap))
                     {
                         bool canGrow = zoneUnroofed ? unroofedSeasonOk : PlantUtility.GrowthSeasonNow(c, map, plantDef);
-                        if (canGrow && c.GetEdifice(map) == null)
-                            m.SowableCellCount += stride;
+                        if (!canGrow || c.GetEdifice(map) != null) continue;
+                        if (newLevels) m.AddStartableLevels(_sowWork, SowLevels(plantDef));
+                        newLevels = false;
+                        if (m.SowableCellCount < ColonyMapMetrics.MaxSowableCellCap) m.SowableCellCount += stride;
                     }
                 }
             }

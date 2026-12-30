@@ -51,8 +51,9 @@ namespace AutoWorkScheduler
             if (m.EdibleNutrition <= pop * 1.5f) Urgent("AWS_AlertHuntingFoodLow", m.HuntCount);
             Urgent("AWS_AlertSpoiling", m.SpoilingHaulCount, ColonyMapMetrics.MaxUrgentHaulScan);
             Urgent("AWS_AlertRipeCropsAtRisk", m.ThreatenedRipeCropCount, ColonyMapMetrics.MaxRipeCropCap);
+            Urgent("AWS_AlertUnfinishedCrops", m.UnfinishedCropsAtRiskCount, ColonyMapMetrics.MaxRipeCropCap);
             Urgent("AWS_AlertLooseAnimals", m.RoamingAnimalCount);
-            Urgent("AWS_AlertLowFuel", m.CriticalRefuelCount + m.CriticalRearmCount);
+            Urgent("AWS_AlertLowFuel", m.CriticalRefuelCount + m.CriticalRearmCount + m.EmptyWithoutFuelCount);
             Urgent("AWS_AlertRepairs", m.CriticalRepairCount, ColonyMapMetrics.MaxCriticalRepairs);
 
             if (mealsLow && !mealsCritical) alerts.Add(new ColonyAlert("AWS_AlertMealsLow", m.FreshMealCount, false));
@@ -73,5 +74,13 @@ namespace AutoWorkScheduler
         /// <summary>Less than a day of fresh meals while a meal bill is waiting.</summary>
         public static bool MealsLow(ColonyMapMetrics m, int colonistCount) =>
             m.HasActiveMealBill && m.FreshMealNutrition < Math.Max(1, colonistCount) * 1.2f;
+
+        /// <summary>Food is too short to wait for a good cook. Pass the last answer in before, so it does not change back and forth.</summary>
+        public static bool AnyCookWillDo(ColonyMapMetrics m, int colonistCount, bool before)
+        {
+            int pop = Math.Max(1, colonistCount);
+            return m.EdibleNutrition <= pop * (before ? 2f : 1.2f)
+                || (m.HasActiveMealBill && m.FreshMealNutrition < pop * (before ? 1.2f : 0.45f));
+        }
     }
 }

@@ -41,6 +41,7 @@
   <AWS_AlertHuntingFoodLow>Wenig Nahrung, Tiere zu jagen: {0}</AWS_AlertHuntingFoodLow>
   <AWS_AlertSpoiling>Verdirbt bald: {0}</AWS_AlertSpoiling>
   <AWS_AlertRipeCropsAtRisk>Reife Nutzpflanzen in Gefahr: {0}</AWS_AlertRipeCropsAtRisk>
+  <AWS_AlertUnfinishedCrops>Unreife Nutzpflanzen in Gefahr: {0}</AWS_AlertUnfinishedCrops>
   <AWS_AlertLooseAnimals>Entlaufene Tiere: {0}</AWS_AlertLooseAnimals>
   <AWS_AlertLowFuel>Wenig Brennstoff oder Munition: {0}</AWS_AlertLowFuel>
   <AWS_AlertRepairs>Dringende Reparaturen: {0}</AWS_AlertRepairs>
@@ -53,6 +54,7 @@
   <AWS_AlertDrills>Zu bedienende Bohrer: {0}</AWS_AlertDrills>
   <AWS_AlertFilth>Schmutz zu putzen: {0}</AWS_AlertFilth>
   <AWS_AlertWeathering>Verwittertes wiederherzustellen: {0}</AWS_AlertWeathering>
+  <AWS_EarlyHarvestTip>Frost oder giftiger Fallout kann diese Pflanzen vernichten, und geerntet wird normalerweise erst, wenn sie ausgewachsen sind. Mit dem normalen Befehl „Ernten“ rettest du einen Teil davon.</AWS_EarlyHarvestTip>
 
   <!-- Work tab: the What changed list -->
   <AWS_Changes>Änderungen</AWS_Changes>
@@ -108,29 +110,43 @@
   <!-- {0} is someone who does the job, such as "cook" -->
   <AWS_WhyMain>Hauptkraft ({0}).</AWS_WhyMain>
   <AWS_WhyHelper>Zusätzliche Hilfskraft ({0}).</AWS_WhyHelper>
+  <!-- {0} is the name of an inspiration, such as "Inspired surgery" -->
+  <AWS_WhyInspired>Eine Inspiration hilft dabei ({0}), deshalb hat diese Person Vorrang.</AWS_WhyInspired>
   <AWS_WhyOwnTend>Selbstbehandlung ist an, also Behandlung eigener Wunden möglich.</AWS_WhyOwnTend>
   <AWS_WhyOwnTree>Mit einem Gauranlenbaum verbunden, den sonst niemand beschneiden kann.</AWS_WhyOwnTree>
+  <AWS_WhyOwnBill>Ein wartender Auftrag ist nur für diese Person.</AWS_WhyOwnBill>
+  <AWS_WhySlaveBill>Ein wartender Auftrag ist nur für Sklaven.</AWS_WhySlaveBill>
+  <AWS_WhyMechanitorWork>Es wartet Arbeit, die nur ein Mechanitor erledigen kann.</AWS_WhyMechanitorWork>
+  <!-- {0} skill, {1} lowest and {2} highest level -->
+  <AWS_WhyCannotStart>Die wartende Arbeit verlangt {0} auf Stufe {1} bis {2}.</AWS_WhyCannotStart>
   <!-- {0} such as "cook", {1} names -->
   <AWS_WhyMainIs>Hauptkraft ({0}): {1}.</AWS_WhyMainIs>
   <AWS_WhyAlsoMain>Zusammen mit {1}.</AWS_WhyAlsoMain>
   <AWS_WhyListFull>Hat schon {0} andere Arbeiten, mehr vergibt Auto nicht.</AWS_WhyListFull>
+  <AWS_WhyWaitsForSkill>Diese Arbeit wartet auf jemanden, der sie viel besser kann.</AWS_WhyWaitsForSkill>
+  <AWS_WhyLeftToInspired>Das übernimmt gerade jemand mit einer passenden Inspiration, deshalb halten sich alle anderen zurück.</AWS_WhyLeftToInspired>
   <!-- {0} skill, {1} level, then rank and number of colonists -->
   <AWS_WhySkillOnly>{0} {1}, sonst kann das niemand.</AWS_WhySkillOnly>
   <AWS_WhySkillBest>{0} {1}, bester Wert von {2} Kolonisten.</AWS_WhySkillBest>
   <AWS_WhySkillRank>{0} {1}, Platz {2} von {3} Kolonisten.</AWS_WhySkillRank>
+  <AWS_WhySight>Hat nur {0}% Sehkraft und kann das deshalb schlechter.</AWS_WhySight>
   <!-- {0} colonist, {1} skill level, {2} such as "doctor" -->
   <AWS_WhyBest>Am besten ist {0} ({1}).</AWS_WhyBest>
   <AWS_WhyBestManual>Am besten ist {0} ({1}), aber diese Prioritäten legst du fest.</AWS_WhyBestManual>
-  <AWS_WhyBestAway>Am besten ist {0} ({1}) – gerade schlafend, eingezogen oder am Boden.</AWS_WhyBestAway>
+  <AWS_WhyBestAway>{0} ({1}) ist am besten, kann aber gerade nicht arbeiten.</AWS_WhyBestAway>
+  <AWS_WhyBestSight>{0} ({1}) ist am besten, hat aber nur {2}% Sehkraft.</AWS_WhyBestSight>
   <AWS_WhyBestElsewhere>Am besten ist {0} ({1}), ist aber schon Hauptkraft ({2}).</AWS_WhyBestElsewhere>
   <!-- {0} jobs, {1} how many more -->
   <AWS_WhyAfter>Macht zuerst: {0}.</AWS_WhyAfter>
   <AWS_WhyAfterMore>Macht zuerst: {0} und {1} weitere.</AWS_WhyAfterMore>
   <AWS_WhyUrgentElsewhere>Niedriger, weil {0} dringend ist.</AWS_WhyUrgentElsewhere>
+  <AWS_WhyUrgentIsOver>Bleibt bis zu einer Stunde auf 2, weil dringende Arbeit gerade erst vorbei ist.</AWS_WhyUrgentIsOver>
   <AWS_WhyProtected>Niedriger, damit Zeit für die beste Arbeit bleibt: {0}.</AWS_WhyProtected>
   <AWS_WhyChild>Gute Arbeit für ein Kind.</AWS_WhyChild>
   <AWS_WhyMechs>Mechs bei dieser Arbeit: {0}.</AWS_WhyMechs>
   <AWS_WhyMechsCover>Mechs bei dieser Arbeit: {0}, das reicht aus.</AWS_WhyMechsCover>
+  <AWS_WhyRobots>Mechs und Roboter bei dieser Arbeit: {0}.</AWS_WhyRobots>
+  <AWS_WhyRobotsCover>Mechs und Roboter bei dieser Arbeit: {0}, das reicht aus.</AWS_WhyRobotsCover>
   <AWS_WhyLearnedUp>Deine früheren Fixierungen erhöhen das um {0}%.</AWS_WhyLearnedUp>
   <AWS_WhyLearnedDown>Deine früheren Fixierungen senken das um {0}%.</AWS_WhyLearnedDown>
   <AWS_WhyImportance>Du hast die Wichtigkeit dieser Arbeit auf {0} gesetzt (normal ist {1}).</AWS_WhyImportance>
@@ -160,7 +176,9 @@
   <AWS_WorkCells>Felder zu räumen: {0}.</AWS_WorkCells>
   <AWS_WorkVehicles>Wartende Fahrzeuge: {0}.</AWS_WorkVehicles>
   <AWS_WorkTraps>Fallen zum Scharfmachen: {0}.</AWS_WorkTraps>
+  <AWS_WorkEntities>Entitäten zum Unterdrücken: {0}.</AWS_WorkEntities>
   <AWS_WorkOwn>Das können nur bestimmte Kolonisten, daher gibt es keine Hauptkraft.</AWS_WorkOwn>
+  <AWS_WorkSpareTime>Übungsziele: {0}. Wer kämpfen kann, übt hier in der freien Zeit.</AWS_WorkSpareTime>
   <AWS_WorkFuel>Wenig Brennstoff: {0}.</AWS_WorkFuel>
   <AWS_WorkFuelCritical>Fast kein Brennstoff mehr: {0}.</AWS_WorkFuelCritical>
   <AWS_WorkAmmo>Geschütze mit wenig Munition: {0}.</AWS_WorkAmmo>
@@ -174,6 +192,7 @@
   <AWS_WorkDrills>Zu bedienende Bohrer: {0}.</AWS_WorkDrills>
   <AWS_WorkBlight>Kranke Pflanzen: {0}.</AWS_WorkBlight>
   <AWS_WorkCut>Zu schneidende Pflanzen: {0}.</AWS_WorkCut>
+  <AWS_WorkEarlyHarvest>Früh zu erntende Pflanzen: {0}.</AWS_WorkEarlyHarvest>
   <AWS_WorkRipe>Reife Nutzpflanzen: {0}.</AWS_WorkRipe>
   <AWS_WorkRipeAtRisk>Reife Nutzpflanzen in Gefahr: {0}.</AWS_WorkRipeAtRisk>
   <AWS_WorkSow>Zu säende Felder: {0}.</AWS_WorkSow>
@@ -262,6 +281,7 @@
 
   <!-- Mod settings: job importance -->
   <AWS_JobsIntro>Ziehe nach rechts, damit eine Arbeit für die ganze Kolonie wichtiger wird, oder nach links, damit sie weniger wichtig wird. Arbeiten mit dem Button „Rückgängig“ haben nicht ihren normalen Wert.</AWS_JobsIntro>
+  <AWS_JobsZero>Eine Arbeit mit Wichtigkeit 0 bekommt keine Hilfskräfte, aber jemand erledigt sie trotzdem, sobald genug zu tun ist.</AWS_JobsZero>
   <AWS_Search>Suchen</AWS_Search>
   <AWS_JobsReset>Alle Arbeiten zurücksetzen</AWS_JobsReset>
   <AWS_JobsResetConfirm>Alle geänderten Arbeiten ({0}) auf ihre normale Wichtigkeit zurücksetzen?\n\nDas gilt für alle deine Spielstände und lässt sich nicht rückgängig machen.</AWS_JobsResetConfirm>

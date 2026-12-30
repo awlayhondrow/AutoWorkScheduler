@@ -125,6 +125,7 @@ namespace AutoWorkScheduler
 
             if (_stateVersion < 1) MigrateLegacyMaps(homeStates, otherStates);
             _stateVersion = CurrentStateVersion;
+            _pins.RestorePinnedNumbers();
         }
 
         internal void MigrateLegacyMaps(List<LegacyMapState> homeStates, List<LegacyMapState> otherStates)

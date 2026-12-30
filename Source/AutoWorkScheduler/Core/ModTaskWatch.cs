@@ -125,7 +125,11 @@ namespace AutoWorkScheduler
             if (!_isIdle.TryGetValue(work, out bool idle))
             {
                 NeedSensorKind sensor = WorkProfileRegistry.GetProfile(work)?.sensor ?? NeedSensorKind.Generic;
-                idle = ColonyNeedFormulas.NeedFromScan(m, work, sensor, colonistCount) < WorkRoleSolver.CoverageNeedThreshold;
+                // Practice never runs out, so it would always look like a waiting task.
+                // Work for a mechanitor alone says nothing about the other colonists.
+                idle = sensor != NeedSensorKind.SpareTime
+                    && (m.OnlyForMechanitors(work, sensor)
+                        || ColonyNeedFormulas.NeedFromScan(m, work, sensor, colonistCount) < WorkRoleSolver.CoverageNeedThreshold);
                 _isIdle[work] = idle;
             }
             return idle && work.workGiversByPriority.Contains(def);

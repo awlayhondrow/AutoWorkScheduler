@@ -3,7 +3,7 @@
   <name>Automated Work Scheduler</name>
   <author>alex</author>
   <packageId>alex.AutoWorkScheduler</packageId>
-  <modVersion>1.10.0</modVersion>
+  <modVersion>1.11.0</modVersion>
   <supportedVersions>
     <li>1.7</li>
   </supportedVersions>
@@ -16,7 +16,7 @@ Key Features:
 - Mech Coverage: Counts your working mechs, so colonists are not kept on hauling or cleaning that mechs already handle.
 - Manual Pins &amp; Pin Learning: Middle-click any cell to lock a priority; optionally learns your job weight and pawn affinity preferences over time.
 - Full Player Control: Exclude individual colonists from automation, use vanilla 1-4 or extended 1-9 priority scaling, and prevent priority flickering with built-in hysteresis.
-- Mod Support: Compatible with [FSF] Complex Jobs (including the 14 extra jobs you can switch on), Job Splitter, Hospitality, Pick Up And Haul, Allow Tool, Search and Rescue, Weathering, Snap Out!, Vehicle Framework, Vanilla Vehicles Expanded, Vehicles at Work, Vanilla Fishing Expanded, Vanilla Books Expanded, and Vanilla Furniture Expanded - Security. Also notices many tasks that other mods add to a job. Safe to add or remove mid-save.
+- Mod Support: Compatible with [FSF] Complex Jobs (including the 14 extra jobs you can switch on), Job Splitter, Hospitality, Pick Up And Haul, Allow Tool, Search and Rescue, Weathering, Snap Out!, Vehicle Framework, Vanilla Vehicles Expanded, Vehicles at Work, Vanilla Fishing Expanded, Vanilla Books Expanded, Vanilla Furniture Expanded - Security, Combat Extended, Misc. Robots, and Misc. Training. Also notices many tasks that other mods add to a job. Safe to add or remove mid-save.
 
 Known Issue With Other Mods:
 - Search and Rescue together with Smart Medicine: the game can stutter while a doctor walks to a patient, mostly when several colonists need tending and the map holds many stacks of medicine. In testing this came from how those two mods work together, and turning Auto off in Automated Work Scheduler did not stop it. There is no fix yet. If the stutter bothers you, play without Smart Medicine for now (back up your save before removing a mod). It did not happen in tests without it. Otherwise you can keep using all three mods.

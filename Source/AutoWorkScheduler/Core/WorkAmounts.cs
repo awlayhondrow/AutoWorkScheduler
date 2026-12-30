@@ -36,6 +36,11 @@ namespace AutoWorkScheduler
                 m.ExtraTasksByWork.TryGetValue(work, out int otherTasks);
                 Add("AWS_WorkOther", otherTasks);
             }
+            void AddBenches()
+            {
+                m.ActiveBenchesByWork.TryGetValue(work, out int benches);
+                Add("AWS_WorkBenches", benches, ColonyMapMetrics.MaxBenchesPerWork);
+            }
             void AddHaul()
             {
                 Add("AWS_WorkHaul", m.HaulableCount);
@@ -47,6 +52,8 @@ namespace AutoWorkScheduler
             Add("AWS_WorkVehicles", vehicles);
             m.TrapsByWork.TryGetValue(work, out int traps);
             Add("AWS_WorkTraps", traps);
+            m.EntitiesByWork.TryGetValue(work, out int entities);
+            Add("AWS_WorkEntities", entities);
 
             // Only there when nothing else is waiting for the job, so it is what set the need.
             if (m.ModTasksByWork.TryGetValue(work, out WaitingModTask modTask))
@@ -100,14 +107,13 @@ namespace AutoWorkScheduler
                         break;
 
                     case NeedSensorKind.Cooking:
-                        m.ActiveBenchesByWork.TryGetValue(work, out int stoves);
                         if (m.HasActiveMealBill)
                         {
                             string meals = PriorityExplainer.Number(m.FreshMealCount);
                             reasons.Add(new Reason(ColonyAlerts.MealsLow(m, pop) ? "AWS_WorkMealsLow" : "AWS_WorkMeals", meals, PriorityExplainer.Number(pop)));
                         }
                         AddFood();
-                        Add("AWS_WorkBenches", stoves, ColonyMapMetrics.MaxBenchesPerWork);
+                        AddBenches();
                         break;
 
                     case NeedSensorKind.Refueling: AddRefuel(); break;
@@ -136,11 +142,14 @@ namespace AutoWorkScheduler
                     case NeedSensorKind.Drilling: Add("AWS_WorkDrills", m.ActiveDeepDrillCount, ColonyMapMetrics.MaxDrills); break;
 
                     case NeedSensorKind.PlantCutting:
-                        if (!Add("AWS_WorkBlight", m.BlightCount)) Add("AWS_WorkCut", m.PlantCutCount);
+                        if (Add("AWS_WorkBlight", m.BlightCount)) break;
+                        Add("AWS_WorkEarlyHarvest", m.EarlyHarvestCount);
+                        Add("AWS_WorkCut", m.PlantCutCount - m.EarlyHarvestCount);
                         break;
                     case NeedSensorKind.Growing:
-                        if (m.HasGrowingZone && (m.Splits.Harvesting || !AddHarvest()))
-                            Add("AWS_WorkSow", m.SowableCellCount, ColonyMapMetrics.MaxSowableCellCap);
+                        if (!m.HasGrowingZone) break;
+                        if (!m.Splits.Harvesting) AddHarvest();
+                        Add("AWS_WorkSow", m.SowableCellCount, ColonyMapMetrics.MaxSowableCellCap);
                         break;
                     case NeedSensorKind.Harvesting: AddHarvest(); break;
 
@@ -166,23 +175,23 @@ namespace AutoWorkScheduler
                     case NeedSensorKind.Taming: Add("AWS_WorkTame", m.TameCount); break;
 
                     case NeedSensorKind.WorkTableBills:
-                        m.ActiveBenchesByWork.TryGetValue(work, out int benches);
-                        Add("AWS_WorkBenches", benches, ColonyMapMetrics.MaxBenchesPerWork);
+                        AddBenches();
                         Add("AWS_WorkBenchesShared", m.UnspecifiedWorkBills, ColonyMapMetrics.MaxSharedBenches);
                         AddOther();
                         break;
                     case NeedSensorKind.Mortuary:
                         Add("AWS_WorkBodies", m.CorpseCount);
-                        m.ActiveBenchesByWork.TryGetValue(work, out int crematoriums);
-                        Add("AWS_WorkBenches", crematoriums, ColonyMapMetrics.MaxBenchesPerWork);
+                        AddBenches();
                         break;
 
                     case NeedSensorKind.GeneralHauling:
                         AddHaul();
+                        AddBenches();
                         AddOther();
                         break;
                     case NeedSensorKind.Hauling:
                         if (!m.Splits.GeneralHauling) AddHaul();
+                        AddBenches();
                         AddOther();
                         if (!m.Splits.Refueling) AddRefuel();
                         if (!m.Splits.Rearming) AddRearm();
@@ -198,7 +207,10 @@ namespace AutoWorkScheduler
                         if (!m.Splits.Scanning) Add("AWS_WorkScanners", m.ActiveScannerCount, ColonyMapMetrics.MaxScanners);
                         break;
                     case NeedSensorKind.Scanning: Add("AWS_WorkScanners", m.ActiveScannerCount, ColonyMapMetrics.MaxScanners); break;
-                    case NeedSensorKind.DarkStudy: Add("AWS_WorkStudy", m.DarkStudiableCount); break;
+                    case NeedSensorKind.DarkStudy:
+                        Add("AWS_WorkStudy", m.DarkStudiableCount);
+                        AddOther();
+                        break;
                     case NeedSensorKind.Fishing:
                         if (Add("AWS_WorkFishing", m.ActiveFishingZoneCount)) AddFood();
                         break;
@@ -216,6 +228,8 @@ namespace AutoWorkScheduler
                         break;
                     case NeedSensorKind.OwnTasks: reasons.Add(new Reason("AWS_WorkOwn")); break;
 
+                    case NeedSensorKind.SpareTime: Add("AWS_WorkSpareTime", m.PracticeTargetCount); break;
+
                     case NeedSensorKind.VehiclesOnly: break;
 
                     default:
@@ -227,4 +241,4 @@ namespace AutoWorkScheduler
             if (reasons.Count == before) reasons.Add(new Reason(need >= 0.15f ? "AWS_WorkReady" : "AWS_WorkNone"));
         }
     }
-}
+}

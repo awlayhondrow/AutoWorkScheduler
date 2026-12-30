@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
+using RimWorld;
 using Verse;
 
 namespace AutoWorkScheduler
@@ -9,6 +11,8 @@ namespace AutoWorkScheduler
         private const long PinBurstWindowMs = 4000;
 
         private HashSet<string> _savedPinnedCells = new HashSet<string>();
+        // The game saves numbers by the position of the job, so they move to other jobs when a mod adds or removes one.
+        private Dictionary<string, int> _savedPinnedNumbers;
         private Dictionary<string, float> _savedLearnedJobs = new Dictionary<string, float>();
         private Dictionary<string, float> _savedLearnedAffinity = new Dictionary<string, float>();
         private List<string> _tmpJobKeys;
@@ -23,12 +27,17 @@ namespace AutoWorkScheduler
 
         public HashSet<WorkCellKey> PinnedKeys => _pinnedKeys;
         public int PinnedCount => _pinnedKeys.Count;
+        public bool HasAffinities => _learnedPawnAffinity.Count > 0;
         public int LearnedCount => _learnedJobMult.Count + _learnedPawnAffinity.Count;
 
         public bool IsPinned(Pawn pawn, WorkTypeDef work) =>
             _pinnedKeys.Contains(new WorkCellKey(pawn.thingIDNumber, work));
 
         public bool IsPinned(WorkCellKey key) => _pinnedKeys.Contains(key);
+
+        /// <summary>Pinned as not assigned: they never get the job.</summary>
+        public bool IsPinnedOff(Pawn pawn, WorkTypeDef work) =>
+            _pinnedKeys.Count > 0 && IsPinned(pawn, work) && pawn.workSettings.GetPriority(work) == 0;
 
         public float GetLearnedJobMultiplier(WorkTypeDef work)
         {
@@ -112,6 +121,29 @@ namespace AutoWorkScheduler
             }
         }
 
+        /// <summary>Call once after loading, when all colonists are there.</summary>
+        public void RestorePinnedNumbers()
+        {
+            if (_savedPinnedNumbers == null) return;
+            foreach ((Pawn pawn, WorkCellKey key) in PinnedBoxes())
+                if (_savedPinnedNumbers.TryGetValue(Text(key), out int number) && pawn.workSettings.GetPriority(key.Work) != number)
+                    pawn.workSettings.SetPriority(key.Work, number);
+            _savedPinnedNumbers = null;
+        }
+
+        private IEnumerable<(Pawn, WorkCellKey)> PinnedBoxes()
+        {
+            ILookup<int, WorkCellKey> pins = _pinnedKeys.ToLookup(key => key.PawnId);
+            foreach (Pawn pawn in PawnsFinder.AllMapsWorldAndTemporary_Alive)
+            {
+                if (pawn.workSettings == null || !pawn.workSettings.EverWork) continue;
+                foreach (WorkCellKey key in pins[pawn.thingIDNumber])
+                    if (key.Work != null && !pawn.WorkTypeIsDisabled(key.Work)) yield return (pawn, key);
+            }
+        }
+
+        private static string Text(WorkCellKey key) => $"{key.PawnId}|{key.Work.defName}";
+
         public void Unpin(WorkCellKey key) => _pinnedKeys.Remove(key);
 
         public void ClearAllPins() => _pinnedKeys.Clear();
@@ -142,7 +174,10 @@ namespace AutoWorkScheduler
             {
                 _savedPinnedCells = new HashSet<string>();
                 foreach (WorkCellKey k in _pinnedKeys)
-                    if (k.Work != null) _savedPinnedCells.Add($"{k.PawnId}|{k.Work.defName}");
+                    if (k.Work != null) _savedPinnedCells.Add(Text(k));
+
+                _savedPinnedNumbers = new Dictionary<string, int>();
+                foreach ((Pawn pawn, WorkCellKey key) in PinnedBoxes()) _savedPinnedNumbers[Text(key)] = pawn.workSettings.GetPriority(key.Work);
 
                 _savedLearnedJobs = new Dictionary<string, float>(_learnedJobMult.Count);
                 foreach (var kvp in _learnedJobMult)
@@ -156,6 +191,7 @@ namespace AutoWorkScheduler
             }
 
             Scribe_Collections.Look(ref _savedPinnedCells, "pinnedCells", LookMode.Value);
+            Scribe_Collections.Look(ref _savedPinnedNumbers, "pinnedNumbers", LookMode.Value, LookMode.Value);
             Scribe_Collections.Look(ref _savedLearnedJobs, "learnedJobWeights", LookMode.Value, LookMode.Value, ref _tmpJobKeys, ref _tmpJobVals);
             Scribe_Collections.Look(ref _savedLearnedAffinity, "learnedPawnAffinity", LookMode.Value, LookMode.Value, ref _tmpAffKeys, ref _tmpAffVals);
 
